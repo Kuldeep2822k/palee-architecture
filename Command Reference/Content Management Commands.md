@@ -3,6 +3,9 @@
 ::: details Referenced Files in This Document
 
 - [adopt.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/adopt.ts)
+- [adopt-scan.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/adopt-scan.ts)
+- [adopt-plan.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/adopt-plan.ts)
+- [adopt-execute.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/adopt-execute.ts)
 - [assess.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/assess.ts)
 - [config.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/config.ts)
 - [mastery.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/mastery.ts)
@@ -38,7 +41,10 @@ The implementation is organized by CLI command, with shared engine, storage, and
 ```mermaid
 graph TB
     subgraph "CLI Layer"
-        A["adopt.ts"]
+        A["adopt.ts<br/>orchestrator"]
+        AS["adopt-scan.ts<br/>walk, filter, prereq read"]
+        AP["adopt-plan.ts<br/>chain and write plan"]
+        AE["adopt-execute.ts<br/>preflight, write, journal"]
         B["assess.ts"]
         C["config.ts"]
     end
@@ -53,8 +59,13 @@ graph TB
         R["record-assessment.ts"]
     end
 
-    A --> M
-    A --> P
+    A --> AS
+    A --> AP
+    A --> AE
+    AS --> P
+    AS --> M
+    AP --> M
+    AE --> T
     A --> T
     B --> M
     B --> R

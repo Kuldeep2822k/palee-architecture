@@ -117,7 +117,7 @@ This loop ensures the change passes strict TypeScript, ESLint, the full test sui
 | `build` | Compiles TypeScript and prepares `dist/` | Copies manifest and sets binary mode |
 | `prepublishOnly` | Builds before publishing | Ensures distribution matches source |
 | `test` | Runs all tests with concurrency 4 | Uses Node’s built-in test runner with `tsx` |
-| `test:unit` | Runs core unit-style suites | Storage, engine, types, smoke |
+| `test:unit` | Runs core unit-style suites | Storage, engine, types, AI, application, validation, smoke |
 | `test:fast` | Faster subset of CLI, engine, fault injection, fuzz, session, storage, stress, timezone, and type tests | Useful during iteration |
 | `test:e2e` | Runs end-to-end tests under `test/e2e/` | Full feature scenarios |
 | `test:fuzz` | Runs property fuzzing and stress tests | Includes challenger and concurrency suites |
@@ -247,14 +247,15 @@ It includes:
 | `test-matrix` | Runs coverage tests across Node 22.x and 24.x on Ubuntu, Windows, and macOS, plus Node 26.x on Ubuntu only |
 | `engines-floor-smoke` (Built Artifact on the Declared Node Floor) | Runs the built bundle on the `engines.node` floor version read from `package.json` |
 | `smoke-install` | Packs the package, verifies tarball contents, installs globally, checks version, runs `--help`, and executes an isolated smoke test |
+| `commit-history-typecheck` | Typechecks every commit since the merge base with `main` (`npm run verify:history`) |
 | Changed-code coverage check | On pull requests, requires at least 50% changed-file coverage using diff-cover |
 
-Concurrency groups prevent duplicate CI runs from overlapping, and non-main branches cancel in-progress duplicates.
+Concurrency groups prevent duplicate CI runs from overlapping, and non-main branches cancel in-progress duplicates. A `ci-success` job waits on all six jobs (`quality-check`, `commit-history-typecheck`, `docs-check`, `test-matrix`, `smoke-install`, `engines-floor-smoke`) and fails the run if any of them fails or is cancelled.
 
 ### Documentation Deployment
 `.github/workflows/deploy-docs.yml` builds and deploys VitePress documentation to GitHub Pages when files under `docs/` or the workflow itself change. It:
 - Checks out with a full history.
-- Uses Node 22.23.4.
+- Uses Node 24.x.
 - Installs dependencies with `--ignore-scripts` for security.
 - Configures GitHub Pages.
 - Builds the VitePress site.
@@ -342,7 +343,7 @@ The tarball verification script asserts that the published package contains the 
 
 ### Publishing Details
 - The publish step uses `npm publish` with `--access public` and `--provenance`.
-- Authentication uses `NODE_AUTH_TOKEN`.
+- Authentication uses the workflow's OIDC token (`id-token: write`) for npm provenance; no long-lived `NODE_AUTH_TOKEN` secret is used.
 - The workflow avoids publishing if the version already exists on npm.
 - Provenance is included to improve supply-chain transparency.
 

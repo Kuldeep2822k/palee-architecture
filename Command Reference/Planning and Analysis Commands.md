@@ -5,7 +5,10 @@
 - [roadmap.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/roadmap.ts)
 - [dashboard.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/dashboard.ts)
 - [roadmap-parser.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/roadmap-parser.ts)
-- [auto-chain.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/auto-chain.ts)
+- [roadmap-chain.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/roadmap-chain.ts)
+- [roadmap-import.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/roadmap-import.ts)
+- [roadmap-resolve.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/roadmap-resolve.ts)
+- [roadmap-note.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/roadmap-note.ts)
 - [wikilink.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/wikilink.ts)
 - [mastery-summary.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/application/mastery-summary.ts)
 - [types.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/types.ts)
@@ -34,9 +37,9 @@ The documentation covers YAML and Markdown import formats, frontmatter processin
 ## Project Structure
 The roadmap command is implemented primarily in the CLI layer and storage engine:
 
-- CLI handler: parses options, validates inputs, coordinates parsing, graph validation, dry-run output, and note writing.
+- CLI handler: parses options, validates inputs, dispatches the format parser, runs the graph validation loop, prints the dry-run plan and gates confirmation; the phases live in `roadmap-chain.ts`, `roadmap-resolve.ts`, `roadmap-note.ts` and `roadmap-import.ts`.
 - Roadmap parser: accepts multiple input formats and normalizes topics.
-- Auto-chain engine: computes deterministic lesson ordering and dependency synthesis when requested.
+- Chain synthesis (`roadmap-chain.ts`): with `--auto-chain`, chains topics head-to-tail by their `order` field; explicit dependencies win and a synthesized edge that would close a cycle is dropped with a warning.
 - Wikilink resolver: converts Obsidian-style links into concrete vault notes.
 - Dashboard handler: loads topics, derives analytics, and renders text or JSON summaries.
 - Shared types: define option interfaces, roadmap structures, and dashboard metadata.
@@ -44,7 +47,11 @@ The roadmap command is implemented primarily in the CLI layer and storage engine
 ```mermaid
 graph TB
     subgraph "CLI"
-        RC["roadmap.ts<br/>Roadmap command"]
+        RC["roadmap.ts<br/>Entry point"]
+        RCH["roadmap-chain.ts<br/>Order-field chain synthesis"]
+        RIM["roadmap-import.ts<br/>Preflight and write loop"]
+        RRS["roadmap-resolve.ts<br/>Field derivation"]
+        RNT["roadmap-note.ts<br/>Canonical note IO"]
         DC["dashboard.ts<br/>Dashboard command"]
     end
 
@@ -54,7 +61,6 @@ graph TB
     end
 
     subgraph "Analysis Engine"
-        AC["auto-chain.ts<br/>Auto-chain planning"]
         MS["mastery-summary.ts<br/>Mastery bucketing"]
     end
 
@@ -64,7 +70,11 @@ graph TB
 
     RC --> RP
     RC --> WL
-    RC --> AC
+    RC --> RCH
+    RC --> RIM
+    RIM --> RRS
+    RIM --> RNT
+    RCH --> T
     RC --> T
     DC --> MS
     DC --> T
@@ -108,7 +118,7 @@ sequenceDiagram
     participant CLI as "roadmap.ts"
     participant Parser as "roadmap-parser.ts"
     participant Resolver as "wikilink.ts"
-    participant Chain as "auto-chain.ts"
+    participant Chain as "roadmap-chain.ts"
     participant Validator as "dependency detection"
     participant Writer as "frontmatter writer"
 
@@ -346,7 +356,7 @@ The following diagram shows how the roadmap command depends on supporting module
 graph LR
     RC["roadmap.ts"] --> RP["roadmap-parser.ts"]
     RC --> WL["wikilink.ts"]
-    RC --> AC["auto-chain.ts"]
+    RC --> RCH["roadmap-chain.ts"]
     RC --> VC["dependency detection"]
     RC --> FW["frontmatter writer"]
     DC["dashboard.ts"] --> MS["mastery-summary.ts"]

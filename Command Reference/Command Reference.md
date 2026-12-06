@@ -256,11 +256,12 @@ palee adopt --all --undo --drop-title
 
 **Exit codes**
 - `0`: Success.
-- `1`: Partial adoption where some notes were processed while others failed or were skipped.
 - `2`: Invalid arguments, including misuse of batch-only filters with a single file path.
 - `3`: Validation or containment failure.
 - `4`: Concurrent modification or lock conflict.
 - `5`: Unexpected runtime exception.
+
+Adopt never exits `1`: a batch write failure rolls the batch back or surfaces as a conflict (`4`) or unexpected error (`5`), so there is no partial state to report.
 
 **Common pitfalls**
 - Using `--include`, `--exclude`, or `--tag` with a single note path exits with usage error because those flags are batch-only.
@@ -576,11 +577,12 @@ palee migrate --fix --relabel-ties --include-unlabeled-ties
 
 **Exit codes**
 - `0`: Success.
-- `1`: Partial migration.
 - `2`: Invalid arguments or vault configuration.
 - `3`: Validation failure.
 - `4`: OCC conflict.
 - `5`: Unexpected runtime exception.
+
+Migrate never exits `1`: a failed `--fix` or `--relabel-ties` write is classified as a conflict (`4`) or an unexpected error (`5`).
 
 ### `session`
 Manage learning sessions and hot memory.

@@ -36,11 +36,11 @@ Key principles:
 - Explicit CLI launch policy that distinguishes between built artifacts and TypeScript sources under coverage.
 - Coverage thresholds enforced by c8 and changed-code diff gating on pull requests.
 
-The suite in numbers (full runs measured on 2026-11-03; thresholds and matrix read from `.c8rc.json` and `.github/workflows/ci.yml`):
+The suite in numbers (full-run counts measured at `f8ce331`, 2026-12-04; thresholds and matrix read from `.c8rc.json` and `.github/workflows/ci.yml`):
 
 | Measure | Value |
 |---|---|
-| Full suite size | 2,227 tests in 318 suites, 0 failures (`npm test`, 2026-11-03) |
+| Full suite size | 2,538 tests in 358 suites, 0 failures, 13 skipped (`npm test`, `f8ce331`) |
 | Coverage floors (c8, `check-coverage` on) | Lines 96%, statements 96%, functions 93%, branches 88% |
 | CI test matrix | Node 22.x and 24.x on Ubuntu, Windows, and macOS, plus Node 26.x on Ubuntu |
 | Changed-code gate | `diff-cover` on pull requests, fail under 50% |
@@ -109,16 +109,16 @@ flowchart TD
   ChildProcess --> FileSystem
 ```
 
-Execution paths (scripts as defined in `package.json`; test counts from full runs on 2026-11-03 and will drift as the suite grows):
+Execution paths (scripts as defined in `package.json`; counts from the full run at `f8ce331` and will drift as the suite grows):
 
 | Script | Pretest build | What it runs | Tests (2026-11-03) |
 |---|---|---|---|
-| `npm test` | Yes | Every `test/**/*.test.ts` with four concurrent workers | 2,227 |
-| `npm run test:unit` | No | `test/storage-*.test.ts`, `test/engine-*.test.ts`, `test/types-*.test.ts`, and `test/smoke.test.ts` | 783 |
-| `npm run test:fast` | Yes | CLI, engine, storage, session, and types suites, plus smoke, fault injection, property fuzz, stress concurrency, and the timezone matrix | 1,564 |
-| `npm run test:e2e` | Yes | Only files under `test/e2e` (no concurrency cap) | 160 |
-| `npm run test:fuzz` | Yes | `property-fuzz`, `stress-concurrency`, and the `challenger1-*` suites | 31 |
-| `npm run test:coverage` | Yes | The full suite wrapped in c8; the run fails below the coverage floors (lines 96%, statements 96%, functions 93%, branches 88%) | 2,227 (same glob as npm test) |
+| `npm test` | Yes | Every `test/**/*.test.ts` with four concurrent workers | 2,538 |
+| `npm run test:unit` | No | `test/storage-*`, `test/engine-*`, `test/types-*`, `test/ai-*`, `test/application-*`, `test/validation-*`, and `test/smoke.test.ts` | 1,276 |
+| `npm run test:fast` | Yes | CLI, AI, application, engine, storage, session, and types suites, plus smoke, fault injection, property fuzz, stress concurrency, and the timezone matrix | not re-measured at `f8ce331` |
+| `npm run test:e2e` | Yes | Only files under `test/e2e` (no concurrency cap) | 169 static declarations across 8 files |
+| `npm run test:fuzz` | Yes | `property-fuzz`, `stress-concurrency`, and the `challenger1-*` suites | not re-measured at `f8ce331` |
+| `npm run test:coverage` | Yes | The full suite wrapped in c8; the run fails below the coverage floors (lines 96%, statements 96%, functions 93%, branches 88%) | 2,538 (same glob as npm test) |
 
 ## Detailed Component Analysis
 

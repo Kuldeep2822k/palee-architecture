@@ -57,7 +57,7 @@ The validation subsystem is organized as:
 - **Framework contract**: shared types for issues, contexts, and rules.
 - **Collector**: builds one consistent snapshot of topics, notes, sessions, session index, and hot memory.
 - **Runner**: iterates registered rules in order and collects findings without filtering or short-circuiting.
-- **Rule implementations**: 19 rules in 18 files under `src/validation/rules/` — `parse-frontmatter.ts` defines two rules (`parse-frontmatter` and `read-failure`). The directory also holds 3 shared helper modules that are not rules (`assessed-at.ts`, `review-dates.ts`, `diagnostic-value.ts`). Each rule has an identifier, a default severity, optional fixability, and a `run(context)` implementation.
+- **Rule implementations**: 19 rules in 18 files under `src/validation/rules/` — `parse-frontmatter.ts` defines two rules (`parse-frontmatter` and `read-failure`). The directory holds 20 files total: 18 rule files plus 2 shared helper modules that are not rules (`assessed-at.ts`, `review-dates.ts`); `diagnostic-value.ts` moved out of the rule directory to the layer-free `src/diagnostic-value.ts`. Each rule has an identifier, a default severity, optional fixability, and a `run(context)` implementation.
 - **Shared predicates**: managed-note eligibility used consistently across several rules.
 
 ```mermaid
