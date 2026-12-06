@@ -361,8 +361,12 @@ The storage plan maps closely to several concrete modules:
 | Concrete-syntax frontmatter update | `src/storage/frontmatter.ts` |
 | Atomic temp-file + rename write | `src/storage/atomic-write.ts` |
 | Exclusive lock with heartbeat and stale recovery | `src/storage/lock.ts` |
-| Session reads (single-read loader: `loadSessions`, `LoadedSession`) | `src/storage/sessions.ts` |
-| Session writes, drafts, and hot memory (`writeSessionNote`, `writeDraftCheckpoint`, `updateHotMemory`, `recoverDraft`) | `src/storage/memory.ts` |
+| Session reads and canonical writes (`loadSessions`, `LoadedSession`, `writeSessionNote`, `generateSessionId`) | `src/storage/sessions.ts` |
+| Draft checkpoints and recovery (`writeDraftCheckpoint`, `recoverDraft`, `deleteTopicDrafts`) | `src/storage/drafts.ts` |
+| Hot memory and index derivation (`updateHotMemory`, `readHotMemory`, `regenerateIndex`, `rebuildHotAndIndex`) | `src/storage/hot-index.ts` |
+| `.palee/` path resolution and containment | `src/storage/palee-dirs.ts` |
+| Windows retry constants shared by lock and atomic write | `src/storage/retry-policy.ts` |
+| Compatibility facade over the four session modules (owns no logic) | `src/storage/memory.ts` |
 | Roadmap import formats | `src/storage/roadmap-parser.ts` |
 | Vault scanning and safe traversal | Storage scanner and related modules |
 | Caching and fingerprint freshness | `src/storage/cache.ts` (`FileCache`, `UNSETTLED_HORIZON` 2,000 ms, SHA-256 re-verification) |
@@ -378,8 +382,8 @@ The CLI specification defines commands that should exist independently of AI. Th
 | `palee plan` | `src/cli/plan.ts` | Generates study sessions using engine recommendations. |
 | `palee next` | `src/cli/next.ts` | Recommends the next action. |
 | `palee progress` | `src/cli/progress.ts` | Reports mastery and status. |
-| `palee roadmap --from <file>` | `src/cli/roadmap.ts` | Imports and validates a user-provided roadmap. |
-| `palee adopt` | `src/cli/adopt.ts` | Adds PALEE frontmatter to notes. |
+| `palee roadmap --from <file>` | `src/cli/roadmap.ts` | Entry point; imports through `roadmap-import.ts`, chains through `roadmap-chain.ts`, notes through `roadmap-note.ts`, resolution through `roadmap-resolve.ts`. |
+| `palee adopt` | `src/cli/adopt.ts` | Entry point; batch work delegates to `adopt-scan.ts`, `adopt-plan.ts` and `adopt-execute.ts`, undo to `adopt-undo.ts`. |
 | `palee review` | `src/cli/review.ts` | Records SM-2 review results. |
 | `palee session start/end` | `src/cli/session.ts` | Manages hot memory and session drafts. |
 | `palee config set-provider` | `src/cli/config.ts` | Configures AI provider connection. |

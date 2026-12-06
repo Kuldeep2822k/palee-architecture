@@ -18,6 +18,8 @@
 - [atomic-write.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/atomic-write.ts)
 - [containment.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/containment.ts)
 - [memory.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/memory.ts)
+- [hot-index.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/hot-index.ts)
+- [drafts.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/drafts.ts)
 - [cache.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/cache.ts)
 - [index.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/index.ts)
 
@@ -59,7 +61,7 @@ graph TB
     Lock["Lock Manager<br/>src/storage/lock.ts"]
     AW["Atomic Write + OCC<br/>src/storage/atomic-write.ts"]
     Cont["Vault Containment<br/>src/storage/containment.ts"]
-    Mem["Session Memory / Hot Memory<br/>src/storage/memory.ts"]
+    Mem["Session Memory / Hot Memory<br/>hot-index.ts · sessions.ts · drafts.ts"]
     Cache["File Cache<br/>src/storage/cache.ts"]
   end
 
@@ -86,7 +88,7 @@ PALEE’s storage architecture is built around five cooperating components:
 | Frontmatter CST layer | Parses and mutates YAML frontmatter without destroying user edits | Preserves comments, ordering, custom keys, and body bytes | CST parsing plus SHA-256 fingerprinting; offset by cache |
 | Lock manager | Provides cross-process mutex over `.palee/locks` | Prevents overlapping writers on the same note | Heartbeat-based stale recovery; liveness probe |
 | Atomic write primitive | Writes via temp file, fsync, rename, and OCC fingerprint check | Ensures durability, containment, mode preservation, and conflict detection | Exponential backoff retry on Windows handle conflicts |
-| Session memory and hot memory | Persists sessions, index, active topic, and derived working memory | Derived state is rebuilt from durable sessions; schema contract enforced | Hot memory is capped at 250 words |
+| Session memory and hot memory | Persists sessions, index, active topic, and derived working memory across `sessions.ts`, `hot-index.ts` and `drafts.ts`; `memory.ts` is a compatibility facade | Derived state is rebuilt from durable sessions; schema contract enforced | Hot memory is capped at 250 words |
 
 These components are exposed through the storage facade so CLI commands never call raw filesystem operations directly.
 
@@ -360,13 +362,21 @@ graph LR
   Facade --> Lock["lock.ts"]
   Facade --> Atomic["atomic-write.ts"]
   Facade --> Containment["containment.ts"]
-  Facade --> Memory["memory.ts"]
+  Facade --> HotIndex["hot-index.ts"]
+  Facade --> SessionsModule["sessions.ts"]
+  Facade --> Drafts["drafts.ts"]
   Facade --> Cache["cache.ts"]
   Atomic --> Lock
   Atomic --> Containment
-  Memory --> Frontmatter
-  Memory --> Atomic
-  Memory --> Containment
+  HotIndex --> Frontmatter
+  HotIndex --> Atomic
+  HotIndex --> Lock
+  SessionsModule --> Frontmatter
+  SessionsModule --> Atomic
+  Drafts --> Frontmatter
+  Drafts --> Atomic
+  Drafts --> SessionsModule
+  Drafts --> HotIndex
 ```
 
 Cohesion is high within each storage module; coupling is primarily one-directional from higher-level storage modules to lower-level primitives. The public facade reduces coupling between CLI/application layers and filesystem internals.

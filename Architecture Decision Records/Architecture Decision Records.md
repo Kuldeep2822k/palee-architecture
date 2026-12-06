@@ -2,7 +2,7 @@
 
 ::: details Referenced Files in This Document
 
-- [agent.md](https://github.com/Kuldeep2822k/cli/blob/main/agent.md)
+- [AGENTS.md](https://github.com/Kuldeep2822k/cli/blob/main/AGENTS.md)
 - [planning/invariants.md](https://github.com/Kuldeep2822k/cli/blob/main/planning/invariants.md)
 - [planning/memory_design.md](https://github.com/Kuldeep2822k/cli/blob/main/planning/memory_design.md)
 - [planning/storage_design.md](https://github.com/Kuldeep2822k/cli/blob/main/planning/storage_design.md)
@@ -35,7 +35,7 @@
 11. [Appendices](#appendices)
 
 ## Introduction
-This document organizes PALEE’s architectural decision records and planning artifacts into a single, accessible reference. It explains how decisions about spaced repetition, storage, validation, concurrency, identity, roadmap import safety, session memory, readiness contracts, and future phases evolved from planning documents into the current implementation. It also documents the ADR lifecycle defined in the repository’s `agent.md` (with the status vocabulary in `docs/adr/README.md`), guidance for creating new ADRs, and the relationship between past decisions and present architecture.
+This document organizes PALEE’s architectural decision records and planning artifacts into a single, accessible reference. It explains how decisions about spaced repetition, storage, validation, concurrency, identity, roadmap import safety, session memory, readiness contracts, and future phases evolved from planning documents into the current implementation. It also documents the ADR lifecycle defined in the repository’s `AGENTS.md` (with the status vocabulary in `docs/adr/README.md`), guidance for creating new ADRs, and the relationship between past decisions and present architecture.
 
 PALEE is a study tracker CLI built on Node.js. Its engine is deterministic and runs fully offline: it schedules learning with SM-2 spaced repetition and dependency-aware recommendations over an Obsidian vault. AI features are not part of that engine — they sit behind a separate Phase 2 provider boundary — one of only two places network access is allowed, the other being the bounded `palee update` npm child process (ADR-0033). Its codebase is deliberately layered: shared types are the contract; the engine provides pure scheduling and graph logic; the storage layer owns vault filesystem I/O; the application layer implements use cases; the validation layer inspects vault content; the AI provider boundary isolates network access; and the CLI exposes commands.
 
@@ -59,7 +59,7 @@ graph TB
 ```
 
 ## ADR Index
-The repository records 37 ADRs in `docs/adr/`, numbered ADR-0001 through ADR-0037. The titles and statuses below are taken from each record itself; statuses use the vocabulary defined in `docs/adr/README.md`. 35 records are Accepted. Two remain Proposed and unimplemented: ADR-0013 and ADR-0028.
+The repository records 38 ADRs in `docs/adr/`, numbered ADR-0001 through ADR-0038. The titles and statuses below are taken from each record itself; statuses use the vocabulary defined in `docs/adr/README.md`. 36 records are Accepted. Two remain Proposed and unimplemented: ADR-0013 and ADR-0028.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -100,6 +100,7 @@ The repository records 37 ADRs in `docs/adr/`, numbered ADR-0001 through ADR-003
 | ADR-0035 | `--fix` Mastery Repair and Partial Pillar Eligibility | Accepted (2026-10-22; amends ADR-0008) |
 | ADR-0036 | Bounded Lock Acquisition — A Non-Empty Lockdir Is Not a Retry Signal | Accepted |
 | ADR-0037 | Manifest Values Reach the Shell as Data, Never as Interpolation | Accepted |
+| ADR-0038 | Draft Checkpoint Retirement — Session-Scoped, Lock-Guarded, Fingerprint-Versioned | Accepted (2026-11-29) |
 
 ## Core Components
 PALEE’s architecture is defined more by its layers and boundaries than by large class hierarchies. The most important components for this documentation are:
@@ -486,7 +487,7 @@ Future considerations include:
 ## Appendices
 
 ### ADR Lifecycle Guidance
-The ADR lifecycle is defined in the repository’s `agent.md`, with the status vocabulary (`Proposed`, `Accepted`, `Superseded by ADR-nnnn`) defined in `docs/adr/README.md`. It is part of the normal development workflow:
+The ADR lifecycle is defined in the repository’s `AGENTS.md`, with the status vocabulary (`Proposed`, `Accepted`, `Superseded by ADR-nnnn`) defined in `docs/adr/README.md`. It is part of the normal development workflow:
 
 - Accepted ADRs are never rewritten: the original reasoning stands as written. A changed decision is recorded as a new ADR that supersedes or amends the old one, and the affected entries in `planning/invariants.md` are updated to match. Edits to an accepted ADR are limited to typo and link fixes, status changes, and the amendment notes `docs/adr/README.md` requires (such as an `Amended by ADR-nnnn` line).
 - Create an ADR when a decision materially affects architecture, durability, concurrency, security, data format, CLI contract, or test expectations.

@@ -4,6 +4,7 @@
 
 - [index.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/ai/index.ts)
 - [provider.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/ai/provider.ts)
+- [prompts.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/ai/prompts.ts)
 - [types.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/types.ts)
 - [config.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/config.ts)
 - [0027-ai-provider-boundary.md](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/0027-ai-provider-boundary.md)
@@ -56,10 +57,11 @@ graph TB
 ```
 
 ## Core Components
-The AI subsystem exposes three primary responsibilities:
+The AI subsystem exposes four primary responsibilities:
 - A typed request/reply contract for chat turns.
 - A configurable provider settings resolver.
 - An OpenAI-compatible adapter that builds requests, validates endpoints, enforces timeouts, redacts secrets, and classifies errors.
+- Prompt templates for the Socratic tutor and session summary (`src/ai/prompts.ts`: `PROMPT_GUARD`, `PROMPT_TEMPLATES`, `wrapUntrusted`), which fence untrusted note text before it reaches a prompt.
 
 Key exported types and values include:
 - `ChatTurn`, `ChatRequest`, `ChatReply`.
