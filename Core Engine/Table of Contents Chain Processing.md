@@ -3,6 +3,8 @@
 ::: details Referenced Files in This Document
 
 - [toc-chain.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/toc-chain.ts)
+- [toc-links.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/toc-links.ts)
+- [toc-targets.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/toc-targets.ts)
 - [auto-chain.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/auto-chain.ts)
 - [tier0-hygiene.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/tier0-hygiene.ts)
 - [dependency.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/dependency.ts)
@@ -27,7 +29,7 @@
 ## Introduction
 This document explains the TOC chain processing system that turns table-of-contents links into hierarchical topic dependencies. The system has two layers:
 
-- **Engine layer**: Pure, filesystem-free logic for parsing markdown links, normalizing destinations, planning a linear chain from author-provided order, and merging that chain with the numbered directory layout.
+- **Engine layer**: Pure, filesystem-free logic for parsing markdown links (`toc-links.ts`), normalizing destinations (`toc-targets.ts`), planning a linear chain from author-provided order, and merging that chain with the numbered directory layout (`toc-chain.ts`).
 - **Storage layer**: Filesystem-aware discovery of README/SUMMARY files, reading their content, resolving link targets against the vault, and collecting skipped-link diagnostics.
 
 The pipeline transforms raw markdown TOCs into dependency edges while preserving intentional lesson ordering, respecting manual prerequisite declarations through later validation, and handling malformed inputs, circular references, and conflicts between TOC-derived and explicit dependencies.
@@ -38,7 +40,9 @@ The relevant code is split across engine and storage modules:
 ```mermaid
 graph TB
   subgraph "Engine"
-    TC["toc-chain.ts<br/>Link extraction, destination folding,<br/>TOC chain planning, tier composition"]
+    TC["toc-chain.ts<br/>TOC chain planning, tier composition"]
+    TL["toc-links.ts<br/>Markdown link extraction"]
+    TT["toc-targets.ts<br/>Destination folding"]
     AC["auto-chain.ts<br/>Numbered-tree chain planning"]
     T0["tier0-hygiene.ts<br/>Chain eligibility classification"]
     DG["dependency.ts<br/>Graph validation and cycle detection"]
@@ -53,6 +57,8 @@ graph TB
   ST --> TC
   ST --> VW
   ST --> WL
+  TC --> TL
+  TC --> TT
   TC --> AC
   TC --> T0
   AC --> T0

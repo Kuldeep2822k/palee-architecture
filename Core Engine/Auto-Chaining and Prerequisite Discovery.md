@@ -3,6 +3,9 @@
 ::: details Referenced Files in This Document
 
 - [auto-chain.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/auto-chain.ts)
+- [lesson-order.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/lesson-order.ts)
+- [wikilinks.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/wikilinks.ts)
+- [markup-masking.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/markup-masking.ts)
 - [prereq-text.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/prereq-text.ts)
 - [wikilink.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/wikilink.ts)
 - [pattern-matcher.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/pattern-matcher.ts)
@@ -42,7 +45,10 @@ Auto-chaining lives across the engine, storage, validation, documentation, and t
 ```mermaid
 graph TB
   subgraph "Engine"
-    AC["auto-chain.ts"]
+    AC["auto-chain.ts<br/>Tier-0 hygiene planner"]
+    LO["lesson-order.ts<br/>Base planner and ordering"]
+    EWL["wikilinks.ts<br/>Wikilink parsing"]
+    MM["markup-masking.ts<br/>Fence and comment masking"]
     PT["prereq-text.ts"]
   end
 
@@ -62,7 +68,9 @@ graph TB
     CAAC["cli-adopt-autochain.test.ts"]
   end
 
-  AC --> WL
+  AC --> LO
+  AC --> EWL
+  AC --> MM
   PT --> AC
   WL --> AC
   ADR11 --> AC
@@ -410,17 +418,21 @@ Outcome:
 ## Dependency Analysis
 The components have clear boundaries:
 
-- `auto-chain.ts` owns chain planning, lesson ranking, and wikilink parsing at the engine level.
-- `auto-chain.ts` imports `classifyNoteForChain` from `tier0-hygiene.ts`: the hygiene planner (`planAutoChainWithHygiene`) classifies every note through it before refining the base plan.
+- `auto-chain.ts` keeps the Tier-0 hygiene planner (`planAutoChainWithHygiene`) and re-exports the split phases from `lesson-order.ts`, `wikilinks.ts` and `markup-masking.ts`, so importers of `./auto-chain` keep the same surface.
+- `auto-chain.ts` imports `classifyNoteForChain`, `compareLessonOrderTier0` and `tier0LessonRank` from `tier0-hygiene.ts`: the hygiene planner classifies every note through it before refining the base plan.
+- `lesson-order.ts` owns the numbered-tree ordering substrate and the base `planAutoChain` planner.
+- `wikilinks.ts` owns wikilink parsing (`extractWikilinks`, `parseWikilink`); `markup-masking.ts` owns the fence and comment masking both link scanners share.
 - `prereq-text.ts` owns prerequisites section scanning and reference resolution contracts.
-- `wikilink.ts` owns vault-safe resolution and roadmap chaining.
+- `wikilink.ts` (storage) owns vault-safe resolution and roadmap chaining.
 - `pattern-matcher.ts` provides glob pattern compilation and matching used by CLI filters, not directly by auto-chaining but relevant to how notes are selected before chaining.
 
 ```mermaid
 graph LR
   AutoChain["auto-chain.ts"] --> PrereqText["prereq-text.ts"]
   AutoChain --> Tier0Hygiene["tier0-hygiene.ts"]
-  AutoChain --> Wikilink["wikilink.ts"]
+  AutoChain --> LessonOrder["lesson-order.ts"]
+  AutoChain --> Wikilinks["wikilinks.ts"]
+  AutoChain --> Masking["markup-masking.ts"]
   PatternMatcher["pattern-matcher.ts"] -. "CLI filtering" .- AutoChain
 ```
 

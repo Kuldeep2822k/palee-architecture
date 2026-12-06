@@ -100,8 +100,8 @@ This section summarizes each algorithm’s inputs, outputs, invariants, and role
 ### Auto-Chaining Engine
 - **Purpose:** Infer prerequisite chains from vault structure without filesystem access.
 - **Inputs:** Vault-relative paths, basenames, directory hierarchy, optional repository enumeration, and hygiene classification.
-- **Ordering rules (operative, shipped path):** `src/cli/adopt.ts` calls `planAutoChainWithHygiene`, whose Tier-0 comparator ranks: README-class first, then numeric prefixes (`01-foundations`), then phase keywords (`deep-dive`, `lab`, `exam`), then other names (stable case-insensitive then case-sensitive ordering), with homework (`assignment`/`quiz`/`solution`) last.
-  - The bare `planAutoChain` comparator (unfiltered) ranks only three ways: numeric -> phase -> alphabetical.
+- **Ordering rules (operative, shipped path):** `src/cli/adopt-plan.ts` calls `planAutoChainWithHygiene`, whose Tier-0 comparator (`compareLessonOrderTier0`, in `src/engine/tier0-hygiene.ts`) ranks: README-class first, then numeric prefixes (`01-foundations`), then phase keywords (`deep-dive`, `lab`, `exam`), then other names (stable case-insensitive then case-sensitive ordering), with homework (`assignment`/`quiz`/`solution`) last.
+  - The bare `planAutoChain` comparator (unfiltered, in `src/engine/lesson-order.ts`) ranks only three ways: numeric -> phase -> alphabetical.
 - **Hygiene integration:** Uses `classifyNoteForChain` so only eligible backbone or leaf notes participate in planning.
 
 ### Tier-0 Hygiene Classifier
@@ -301,7 +301,7 @@ Auto-chaining infers ordered prerequisites from vault layout rather than guessin
 - Explicit separation between inferred and author-authored edges.
 
 #### Lesson Ranking
-Basenames are ranked as follows in the operative Tier-0 ordering used by `planAutoChainWithHygiene` (the shipped path via `src/cli/adopt.ts`):
+Basenames are ranked as follows in the operative Tier-0 ordering used by `planAutoChainWithHygiene` (the shipped path via `src/cli/adopt-plan.ts`):
 
 1. README-class first.
 2. Numeric prefix: `01-foundations`, `02-linux/01-processes`.
@@ -393,7 +393,7 @@ graph LR
 ### Coupling and Cohesion
 - `auto-chain.ts` depends on `tier0-hygiene.ts` for classification.
 - `dependency.ts` depends on `mastery.ts` for the `MASTERY_THRESHOLD`.
-- `sm2.ts` depends on validation helpers for diagnostic formatting.
+- `sm2.ts` depends on the neutral `src/diagnostic-value.ts` module for diagnostic formatting; it does not import the validation layer.
 - Other modules remain independent pure functions.
 
 ### External Dependencies

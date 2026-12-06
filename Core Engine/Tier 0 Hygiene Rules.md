@@ -237,7 +237,7 @@ classDiagram
 Tier 0 hygiene is designed to be low-coupling:
 
 - It depends only on local configuration arrays and helper logic.
-- It avoids importing the auto-chain planner to keep the engine module filesystem-free and reusable.
+- It imports two shared helpers from `lesson-order.ts` (`compareStrings`, `PHASE_KEYWORDS`) but never the planner itself, so the classifier stays free of the plan-building code.
 - It is consumed by the planner and tests, not the reverse.
 - It is distinct from the validation rule catalog, which is managed centrally by the validation barrel.
 
