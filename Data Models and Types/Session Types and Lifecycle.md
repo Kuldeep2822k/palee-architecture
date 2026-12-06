@@ -32,12 +32,12 @@ This document describes PALEE's session data model and lifecycle: the in-memory 
 Session-related data spans three layers:
 
 - **Domain types**: The canonical runtime models for sessions, records, hot memory, active sessions, and recovery actions live in `src/types.ts`.
-- **Storage implementation**: `.palee/hot.md`, `.palee/index.md`, `.palee/sessions/S-*.md`, and `.palee/sessions/DRAFT-S-*.md` are managed by `src/storage/memory.ts`, with tolerant loading and validation helpers in `src/storage/sessions.ts`.
+- **Storage implementation**: `.palee/hot.md` and `.palee/index.md` are derived and rebuilt by `src/storage/hot-index.ts`; `.palee/active-session.md` and the hot-memory reads/writes live there too. Canonical session notes (`.palee/sessions/S-*.md`) and draft checkpoints (`DRAFT-S-*.md`) are read and written by `src/storage/sessions.ts`, with checkpoint creation and recovery in `src/storage/drafts.ts` and `.palee/` path resolution in `src/storage/palee-dirs.ts`. `src/storage/memory.ts` is a 69-line compatibility facade that re-exports all four and owns no logic.
 - **CLI orchestration**: `src/cli/session.ts` resolves topics, creates sessions, checkpoints drafts, completes sessions, and drives recovery workflows.
 
 ```mermaid
 graph TB
-  CLI["CLI<br/>src/cli/session.ts"] --> Memory["Session Memory Storage<br/>src/storage/memory.ts"]
+  CLI["CLI<br/>src/cli/session.ts"] --> Memory["Session Storage<br/>hot-index.ts · sessions.ts · drafts.ts"]
   CLI --> Loader["Session Loader<br/>src/storage/sessions.ts"]
   Memory --> Types["Shared Domain Types<br/>src/types.ts"]
   Loader --> Types
@@ -214,7 +214,7 @@ stateDiagram-v2
 ```
 
 ### Active Session Data: `ActiveSessionData`
-`ActiveSessionData` is distinct from `HotMemoryData`. It represents the state for a session currently in progress, including its own `session_id`, `topic_id`, `started_at`, and `updated_at`. It is not process-local or transient: it is persisted on disk as frontmatter in `.palee/active-session.md` (via `readActiveSession` / `writeActiveSession` in `src/storage/memory.ts`), written at session start and cleared at session end, so an interrupted session can be recovered on a later run. This separates the durable working-memory view (hot memory) from the persisted active-session marker.
+`ActiveSessionData` is distinct from `HotMemoryData`. It represents the state for a session currently in progress, including its own `session_id`, `topic_id`, `started_at`, and `updated_at`. It is not process-local or transient: it is persisted on disk as frontmatter in `.palee/active-session.md` (via `readActiveSession` / `writeActiveSession` in `src/storage/hot-index.ts`, re-exported through the `memory.ts` facade), written at session start and cleared at session end, so an interrupted session can be recovered on a later run. This separates the durable working-memory view (hot memory) from the persisted active-session marker.
 
 | Field | Meaning |
 |---|---|
@@ -270,7 +270,7 @@ A typical creation flow involves:
 sequenceDiagram
   participant User as "User"
   participant CLI as "CLI session command"
-  participant Storage as "storage/memory.ts"
+  participant Storage as "storage/sessions.ts + hot-index.ts"
   participant Index as "Derived index"
   participant Hot as ".palee/hot.md"
 
@@ -294,17 +294,17 @@ For long sessions, drafts act as checkpoints:
 ```mermaid
 sequenceDiagram
   participant CLI as "CLI"
-  participant Memory as "memory.ts"
+  participant Drafts as "drafts.ts"
   participant Vault as ".palee/sessions/"
   participant Hot as "hot.md"
 
-  CLI->>Memory: "writeDraftCheckpoint(vaultPath, draftId, {topic_id, started_at}, body)"
-  Memory->>Vault: "create DRAFT-S-*.md"
+  CLI->>Drafts: "writeDraftCheckpoint(vaultPath, draftId, {topic_id, started_at}, body)"
+  Drafts->>Vault: "create DRAFT-S-*.md"
   Note over Vault: "Checkpoint survives crashes"
-  CLI->>Memory: "recoverDraft(vaultPath, draftPath, 'save')"
-  Memory->>Vault: "write completed S-*.md"
-  Memory->>Vault: "delete draft"
-  Memory->>Hot: "rebuild hot.md and index.md"
+  CLI->>Drafts: "recoverDraft(vaultPath, draftPath, 'save')"
+  Drafts->>Vault: "write completed S-*.md"
+  Drafts->>Vault: "delete draft"
+  Drafts->>Hot: "rebuild hot.md and index.md"
 ```
 
 ### Completion Recording and Duration Handling
@@ -357,19 +357,28 @@ graph LR
 The session subsystem has clear layering:
 
 - `src/cli/session.ts` owns user-facing flows and topic resolution.
-- `src/storage/memory.ts` owns persistence, derivation, containment, and draft recovery.
-- `src/storage/sessions.ts` owns tolerant loading and validation of session notes and the session index.
+- `src/storage/hot-index.ts` owns hot-memory derivation, rebuilds, and the active-session marker.
+- `src/storage/sessions.ts` owns canonical session-note persistence, ID generation, tolerant loading and validation of session notes and the session index.
+- `src/storage/drafts.ts` owns draft checkpoints, recovery, and consumed-only retirement.
+- `src/storage/palee-dirs.ts` owns `.palee/` path resolution and containment checks.
+- `src/storage/memory.ts` is a compatibility facade: it re-exports the four modules and owns no logic.
 - `src/types.ts` owns the shared domain contracts.
 
 ```mermaid
 graph TB
-  Types["src/types.ts"] --> Memory["src/storage/memory.ts"]
-  Types --> Sessions["src/storage/sessions.ts"]
-  Types --> CLI["src/cli/session.ts"]
-  Memory --> Sessions
-  Memory --> CLI
-  Sessions --> CLI
+  HotIndex["src/storage/hot-index.ts"] --> Types["src/types.ts"]
+  Sessions["src/storage/sessions.ts"] --> Types
+  Drafts["src/storage/drafts.ts"] --> Types
+  PaleeDirs["src/storage/palee-dirs.ts"] --> Types
+  Drafts --> Sessions
+  Drafts --> HotIndex
+  Sessions --> HotIndex
+  CLI["src/cli/session.ts"] --> HotIndex
+  CLI --> Sessions
+  CLI --> Drafts
 ```
+
+Edges point from a module to the modules it imports.
 
 ## Performance Considerations
 - Hot memory body text is capped at 250 words to keep AI prompts efficient.

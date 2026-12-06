@@ -39,7 +39,7 @@ This document describes PALEE’s data model and type system as implemented in t
 
 The models are defined at the top of the shared type module, then normalized during storage loading and enforced by validation rules and engine functions.
 
-> **Phase-2 reservation caveat:** The `Topic`, `Assessment`, and `Review` interfaces in `src/types.ts` are not the canonical runtime models. Their JSDoc reserves them for the Phase-2 AI module assessment schema ("Not the runtime shape"). The runtime contract is the flat frontmatter stored on disk, normalized by the loader into `TopicNode` and `LoadedTopic`. The sections below describe the `Topic` / `Assessment` / `Review` interfaces as documented schema contracts, but runtime code works with the flat keys and the normalized loader shapes.
+> **Phase-2 reservation caveat:** The `Topic`, `Assessment`, and `Review` interfaces in `src/types.ts` are not the canonical runtime models. Their JSDoc reserves them for the Phase-2 AI module assessment schema ("Not the runtime shape"). The runtime contract is the flat frontmatter stored on disk, normalized by the loader into `TopicNode` and `LoadedTopic`, or into `TopicMetadata` on the metadata-only read path (`loadTopicMetadata`, used by `next`, `plan`, `dashboard`, and `progress`). The sections below describe the `Topic` / `Assessment` / `Review` interfaces as documented schema contracts, but runtime code works with the flat keys and the normalized loader shapes.
 
 ## Project Structure
 The relevant data-model surface is split across a few layers:
@@ -194,7 +194,7 @@ The assessment use case exposes exactly four pillar flags:
 | `debug` | Debugging and troubleshooting score. |
 | `feynman` | Feynman articulation score. |
 
-At least one pillar must be supplied when recording an assessment. If a pillar is absent from the note, it defaults to zero unless explicitly provided.
+At least one pillar must be supplied when recording an assessment. A pillar absent from the note stays absent on disk — only the supplied pillars are written back — and an absent pillar contributes 0 to the in-memory mastery computation. Validation skips a topic whose pillar is absent rather than treating it as a stored zero.
 
 #### Example Valid Assessment
 Assessments are stored as flat frontmatter keys, not as a nested object. A real assessed topic (from the CLI end-to-end test fixtures) stores:
@@ -600,7 +600,7 @@ graph LR
 ### Common Assessment Issues
 - **Score out of range:** Pillar scores must be finite numbers between 0.0 and 1.0.
 - **Invalid assessment timestamp:** `assessed_at` must be null or a valid calendar date.
-- **Missing pillar handling:** Absent pillars default to zero unless explicitly provided by the assessment command.
+- **Missing pillar handling:** An absent pillar is preserved as absent on disk and contributes 0 to the in-memory mastery computation; only the pillars supplied by the assessment command are written back.
 - **Mastery drift:** Stored `topic_mastery` should match the formula result; mismatch is handled by mastery consistency rules rather than this rule.
 
 ### Common Review Issues

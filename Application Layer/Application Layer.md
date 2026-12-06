@@ -216,7 +216,7 @@ sequenceDiagram
     participant Diff as "assessmentAvailabilityDiff"
 
     User->>CLI: Submit pillar scores
-    CLI->>CLI: Parse and range-check --pillar flags
+    CLI->>CLI: Parse and range-check --conceptual/--practical/--debug/--feynman
     CLI->>App: buildAssessmentUpdate(frontmatter, parsed, assessedAt)
     App->>App: Read stored pillar scores
     App->>App: Validate stored scores

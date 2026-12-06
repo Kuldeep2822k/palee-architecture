@@ -208,10 +208,9 @@ The schema documentation and core types describe how assessment data lives in to
 
 Key points:
 
-- The `Assessment` type defines the four pillars plus `assessed_at`.
-- The `Topic` type includes `assessment` and other metadata consumed by higher layers.
-- Frontmatter fields are flat, while the runtime model may normalize or wrap them.
-- `Progress` describes aggregate progress output, including global mastery and mastery status.
+- The `Assessment`, `Topic`, and `Progress` interfaces are reserved Phase-2 schema types — `src/types.ts` marks all three "Not the runtime shape … do not use as the runtime contract".
+- The runtime input is the flat frontmatter keys on the topic note (`conceptual`, `practical`, `debug`, `feynman`, `assessed_at`, `topic_mastery`), normalized by the loader; the progress summary is assembled from those runtime fields (`topic_mastery`, `status`), not from the reserved `Progress` interface.
+- The schema types and the runtime frontmatter are kept deliberately separate so the Phase-2 AI module can define its own shape without changing the storage contract.
 
 This contract ensures that mastery summary computation operates on well-defined inputs even when storage formats evolve.
 

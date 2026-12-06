@@ -255,7 +255,7 @@ The current recommendation strategy is a readiness-and-scheduling filter rather 
 - Preserving archived topics in prerequisite evaluation but excluding them from actionable output.
 - Reporting blocked topics with human-readable blocker phrases.
 
-Difficulty is carried through the recommendation object, but the current algorithm does not reorder candidates by difficulty. It relies on spaced repetition state and prerequisite readiness.
+Difficulty is not carried on the recommendation object (`NextTopic` deliberately has no `difficulty` field), and the algorithm does not reorder candidates by difficulty. It relies on spaced repetition state and prerequisite readiness; commands that print a difficulty read it from the loader's topic record.
 
 ```mermaid
 flowchart TD
