@@ -38,7 +38,7 @@ The relevant code is split by responsibility:
 
 | Area | Responsibility | Key Files |
 |---|---|---|
-| Engine | Graph construction, cycle detection, prerequisite text parsing, and TOC link extraction | `src/engine/dependency.ts`, `src/engine/prereq-text.ts`, `src/engine/toc-chain.ts` |
+| Engine | Graph construction, cycle detection, prerequisite text parsing, and TOC link extraction | `src/engine/dependency.ts`, `src/engine/prereq-text.ts`, `src/engine/toc-chain.ts`, `src/engine/toc-links.ts`, `src/engine/toc-targets.ts` |
 | Storage | Vault-aware TOC discovery, wikilink resolution, and frontmatter persistence | `src/storage/toc.ts`, `src/storage/wikilink.ts`, `src/storage/frontmatter.ts` |
 | Validation | Rule-based checks over loaded topics | `src/validation/rules/no-dependency-cycle.ts`, `src/validation/rules/no-missing-dependency.ts` |
 
@@ -47,7 +47,9 @@ graph TB
   subgraph "Engine"
     Dep["dependency.ts<br/>Graph, SCCs, cycles"]
     Prereq["prereq-text.ts<br/>Prerequisites section parser"]
-    TocChain["toc-chain.ts<br/>Markdown link extractor and chain planner"]
+    TocChain["toc-chain.ts<br/>Chain planning and tier composition"]
+    TocLinks["toc-links.ts<br/>Markdown link extractor"]
+    TocTargets["toc-targets.ts<br/>Destination folding"]
   end
 
   subgraph "Storage"
@@ -62,7 +64,9 @@ graph TB
   end
 
   Prereq --> Dep
-  TocChain --> StorageToc
+  TocLinks --> TocChain
+  TocTargets --> TocChain
+  StorageToc --> TocChain
   Wikilink --> Frontmatter
   Dep --> CycleRule
   Dep --> MissingRule

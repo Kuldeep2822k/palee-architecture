@@ -271,13 +271,14 @@ graph LR
   Lock --> CRYPTO["node:crypto"]
   Lock --> Containment["containment.assertContainedInVault"]
   Lock --> Walker["vault-walker.foldIdentity"]
+  Lock --> Retry["retry-policy.windowsRetryDelay<br/>WINDOWS_RETRY_ATTEMPTS"]
   Tests["storage-lock tests"] --> Lock
   Docs["04-2-file-locking.md"] --> Lock
 ```
 
 Coupling and cohesion:
 - Cohesion is high: all locking state, acquisition, heartbeat, and release logic is concentrated in one module.
-- Coupling is moderate: it imports containment and vault-walker identity folding to ensure canonical paths, and exports a small public surface for tests.
+- Coupling is moderate: it imports containment and vault-walker identity folding to ensure canonical paths, and the Windows retry constants from `retry-policy.ts` so the lock and the atomic writer back off identically, and exports a small public surface for tests.
 - There is no circular dependency between the lock module and higher-level CLI commands; CLI handlers consume the exported `Lock` class and interpret `ECONFLICT`.
 
 ## Performance Considerations

@@ -8,6 +8,10 @@
 - [vault-walker.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/vault-walker.ts)
 - [scanner.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/scanner.ts)
 - [sessions.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/sessions.ts)
+- [hot-index.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/hot-index.ts)
+- [drafts.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/drafts.ts)
+- [palee-dirs.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/palee-dirs.ts)
+- [retry-policy.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/retry-policy.ts)
 - [memory.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/memory.ts)
 - [dependencies.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/dependencies.ts)
 - [toc.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/toc.ts)
@@ -51,10 +55,14 @@ graph TB
     fm["frontmatter.ts"]
     aw["atomic-write.ts"]
     lk["lock.ts"]
+    rp["retry-policy.ts"]
     vw["vault-walker.ts"]
     sc["scanner.ts"]
     sess["sessions.ts"]
-    mem["memory.ts"]
+    hi["hot-index.ts"]
+    dr["drafts.ts"]
+    pd["palee-dirs.ts"]
+    mem["memory.ts<br/>(re-export facade)"]
     dep["dependencies.ts"]
     toc["toc.ts"]
     wl["wikilink.ts"]
@@ -94,17 +102,32 @@ graph TB
   loader --> dep
   loader --> cap
   aw --> lk
+  aw --> rp
   aw --> fm
   aw --> cont
+  lk --> rp
   lk --> cont
   lk --> vw
-  mem --> aw
-  mem --> lk
-  mem --> fm
-  mem --> cont
-  sess --> mem
+  hi --> aw
+  hi --> lk
+  hi --> fm
+  hi --> pd
+  sess --> aw
+  sess --> lk
   sess --> fm
   sess --> vw
+  sess --> wl
+  sess --> pd
+  sess --> hi
+  dr --> aw
+  dr --> fm
+  dr --> pd
+  dr --> sess
+  dr --> hi
+  pd --> cont
+  mem --> hi
+  mem --> sess
+  mem --> dr
   wl --> fm
   wl --> loader
   wl --> title
@@ -316,7 +339,7 @@ Design points:
 
 - Canonical state is the per-session notes stored under `.palee/sessions/` (`S-*.md`); each confirmed session note is the source of truth for that session.
 - `hot.md` and `index.md` are derived views, rebuilt on demand from the session notes by `rebuildHotAndIndex` / `regenerateIndex` — they are not logs and are never replayed.
-- The only bound on hot memory is the 250-word cap on its body (`MAX_HOT_WORDS`, `src/storage/memory.ts`).
+- The only bound on hot memory is the 250-word cap on its body (`MAX_HOT_WORDS`, `src/storage/hot-index.ts`).
 - Draft checkpoints (`DRAFT-S-*.md`) capture intermediate progress during an active session and are not confirmed history.
 
 Lifecycle:
@@ -369,12 +392,12 @@ Capabilities:
 ## Dependency Analysis
 Read from the modules' actual imports, the graph has a clear foundation, two hubs, and one deliberate knot:
 
-- **frontmatter.ts is the foundation.** Nine storage modules import it (atomic-write, cache, loader, memory, note-title, roadmap-parser, scanner, sessions, wikilink), because almost everything needs to parse frontmatter or compute a content fingerprint. In the other direction it depends only on the `yaml` package and the shared types in `src/types.ts`, which keeps the base of the graph stable.
+- **frontmatter.ts is the foundation.** Ten storage modules import it (atomic-write, cache, drafts, hot-index, loader, note-title, roadmap-parser, scanner, sessions, wikilink), because almost everything needs to parse frontmatter or compute a content fingerprint. In the other direction it depends only on the `yaml` package and the shared types in `src/types.ts`, which keeps the base of the graph stable.
 - **dependencies.ts and source-cap.ts are leaves.** Neither imports anything — not even another storage module. They are pure logic (dependency-edge bookkeeping and the source-text cap), consumed by loader, roadmap-parser, scanner, and wikilink, and neither is re-exported by the public barrel.
 - **loader.ts and wikilink.ts are the hubs.** loader pulls together vault-walker, cache, frontmatter, dependencies, and source-cap to build loaded topics. wikilink imports six storage modules (vault-walker, frontmatter, loader, note-title, roadmap-parser, source-cap), because resolving a link can require any of them.
-- **The write path is narrow.** atomic-write depends only on lock, frontmatter (for `computeFingerprint`), and containment. lock depends only on containment and vault-walker (for `foldIdentity`). memory.ts is the main consumer above them, importing atomic-write, lock, frontmatter, and containment.
+- **The write path is narrow.** atomic-write depends on lock, frontmatter (for `computeFingerprint`), containment, and retry-policy. lock depends on containment, vault-walker (for `foldIdentity`), and the same retry-policy constants. Above them sit the three session modules: hot-index.ts and sessions.ts import atomic-write, frontmatter, and lock; drafts.ts imports sessions.ts and hot-index.ts because saving or retiring a checkpoint goes through the canonical-note and derived-view code. memory.ts is a re-export facade with no imports at all.
 - **One genuine cycle exists, in the safety core:** vault-walker imports containment (to assert walked paths stay in the vault), containment imports `isWithinVault` from wikilink, and wikilink imports vault-walker. The cycle is tolerable because every cross-import in the triangle is a function binding used at call time, not a value needed while the modules initialize — but it does mean the three modules cannot be reasoned about (or unit-tested) entirely in isolation.
-- **Storage is not engine-independent.** toc.ts, wikilink.ts, note-title.ts, and memory.ts import from `src/engine/` (toc-chain, auto-chain, tier0-hygiene, topic-id), and nearly every module imports shared types from `src/types.ts`. The only third-party package used inside the storage modules themselves is `yaml`; everything else is Node builtins (`fs`, `path`, `crypto`, `os`).
+- **Storage is not engine-independent.** toc.ts, wikilink.ts, note-title.ts, roadmap-parser.ts, hot-index.ts, and loader.ts import from `src/engine/` (toc-chain, auto-chain, tier0-hygiene, topic-id), and nearly every module imports shared types from `src/types.ts`. The only third-party package used inside the storage modules themselves is `yaml`; everything else is Node builtins (`fs`, `path`, `crypto`, `os`).
 
 ```mermaid
 graph LR
@@ -403,17 +426,26 @@ graph LR
   Cache --> Frontmatter
   Pattern["pattern-matcher.ts"] --> Walker
 
-  Memory["memory.ts"] --> Atomic["atomic-write.ts"]
-  Memory --> Lock["lock.ts"]
-  Memory --> Frontmatter
-  Memory --> Containment["containment.ts"]
-  Sessions["sessions.ts"] --> Memory
+  HotIndex["hot-index.ts"] --> Atomic["atomic-write.ts"]
+  HotIndex --> Lock["lock.ts"]
+  HotIndex --> Frontmatter
+  HotIndex --> PaleeDirs["palee-dirs.ts"]
+  Sessions["sessions.ts"] --> HotIndex
+  Sessions --> Atomic
+  Sessions --> Lock
   Sessions --> Frontmatter
   Sessions --> Walker
+  Drafts["drafts.ts"] --> Sessions
+  Drafts --> HotIndex
+  Drafts --> Atomic
+  Drafts --> Frontmatter
+  PaleeDirs --> Containment["containment.ts"]
 
   Atomic --> Lock
+  Atomic --> Retry["retry-policy.ts"]
   Atomic --> Frontmatter
   Atomic --> Containment
+  Lock --> Retry
   Lock --> Containment
   Lock --> Walker
   Walker --> Containment

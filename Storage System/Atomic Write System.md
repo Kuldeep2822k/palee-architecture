@@ -236,16 +236,19 @@ flowchart TD
 ```
 
 ## Dependency Analysis
-The atomic write system depends on containment and locking, and it is consumed by higher-level storage operations.
+The atomic write system depends on containment, locking, frontmatter fingerprints, and the shared Windows retry policy; it is consumed by the session-storage modules above it.
 
 Edges point from a module to the modules it imports; consumers of `atomicWrite` are shown on the left.
 
 ```mermaid
 graph LR
-    Memory["Memory<br/>src/storage/memory.ts"] --> Atomic["Atomic Writer<br/>src/storage/atomic-write.ts"]
+    HotIndex["Hot Index<br/>src/storage/hot-index.ts"] --> Atomic["Atomic Writer<br/>src/storage/atomic-write.ts"]
+    Sessions["Sessions<br/>src/storage/sessions.ts"] --> Atomic
+    Drafts["Drafts<br/>src/storage/drafts.ts"] --> Atomic
     Atomic --> Containment["Containment<br/>src/storage/containment.ts"]
     Atomic --> Lock["Lock<br/>src/storage/lock.ts"]
     Atomic --> Frontmatter["Frontmatter (computeFingerprint)<br/>src/storage/frontmatter.ts"]
+    Atomic --> Retry["Retry policy<br/>src/storage/retry-policy.ts"]
 ```
 
 ### Coupling and Cohesion
