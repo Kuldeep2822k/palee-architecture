@@ -102,7 +102,7 @@ sequenceDiagram
     participant Engine as "mastery.ts"
     participant FS as "Filesystem"
 
-    User->>CLI: "palee assess <topic> --pillar scores [--dry-run] [--force]"
+    User->>CLI: "palee assess <topic> --conceptual N [--practical N] [--debug N] [--feynman N] [--dry-run]"
     CLI->>CLI: Parse and validate pillar flags
     CLI->>Vault: Load topics and resolve target
     CLI->>App: buildAssessmentUpdate(frontmatter, parsed, timestamp)
@@ -384,7 +384,7 @@ For reliable results, record assessments deliberately, include Feynman scores wh
 ### Integration Notes for Session Management
 Assessments themselves do not create or update session notes. The session management system tracks study sessions, durations, and derived hot memory separately. Assessments update topic frontmatter; sessions update `.palee/sessions/` and derived views. Both systems feed planning and reporting, but they operate independently:
 
-- Assessments update topic mastery and prerequisites.
+- Assessments update topic mastery and the pillar scores they were given; `palee review` updates the SM-2 schedule.
 - Sessions record study activity and duration.
 - Reviews update SM-2 scheduling.
 - Planning combines readiness, dependencies, and vault state.

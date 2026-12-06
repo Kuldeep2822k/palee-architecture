@@ -38,7 +38,10 @@ Topic management spans four layers:
 ```mermaid
 graph TB
   subgraph "CLI"
-    A["adopt.ts"]
+    A["adopt.ts<br/>orchestrator"]
+    AS["adopt-scan.ts<br/>walk, filter, prereq read"]
+    AP["adopt-plan.ts<br/>chain and write plan"]
+    AE["adopt-execute.ts<br/>preflight, write, journal"]
     B["assess.ts"]
     C["topic-query.ts"]
   end
@@ -55,8 +58,13 @@ graph TB
     F["scanner.ts"]
   end
 
-  A --> F
-  A --> E
+  A --> AS
+  A --> AP
+  A --> AE
+  AS --> F
+  AS --> E
+  AP --> E
+  AE --> F
   B --> C
   B --> D
   D --> E
@@ -90,7 +98,7 @@ The assess command records pillar scores for an existing topic and recomputes ma
 - Debug
 - Feynman
 
-It integrates with spaced repetition by updating fields such as `topic_mastery`, `assessed_at`, and related scheduling metadata during frontmatter updates. Mastery determines whether a topic gates dependents in the planning system.
+It writes `topic_mastery`, `assessed_at`, and the named pillar scores during frontmatter updates; the SM-2 schedule itself is updated only by `palee review`. Mastery determines whether a topic gates dependents in the planning system.
 
 Important properties:
 - At least one pillar score is required.
