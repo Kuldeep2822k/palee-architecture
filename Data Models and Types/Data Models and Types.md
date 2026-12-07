@@ -194,7 +194,7 @@ The assessment use case exposes exactly four pillar flags:
 | `debug` | Debugging and troubleshooting score. |
 | `feynman` | Feynman articulation score. |
 
-At least one pillar must be supplied when recording an assessment. A pillar absent from the note stays absent on disk — only the supplied pillars are written back — and an absent pillar contributes 0 to the in-memory mastery computation. The mastery-consistency rule skips a topic with any absent pillar — the four-pillar formula has nothing to compare against — while the field rules still validate every pillar that is present and `assessed_at`.
+At least one pillar must be supplied when recording an assessment. A pillar the command does not supply stays absent on disk; a supplied pillar is written even when the note did not have it before. An absent pillar contributes 0 to the in-memory mastery computation. The mastery-consistency rule skips a topic with any absent pillar — the four-pillar formula has nothing to compare against — while the field rules still validate every pillar that is present and `assessed_at`.
 
 #### Example Valid Assessment
 Assessments are stored as flat frontmatter keys, not as a nested object. A real assessed topic (from the CLI end-to-end test fixtures) stores:
@@ -600,7 +600,7 @@ graph LR
 ### Common Assessment Issues
 - **Score out of range:** Pillar scores must be finite numbers between 0.0 and 1.0.
 - **Invalid assessment timestamp:** `assessed_at` must be null or a valid calendar date.
-- **Missing pillar handling:** An absent pillar is preserved as absent on disk and contributes 0 to the in-memory mastery computation; only the pillars supplied by the assessment command are written back.
+- **Missing pillar handling:** A pillar the command does not supply is preserved as absent on disk and contributes 0 to the in-memory mastery computation; a supplied pillar is written even if the note lacked it.
 - **Mastery drift:** Stored `topic_mastery` should match the formula result; mismatch is handled by mastery consistency rules rather than this rule.
 
 ### Common Review Issues
