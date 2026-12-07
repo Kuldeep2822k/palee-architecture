@@ -582,7 +582,7 @@ palee migrate --fix --relabel-ties --include-unlabeled-ties
 - `4`: OCC conflict.
 - `5`: Unexpected runtime exception.
 
-Migrate never exits `1`: a failed `--fix` or `--relabel-ties` write is classified as a conflict (`4`) or an unexpected error (`5`).
+Migrate never exits `1`: a failed `--fix` or `--relabel-ties` write is classified as a validation or containment refusal (`3`), a conflict (`4`), or an unexpected error (`5`).
 
 ### `session`
 Manage learning sessions and hot memory.
