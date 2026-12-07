@@ -366,7 +366,7 @@ The storage plan maps closely to several concrete modules:
 | Hot memory and index derivation (`updateHotMemory`, `readHotMemory`, `regenerateIndex`, `rebuildHotAndIndex`) | `src/storage/hot-index.ts` |
 | `.palee/` path resolution and containment | `src/storage/palee-dirs.ts` |
 | Windows retry constants shared by lock and atomic write | `src/storage/retry-policy.ts` |
-| Compatibility facade over the four session modules (owns no logic) | `src/storage/memory.ts` |
+| Compatibility facade over `hot-index.ts`, `sessions.ts` and `drafts.ts` (owns no logic; does not re-export `palee-dirs.ts`) | `src/storage/memory.ts` |
 | Roadmap import formats | `src/storage/roadmap-parser.ts` |
 | Vault scanning and safe traversal | Storage scanner and related modules |
 | Caching and fingerprint freshness | `src/storage/cache.ts` (`FileCache`, `UNSETTLED_HORIZON` 2,000 ms, SHA-256 re-verification) |

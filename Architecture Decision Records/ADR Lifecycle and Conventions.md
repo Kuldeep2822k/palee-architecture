@@ -94,7 +94,7 @@ The index entries also use a human-readable `ADR-NNNN` form. The index is kept u
 
 Contributors should:
 
-- Use the next number above every number ever allocated. Before a declined proposal is deleted, record its number on a `Reserved numbers:` line in `docs/adr/README.md`; that line, not the files present, is the durable high-water mark. It survives a squash or a no-ff merge that history simplification would hide, so an `ADR-nnnn` reference always identifies one decision and a deleted record cannot free its number.
+- Use the next number above both the highest `ADR-NNNN` in the index and the highest entry on its `Reserved numbers:` line — the maximum of the two, never a gap in the filenames. Before a declined proposal is deleted, add its number to that line; it is the durable high-water mark and survives a squash or a no-ff merge that history simplification would hide. If nothing has been reserved yet, initialize the line as `Reserved numbers: none`. Together the index and the reserved line keep every `ADR-nnnn` reference pointing at one decision.
 - Keep file names lowercase with hyphens.
 - Make titles concise but specific enough to distinguish related decisions.
 - Keep page titles and section headings in Title Case.
@@ -371,8 +371,8 @@ Poorly maintained ADRs can hurt performance by:
 
 **Resolution:**
 
-- Read the index's `Reserved numbers:` line and the highest `ADR-NNNN` it lists; together they are the high-water mark, including records deleted after a declined proposal.
-- Choose one above that mark — never the first gap in the filenames present.
+- Take the highest `ADR-NNNN` in the index and the highest entry on its `Reserved numbers:` line (initialized to `none` if empty), including numbers whose records were deleted after a declined proposal.
+- Choose one above the larger of the two — never the first gap in the filenames present.
 - Update the index entry (and add the number to `Reserved numbers:` when a declined proposal is deleted).
 
 ### Symptom: Reviewers disagree on whether something belongs in an ADR

@@ -373,13 +373,17 @@ graph LR
   HotIndex --> Frontmatter
   HotIndex --> Atomic
   HotIndex --> Lock
+  HotIndex --> PaleeDirs["palee-dirs.ts"]
   SessionsModule --> Frontmatter
   SessionsModule --> Atomic
   SessionsModule --> HotIndex
+  SessionsModule --> PaleeDirs
   Drafts --> Frontmatter
   Drafts --> Atomic
   Drafts --> SessionsModule
   Drafts --> HotIndex
+  Drafts --> PaleeDirs
+  PaleeDirs --> Containment
 ```
 
 Cohesion is high within each storage module; coupling is primarily one-directional from higher-level storage modules to lower-level primitives. The public facade reduces coupling between CLI/application layers and filesystem internals.
