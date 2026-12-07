@@ -376,6 +376,7 @@ graph LR
   HotIndex --> PaleeDirs["palee-dirs.ts"]
   SessionsModule --> Frontmatter
   SessionsModule --> Atomic
+  SessionsModule --> Lock
   SessionsModule --> HotIndex
   SessionsModule --> PaleeDirs
   Drafts --> Frontmatter

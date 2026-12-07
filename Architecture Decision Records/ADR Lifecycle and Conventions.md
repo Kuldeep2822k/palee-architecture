@@ -94,7 +94,7 @@ The index entries also use a human-readable `ADR-NNNN` form. The index is kept u
 
 Contributors should:
 
-- Use the next number above both the highest `ADR-NNNN` in the index and the highest entry on its `Reserved numbers:` line — the maximum of the two, never a gap in the filenames. Before a declined proposal is deleted, add its number to that line; it is the durable high-water mark and survives a squash or a no-ff merge that history simplification would hide. If nothing has been reserved yet, initialize the line as `Reserved numbers: none`. Together the index and the reserved line keep every `ADR-nnnn` reference pointing at one decision.
+- Use the next number above the highest `ADR-NNNN` ever allocated, never a gap in the filenames. Numbers are never reused: a declined proposal keeps its record (see the decline rule below), so the index is the high-water mark and an `ADR-nnnn` reference always identifies one decision.
 - Keep file names lowercase with hyphens.
 - Make titles concise but specific enough to distinguish related decisions.
 - Keep page titles and section headings in Title Case.
@@ -120,7 +120,7 @@ flowchart TD
     Review --> SetStatus["Set Status to Proposed"]
     SetStatus --> Decision{"Reviewer decision"}
     Decision -->|Still pending| Pending["Stay Proposed in the index"]
-    Decision -->|Declined| Decline["Delete the record, its index entry and<br/>inbound references; reserve the number"]
+    Decision -->|Declined| Decline["Keep the record; add Declined (date)<br/>and annotate the index entry"]
     Decision -->|Accepted| MarkAccepted["Change Status to Accepted (with date)"]
     MarkAccepted --> StatusCheck{"Is it replacing or partially changing<br/>an existing ADR?"}
     StatusCheck -->|Fully replacing| MarkSuperseded["Mark old ADR as Superseded by ADR-nnnn"]
@@ -145,9 +145,9 @@ stateDiagram-v2
     Accepted --> Superseded : "Later ADR replaces entire decision"
 ```
 
-`Rejected` is not a recorded status, and the vocabulary has no fourth value. A proposal declined before acceptance is therefore deleted from `docs/adr/` together with its index entry rather than parked in a state the index cannot report; that is the only terminal outcome the three-value vocabulary allows, and it is why a never-accepted record may disappear while an Accepted record is never rewritten. Declined alternatives *inside* an accepted decision are a different thing and stay under "Alternatives Considered" (ADR-0014, ADR-0019 and ADR-0029). No ADR has been declined so far: ADR-0013 and ADR-0028 remain Proposed.
+`Rejected` is not a recorded status, and the vocabulary has no fourth value. A proposal declined before acceptance therefore keeps its record: the Status line stays `Proposed` with a `Declined (YYYY-MM-DD)` line directly beneath, and the index row is annotated `(declined)` so it is not read as pending. It is not deleted — an Accepted record may already cite it as a considered alternative (ADR-0009 and ADR-0012 cite ADR-0013), and rewriting an Accepted record to remove that citation would alter its reasoning. Keeping the file means no reference dangles and the number is never freed for reuse. Declined alternatives *inside* an accepted decision are a different thing and stay under "Alternatives Considered" (ADR-0014, ADR-0019 and ADR-0029). No ADR has been declined so far: ADR-0013 and ADR-0028 remain Proposed.
 
-An amendment is not a lifecycle state: a later ADR that changes only part of a decision adds an “Amended by ADR-nnnn” annotation line to the earlier record, which stays in the Accepted state. Both the amendment and the supersession annotation are written only after the later ADR reaches Accepted; while it is still Proposed, the earlier record is left untouched. A declined proposal is deleted before any Accepted record names it, so no annotation can point at a missing file. Deleting one also removes references outside the index — other ADR pages and planning docs that link `ADR-nnnn` — so no page is left pointing at a record that no longer exists.
+An amendment is not a lifecycle state: a later ADR that changes only part of a decision adds an “Amended by ADR-nnnn” annotation line to the earlier record, which stays in the Accepted state. Both the amendment and the supersession annotation are written only after the later ADR reaches Accepted; while it is still Proposed, the earlier record is left untouched. Because a declined proposal keeps its record, an existing citation of it in an Accepted ADR stays valid and needs no edit.
 
 #### Proposed
 A Proposed ADR is a candidate decision. It should clearly separate context from decision and avoid implying implementation has already occurred.
@@ -371,9 +371,9 @@ Poorly maintained ADRs can hurt performance by:
 
 **Resolution:**
 
-- Take the highest `ADR-NNNN` in the index and the highest entry on its `Reserved numbers:` line (initialized to `none` if empty), including numbers whose records were deleted after a declined proposal.
-- Choose one above the larger of the two — never the first gap in the filenames present.
-- Update the index entry (and add the number to `Reserved numbers:` when a declined proposal is deleted).
+- Take the highest `ADR-NNNN` in the index; records are never deleted, so the index is the high-water mark (fall back to `git log --diff-filter=A --name-only -- docs/adr` only if the index is suspect).
+- Choose one above it — never the first gap in the filenames present.
+- Update the index entry.
 
 ### Symptom: Reviewers disagree on whether something belongs in an ADR
 **Likely causes:**
