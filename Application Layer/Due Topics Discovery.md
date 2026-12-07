@@ -71,7 +71,7 @@ The use case combines primitives, storage model, and engine rules into one reusa
 
 | Concept | Description |
 |---|---|
-| Candidate transformation | Loaded topics are mapped into `NextTopic` objects carrying id, title, path, normalized due date, mastery, repetition, optional difficulty, and optional status. |
+| Candidate transformation | Topic metadata is mapped into `NextTopic` objects carrying id, title, path, normalized due date, mastery, repetition, and optional status. The object deliberately carries no `difficulty`; commands that print one read it from the loader's topic record. |
 | Actionable set | Never-reviewed topics plus elapsed reviews form the actionable pool. Future-due topics are excluded. |
 | Ordering | Actionable topics are sorted by `compareDue`: never-reviewed first, then ascending due date. |
 | Prerequisite gate | Topics are removed from the actionable list if they are not archived, below mastery threshold, and have unmet prerequisites. |
@@ -91,8 +91,8 @@ sequenceDiagram
     participant Primitives as "Primitives due-topics.ts"
 
     User->>CLI: Run palee next
-    CLI->>Storage: loadTopics(vaultPath)
-    Storage-->>CLI: LoadedTopic[]
+    CLI->>Storage: loadTopicMetadata(vaultPath)
+    Storage-->>CLI: TopicMetadata[]
     CLI->>App: getNextTopics(topics, now)
     App->>App: findPrerequisiteBlocked(topics)
     App->>Engine: areDependenciesSatisfied(topic, graph, threshold)
@@ -158,8 +158,8 @@ The filtering algorithm follows this sequence:
 
 ```mermaid
 flowchart TD
-  A(["LoadedTopic[] + now"]) --> B["findPrerequisiteBlocked(topics)"]
-  B --> C["Map LoadedTopic to NextTopic"]
+  A(["TopicMetadata[] + now"]) --> B["findPrerequisiteBlocked(topics)"]
+  B --> C["Map TopicMetadata to NextTopic"]
   C --> D["partitionDue(candidates, now, dueAt)"]
   D --> E["actionable = neverReviewed + dueReviews"]
   E --> F["sort actionable by compareDue"]
@@ -220,9 +220,9 @@ The storage layer supplies the topic model consumed by due topics discovery.
 | Frontmatter parsing | Parses YAML frontmatter and Markdown content. |
 | Topic normalization | Produces uniform fallback values, clamps scores, coerces types, and parses dependencies. |
 | Topic cache | Caches parsed topics to avoid repeated disk reads. |
-| Public API | Exposes `loadTopics`, `LoadedTopic`, and related options. |
+| Public API | Exposes `loadTopics`, `LoadedTopic`, `loadTopicMetadata`, `TopicMetadata`, and related options. |
 
-The `getNextTopics` function expects `LoadedTopic[]`, which includes fields such as `palee_id`, `title`, `path`, `due_at`, `topic_mastery`, `repetition`, `difficulty`, and `status`.
+The `getNextTopics` function expects `readonly TopicMetadata[]`, which includes fields such as `palee_id`, `title`, `path`, `due_at`, `topic_mastery`, `repetition`, and `status`. A `LoadedTopic` still satisfies the type. Only `next` and `dashboard` call the use case; neither is a write command.
 
 ### Engine Layer Integration
 The engine layer exposes the dependency and readiness logic used by the prerequisite gate.
@@ -242,7 +242,7 @@ The CLI command composes storage loading, application discovery, and presentatio
 | Step | Behavior |
 |---|---|
 | Load config and validate vault | Ensures the vault path is available before reading topics. |
-| Load topics | Calls `loadTopics(vaultPath)`. |
+| Load topics | Calls `loadTopicMetadata(vaultPath)` — the metadata-only read path added in 1.2.1. |
 | Discover due topics | Calls `getNextTopics(topics, new Date())`. |
 | Filter archived topics | Removes archived topics from the final actionable set. |
 | Determine status | `ready`, `blocked`, or `nothing_due`. |
@@ -251,12 +251,12 @@ The CLI command composes storage loading, application discovery, and presentatio
 ```mermaid
 sequenceDiagram
     participant CLI as "CLI next.ts"
-    participant Storage as "loadTopics"
+    participant Storage as "loadTopicMetadata"
     participant App as "getNextTopics"
     participant UI as "Console / JSON"
 
-    CLI->>Storage: loadTopics(vaultPath)
-    Storage-->>CLI: LoadedTopic[]
+    CLI->>Storage: loadTopicMetadata(vaultPath)
+    Storage-->>CLI: TopicMetadata[]
     CLI->>App: getNextTopics(topics, now)
     App-->>CLI: NextTopicsResult
     CLI->>CLI: filter archived topics
@@ -273,7 +273,7 @@ graph LR
   App --> Engine["dependency.ts / mastery.ts"]
   CLI --> Storage["loader.ts / index.ts"]
   Engine --> EngineTypes["Types and thresholds"]
-  Storage --> StorageTypes["LoadedTopic model"]
+  Storage --> StorageTypes["TopicMetadata model"]
 ```
 
 Coupling characteristics:
@@ -288,7 +288,7 @@ For large vaults, due topics discovery should consider the following performance
 
 | Concern | Current Behavior | Implication |
 |---|---|---|
-| Topic loading | Uses `loadTopics`, which walks the vault and caches parsed topics. | Repeated calls benefit from the module-level topic cache. |
+| Topic loading | `next`, `plan`, `dashboard` and `progress` use `loadTopicMetadata`, which re-reads each frontmatter head and does not use the module-level topic cache. Write commands use `loadTopics`, which caches parsed topics. `validate` also calls `loadTopics`, but with contents it scanned itself — a snapshot path that bypasses cache reads and writes, so repeated validation does not benefit from the cache. |
 | Candidate mapping | Iterates over all loaded topics once. | Time complexity is linear in the number of loaded topics. |
 | Partitioning | Single pass through candidates. | Linear scan with constant-time per-item checks. |
 | Sorting | Sorts actionable candidates by due date. | Sorting cost is `O(k log k)` where `k` is the number of actionable topics. |

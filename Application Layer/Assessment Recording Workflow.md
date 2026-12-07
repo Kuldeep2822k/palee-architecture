@@ -91,7 +91,7 @@ sequenceDiagram
     participant Engine as "mastery.ts / dependency.ts"
     participant Store as "atomic-write.ts"
 
-    User->>CLI: "palee assess <topic> [--pillar N...]"
+    User->>CLI: "palee assess <topic> --conceptual N --practical N --debug N --feynman N"
     CLI->>CLI: Parse pillar flags and validate range
     CLI->>CLI: Resolve vault and load topics
     CLI->>CLI: resolveTopicQuery(topic)

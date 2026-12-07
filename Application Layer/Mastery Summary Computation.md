@@ -208,17 +208,17 @@ The schema documentation and core types describe how assessment data lives in to
 
 Key points:
 
-- The `Assessment` type defines the four pillars plus `assessed_at`.
-- The `Topic` type includes `assessment` and other metadata consumed by higher layers.
-- Frontmatter fields are flat, while the runtime model may normalize or wrap them.
-- `Progress` describes aggregate progress output, including global mastery and mastery status.
+- `Assessment` and `Topic` are reserved Phase-2 schema types — `src/types.ts` marks both "Not the runtime shape … do not use as the runtime contract".
+- `Progress` is a different reservation: it documents the machine-readable progress JSON contract, and runtime progress output is built inline in `src/cli/progress.ts` instead of from the interface.
+- The runtime input is the flat frontmatter keys on the topic note (`conceptual`, `practical`, `debug`, `feynman`, `assessed_at`, `topic_mastery`), normalized by the loader. The progress summary is assembled from those plus `repetition`, `lapses`, and `difficulty` (for the `by_difficulty` breakdown).
+- The schema types and the runtime frontmatter are kept deliberately separate so the Phase-2 AI module can define its own shape without changing the storage contract.
 
 This contract ensures that mastery summary computation operates on well-defined inputs even when storage formats evolve.
 
 ### Handling Missing Assessments and Partial Pillars
 A key design rule is that absent pillars mean “no data,” not “zero.”
 
-ADR-0035 states that validation and repair should skip topics with any absent pillar rather than zero-fill them. This avoids locking learners out of prerequisites based on dimensions they never assessed.
+ADR-0035 limits the skip to mastery-drift detection and repair: the mastery-consistency rule skips a topic with any absent pillar rather than zero-filling it, which avoids locking learners out of prerequisites based on dimensions they never assessed. The field rules still validate every pillar that is present and `assessed_at`.
 
 Implications for mastery computation:
 
@@ -248,7 +248,7 @@ Then:
 If Feynman is absent:
 
 - The note carries fewer than four pillars.
-- Under the current ADR-0035 direction, validation and repair skip it.
+- The mastery-drift rule and repair skip it; field validation still checks the pillars that are present.
 - For pure computation, absence should be preserved rather than zero-filled, unless a specific workflow requires fallback behavior.
 
 #### Empty Assessment Example
@@ -319,7 +319,7 @@ The separation between engine computation and application bucketing makes it eas
 **Resolution:**
 - Read only present pillar keys.
 - Use `carriedPillarScores` to preserve absence.
-- Respect ADR-0035: skip validation/repair for topics with any absent pillar.
+- Respect ADR-0035: skip mastery-drift detection and repair for topics with any absent pillar, while field rules still run on present values.
 
 ### Symptom: A topic cannot reach the mastered bucket despite strong conceptual, practical, and debug scores
 **Likely cause:** Feynman is missing or too low.
