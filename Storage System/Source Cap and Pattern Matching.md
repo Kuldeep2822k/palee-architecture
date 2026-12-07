@@ -78,7 +78,7 @@ sequenceDiagram
   participant Loader as "Loader"
   participant SourceCap as "Source Cap"
   participant Pattern as "Pattern Matcher"
-  participant Title as "Note Title Resolver"
+  participant TitleResolver as "Note Title Resolver"
 
   CLI->>Pattern: "matchesPattern(include, exclude)"
   Pattern-->>CLI: "selected paths"
@@ -89,8 +89,8 @@ sequenceDiagram
   CLI->>Loader: "loadTopics(files)"
   Loader->>SourceCap: "noteExceedsReadCap(size)"
   SourceCap-->>Loader: "allow / reject"
-  CLI->>Title: "resolveNoteTitle(content, filePath)"
-  Title-->>CLI: "display title"
+  CLI->>TitleResolver: "resolveNoteTitle(content, filePath)"
+  TitleResolver-->>CLI: "display title"
   CLI->>SourceCap: "noteContentExceedsReadCap(writtenContent)"
   SourceCap-->>CLI: "write-safe / oversized-write diagnostic"
 ```
