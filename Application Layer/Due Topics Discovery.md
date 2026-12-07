@@ -288,7 +288,7 @@ For large vaults, due topics discovery should consider the following performance
 
 | Concern | Current Behavior | Implication |
 |---|---|---|
-| Topic loading | Read-only commands use `loadTopicMetadata`, which re-reads each frontmatter head and does not use the module-level topic cache; write commands use `loadTopics`, which does cache parsed topics. |
+| Topic loading | `next`, `plan`, `dashboard` and `progress` use `loadTopicMetadata`, which re-reads each frontmatter head and does not use the module-level topic cache. Write commands, and `validate` (which scans full note contents), use `loadTopics`, which caches parsed topics. |
 | Candidate mapping | Iterates over all loaded topics once. | Time complexity is linear in the number of loaded topics. |
 | Partitioning | Single pass through candidates. | Linear scan with constant-time per-item checks. |
 | Sorting | Sorts actionable candidates by due date. | Sorting cost is `O(k log k)` where `k` is the number of actionable topics. |
