@@ -123,7 +123,7 @@ flowchart TD
     Decision -->|Declined| Decline["Keep the record; add Declined (date)<br/>and annotate the index entry"]
     Decision -->|Accepted| MarkAccepted["Change Status to Accepted (with date)<br/>and update the index entry"]
     MarkAccepted --> StatusCheck{"Is it replacing or partially changing<br/>an existing ADR?"}
-    StatusCheck -->|Fully replacing| MarkSuperseded["Mark old ADR as Superseded by ADR-nnnn"]
+    StatusCheck -->|Fully replacing| MarkSuperseded["Mark old ADR as Superseded by ADR-nnnn<br/>and update its index entry"]
     StatusCheck -->|Partially changing| MarkAmended["Add Amended by ADR-nnnn with scope note"]
     StatusCheck -->|New decision| Maintain["Maintain as historical record"]
     MarkSuperseded --> Maintain
