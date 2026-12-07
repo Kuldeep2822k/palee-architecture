@@ -295,16 +295,20 @@ For long sessions, drafts act as checkpoints:
 sequenceDiagram
   participant CLI as "CLI"
   participant Drafts as "drafts.ts"
+  participant Sessions as "sessions.ts"
+  participant HotIndex as "hot-index.ts"
   participant Vault as ".palee/sessions/"
-  participant Hot as "hot.md"
+  participant Hot as "hot.md and index.md"
 
   CLI->>Drafts: "writeDraftCheckpoint(vaultPath, draftId, {topic_id, started_at}, body)"
   Drafts->>Vault: "create DRAFT-S-*.md"
   Note over Vault: "Checkpoint survives crashes"
   CLI->>Drafts: "recoverDraft(vaultPath, draftPath, 'save')"
-  Drafts->>Vault: "write completed S-*.md"
+  Drafts->>Sessions: "writeSessionNote(...)"
+  Sessions->>Vault: "write completed S-*.md"
   Drafts->>Vault: "delete draft"
-  Drafts->>Hot: "rebuild hot.md and index.md"
+  Drafts->>HotIndex: "rebuildHotAndIndex(vaultPath)"
+  HotIndex->>Hot: "rewrite hot.md and index.md"
 ```
 
 ### Completion Recording and Duration Handling
