@@ -377,9 +377,11 @@ graph TB
   Sessions --> PaleeDirs
   HotIndex --> PaleeDirs
   CLI["src/cli/session.ts"] --> Storage["src/storage/index.ts"]
-  Storage --> HotIndex
+  Storage --> Memory["src/storage/memory.ts<br/>(facade)"]
   Storage --> Sessions
-  Storage --> Drafts
+  Memory --> HotIndex
+  Memory --> Drafts
+  Memory --> Sessions
 ```
 
 Edges point from a module to the modules it imports.
