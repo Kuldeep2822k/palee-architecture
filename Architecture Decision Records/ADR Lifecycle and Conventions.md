@@ -118,16 +118,18 @@ flowchart TD
     DraftADR --> UpdateIndex["Add entry to docs/adr/README.md"]
     UpdateIndex --> Review["Review against Status, Context, Decision, Consequences, Alternatives"]
     Review --> SetStatus["Set Status to Proposed"]
-    SetStatus --> Accepted{"Accepted?"}
-    Accepted -->|No| Decline["Delete the record and its index entry;<br/>reserve the number"]
-    Accepted -->|Yes| StatusCheck{"Is it replacing or partially changing<br/>an existing ADR?"}
+    SetStatus --> Decision{"Reviewer decision"}
+    Decision -->|Still pending| Pending["Stay Proposed in the index"]
+    Decision -->|Declined| Decline["Delete the record, its index entry and<br/>inbound references; reserve the number"]
+    Decision -->|Accepted| MarkAccepted["Change Status to Accepted (with date)"]
+    MarkAccepted --> StatusCheck{"Is it replacing or partially changing<br/>an existing ADR?"}
     StatusCheck -->|Fully replacing| MarkSuperseded["Mark old ADR as Superseded by ADR-nnnn"]
     StatusCheck -->|Partially changing| MarkAmended["Add Amended by ADR-nnnn with scope note"]
-    StatusCheck -->|New decision| KeepAccepted["Status stays Accepted"]
-    MarkSuperseded --> Maintain["Maintain as historical record"]
+    StatusCheck -->|New decision| Maintain["Maintain as historical record"]
+    MarkSuperseded --> Maintain
     MarkAmended --> Maintain
-    KeepAccepted --> Maintain
     Decline --> Maintain
+    Pending --> Maintain
     OtherDoc --> Maintain
 ```
 
@@ -145,7 +147,7 @@ stateDiagram-v2
 
 `Rejected` is not a recorded status, and the vocabulary has no fourth value. A proposal declined before acceptance is therefore deleted from `docs/adr/` together with its index entry rather than parked in a state the index cannot report; that is the only terminal outcome the three-value vocabulary allows, and it is why a never-accepted record may disappear while an Accepted record is never rewritten. Declined alternatives *inside* an accepted decision are a different thing and stay under "Alternatives Considered" (ADR-0014, ADR-0019 and ADR-0029). No ADR has been declined so far: ADR-0013 and ADR-0028 remain Proposed.
 
-An amendment is not a lifecycle state: a later ADR that changes only part of a decision adds an “Amended by ADR-nnnn” annotation line to the earlier record, which stays in the Accepted state. Both the amendment and the supersession annotation are written only after the later ADR reaches Accepted; while it is still Proposed, the earlier record is left untouched. A declined proposal is deleted before any Accepted record names it, so no annotation can point at a missing file.
+An amendment is not a lifecycle state: a later ADR that changes only part of a decision adds an “Amended by ADR-nnnn” annotation line to the earlier record, which stays in the Accepted state. Both the amendment and the supersession annotation are written only after the later ADR reaches Accepted; while it is still Proposed, the earlier record is left untouched. A declined proposal is deleted before any Accepted record names it, so no annotation can point at a missing file. Deleting one also removes references outside the index — other ADR pages and planning docs that link `ADR-nnnn` — so no page is left pointing at a record that no longer exists.
 
 #### Proposed
 A Proposed ADR is a candidate decision. It should clearly separate context from decision and avoid implying implementation has already occurred.
