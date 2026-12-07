@@ -32,7 +32,7 @@ This document describes PALEE's session data model and lifecycle: the in-memory 
 Session-related data spans three layers:
 
 - **Domain types**: The canonical runtime models for sessions, records, hot memory, active sessions, and recovery actions live in `src/types.ts`.
-- **Storage implementation**: `.palee/hot.md` and `.palee/index.md` are derived and rebuilt by `src/storage/hot-index.ts`; `.palee/active-session.md` and the hot-memory reads/writes live there too. Canonical session notes (`.palee/sessions/S-*.md`) and draft checkpoints (`DRAFT-S-*.md`) are read and written by `src/storage/sessions.ts`, with checkpoint creation and recovery in `src/storage/drafts.ts` and `.palee/` path resolution in `src/storage/palee-dirs.ts`. `src/storage/memory.ts` is a 69-line compatibility facade that re-exports all four and owns no logic.
+- **Storage implementation**: `.palee/hot.md` and `.palee/index.md` are derived and rebuilt by `src/storage/hot-index.ts`; `.palee/active-session.md` and the hot-memory reads/writes live there too. Canonical session notes (`.palee/sessions/S-*.md`) and draft checkpoints (`DRAFT-S-*.md`) are read and written by `src/storage/sessions.ts`, with checkpoint creation and recovery in `src/storage/drafts.ts` and `.palee/` path resolution in `src/storage/palee-dirs.ts`. `src/storage/memory.ts` is a 69-line compatibility facade that re-exports `hot-index.ts`, `sessions.ts` and `drafts.ts`; it owns no logic. `palee-dirs.ts` is a shared internal dependency and is not re-exported by the facade.
 - **CLI orchestration**: `src/cli/session.ts` resolves topics, creates sessions, checkpoints drafts, completes sessions, and drives recovery workflows.
 
 ```mermaid

@@ -194,7 +194,7 @@ The assessment use case exposes exactly four pillar flags:
 | `debug` | Debugging and troubleshooting score. |
 | `feynman` | Feynman articulation score. |
 
-At least one pillar must be supplied when recording an assessment. A pillar absent from the note stays absent on disk — only the supplied pillars are written back — and an absent pillar contributes 0 to the in-memory mastery computation. Validation skips a topic whose pillar is absent rather than treating it as a stored zero.
+At least one pillar must be supplied when recording an assessment. A pillar absent from the note stays absent on disk — only the supplied pillars are written back — and an absent pillar contributes 0 to the in-memory mastery computation. The mastery-consistency rule skips a topic with any absent pillar — the four-pillar formula has nothing to compare against — while the field rules still validate every pillar that is present and `assessed_at`.
 
 #### Example Valid Assessment
 Assessments are stored as flat frontmatter keys, not as a nested object. A real assessed topic (from the CLI end-to-end test fixtures) stores:
