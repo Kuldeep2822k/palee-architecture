@@ -96,7 +96,7 @@ Drafts are temporary recovery artifacts:
 - Filename pattern: `DRAFT-S-randomEntropy.md`.
 - Marked with `status: draft`.
 - Retained until explicitly resumed, saved as a session, discarded, or ignored.
-- Also retired automatically by `palee session end`: ending a session retires exactly the checkpoints it consumed (`deleteTopicDrafts`, reported as “Consumed draft …”). Each path is matched by fingerprint and skipped while its lock is held. A same-topic draft that exists when `session end` scans the topic is retired with that session; only a draft created after that scan survives for its own session. A draft that changes between the scan and the delete fails the fingerprint match and is retained. There is no per-draft choice on `session end`.
+- Also retired automatically by `palee session end`: ending a session retires exactly the checkpoints it consumed (`deleteTopicDrafts`, reported as “Consumed draft …”). A draft present when the topic is scanned is retired with that session only if its lock is free and its fingerprint still matches the content read at save time; one whose lock is held, or that changed in between, is retained and reported. A draft created after the scan was never consumed and survives for its own session. There is no per-draft choice on `session end`.
 
 ### Session Index
 `.palee/index.md` is a derived catalog of confirmed sessions. It:
