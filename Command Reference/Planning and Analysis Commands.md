@@ -72,6 +72,8 @@ graph TB
     RC --> WL
     RC --> RCH
     RC --> RIM
+    RC --> RRS
+    RC --> RNT
     RIM --> RRS
     RIM --> RNT
     RCH --> T
