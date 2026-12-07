@@ -39,7 +39,7 @@ The roadmap command is implemented primarily in the CLI layer and storage engine
 
 - CLI handler: parses options, validates inputs, dispatches the format parser, runs the graph validation loop, prints the dry-run plan and gates confirmation; the phases live in `roadmap-chain.ts`, `roadmap-resolve.ts`, `roadmap-note.ts` and `roadmap-import.ts`.
 - Roadmap parser: accepts multiple input formats and normalizes topics.
-- Chain synthesis (`roadmap-chain.ts`): with `--auto-chain`, chains topics head-to-tail by their `order` field; explicit dependencies win and a synthesized edge that would close a cycle *inside the roadmap* is dropped with a warning. A cycle that closes through topics already in the vault is caught by the post-plan graph check, which rejects the whole import.
+- Chain synthesis (`roadmap-chain.ts`): with `--auto-chain`, chains topics head-to-tail by their `order` field; explicit dependencies win and a synthesized edge that would close a cycle *inside the roadmap* is dropped with a warning. The check sees only the dependencies present in the roadmap input. A cycle that needs an edge the notes already carry in the vault — including one between two roadmap topics — survives synthesis and is rejected by the post-plan graph check, which fails the whole import.
 - Wikilink resolver: converts Obsidian-style links into concrete vault notes.
 - Dashboard handler: loads topics, derives analytics, and renders text or JSON summaries.
 - Shared types: define option interfaces, roadmap structures, and dashboard metadata.
