@@ -361,7 +361,7 @@ The session subsystem has clear layering:
 - `src/storage/sessions.ts` owns canonical session-note persistence, ID generation, tolerant loading and validation of session notes and the session index.
 - `src/storage/drafts.ts` owns draft checkpoints, recovery, and consumed-only retirement.
 - `src/storage/palee-dirs.ts` owns `.palee/` path resolution and containment checks.
-- `src/storage/memory.ts` is a compatibility facade: it re-exports the four modules and owns no logic.
+- `src/storage/memory.ts` is a compatibility facade: it re-exports `hot-index.ts`, `sessions.ts` and `drafts.ts` and owns no logic; `palee-dirs.ts` is a shared internal dependency, not a facade export.
 - `src/types.ts` owns the shared domain contracts.
 
 ```mermaid
