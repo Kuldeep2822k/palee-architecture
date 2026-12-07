@@ -116,7 +116,7 @@ flowchart TD
     DecideFormat -->|No| OtherDoc["Use planning docs,<br/>implementation comments, or user-facing docs"]
     DecideFormat -->|Yes| DraftADR["Draft ADR in docs/adr/<NNNN-name>.md"]
     DraftADR --> SetStatus["Set Status to Proposed"]
-    SetStatus --> UpdateIndex["Add entry to docs/adr/README.md"]
+    SetStatus --> UpdateIndex["Confirm the reserved index entry<br/>(Status: Proposed)"]
     UpdateIndex --> Review["Review against Status, Context, Decision, Consequences, Alternatives"]
     Review --> Decision{"Reviewer decision"}
     Decision -->|Still pending| Pending["Stay Proposed in the index"]
