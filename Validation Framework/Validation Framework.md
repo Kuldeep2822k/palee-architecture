@@ -361,7 +361,7 @@ graph LR
   Collect --> Scanner["storage/scanner"]
   Collect --> Sessions["storage/sessions"]
   Collect --> Memory["storage/memory"]
-  ValidDepList["rules/valid-dependency-list.ts"] --> DiagnosticValue["rules/diagnostic-value.ts"]
+  ValidDepList["rules/valid-dependency-list.ts"] --> DiagnosticValue["src/diagnostic-value.ts<br/>(layer-free)"]
   NoMissingDep["rules/no-missing-dependency.ts"] --> EngineDep["engine/dependency.ts"]
   NoCycle["rules/no-dependency-cycle.ts"] --> EngineDep
   ValidAssessment["rules/valid-assessment-fields.ts"] --> AssessedAt["rules/assessed-at.ts"]
