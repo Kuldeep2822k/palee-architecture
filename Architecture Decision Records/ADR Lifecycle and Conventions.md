@@ -7,7 +7,7 @@
 - [0004-four-pillar-pedagogical-mastery.md](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/0004-four-pillar-pedagogical-mastery.md)
 - [0005-concurrency-storage-and-schema-migration.md](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/0005-concurrency-storage-and-schema-migration.md)
 - [0036-bounded-lock-acquisition.md](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/0036-bounded-lock-acquisition.md)
-- [agent.md](https://github.com/Kuldeep2822k/cli/blob/main/agent.md)
+- [AGENTS.md](https://github.com/Kuldeep2822k/cli/blob/main/AGENTS.md)
 
 :::
 
@@ -52,16 +52,15 @@ PALEE’s ADR system has three core components:
 |---|---|---|
 | ADR index | Declares purpose, status vocabulary, and links every active ADR | [docs/adr/README.md:1-62](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/README.md#L1-L62) |
 | ADR record | Records one decision with structured sections | Example: [docs/adr/0001-supermemo-sm2-algorithm.md:1-63](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/0001-supermemo-sm2-algorithm.md#L1-L63) |
-| Status metadata | Tracks whether a decision is proposed, accepted, rejected, or superseded (an amendment is an annotation on a still-Accepted record, not a status) | Examples in [docs/adr/0005-concurrency-storage-and-schema-migration.md:1-51](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/0005-concurrency-storage-and-schema-migration.md#L1-L51) and [docs/adr/0036-bounded-lock-acquisition.md:1-91](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/0036-bounded-lock-acquisition.md#L1-L91) |
+| Status metadata | Tracks whether a decision is proposed, accepted, or superseded (an amendment is an annotation on a still-Accepted record, not a status) | Examples in [docs/adr/0005-concurrency-storage-and-schema-migration.md:1-51](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/0005-concurrency-storage-and-schema-migration.md#L1-L51) and [docs/adr/0036-bounded-lock-acquisition.md:1-91](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/0036-bounded-lock-acquisition.md#L1-L91) |
 
 ### Status Vocabulary
-The repository defines four statuses (`Proposed`, `Accepted`, `Rejected`, `Superseded by ADR-nnnn`):
+The repository defines three statuses (`Proposed`, `Accepted`, `Superseded by ADR-nnnn`):
 
 | Status | Meaning | How it appears |
 |---|---|---|
 | **Proposed** | A decision is under consideration but not yet adopted. | Appears as the status of ADR-0028, which is Proposed. |
 | **Accepted** | The decision has been approved and should guide implementation. | Appears as the primary status line in ADRs such as ADR-0001 and ADR-0004. |
-| **Rejected** | The proposal was considered and declined before acceptance; it is retained for decision history and does not guide implementation. | Appears as the terminal status of a proposal that was explicitly declined. |
 | **Superseded** | A later ADR replaces the earlier decision. | Recorded as “Superseded by ADR-nnnn”. |
 
 “Amended” is not a status: an amendment is an annotation on a record that remains Accepted. When a later ADR changes part of an earlier decision without replacing it entirely, the earlier record keeps its Accepted status and gains an “Amended by ADR-nnnn” line plus a short scope note (as ADR-0005 does for ADR-0034).
@@ -95,7 +94,7 @@ The index entries also use a human-readable `ADR-NNNN` form. The index is kept u
 
 Contributors should:
 
-- Use the next available number from the index.
+- Use the next number above the highest `ADR-NNNN` ever allocated, never a gap in the filenames. Numbers are never reused: a declined proposal keeps its record (see the decline rule below). The high-water mark is the maximum of the index, the ADR filenames present, and `git log --full-history --diff-filter=A --name-only -- docs/adr` — an uncommitted draft appears only among the filenames — so an `ADR-nnnn` reference always identifies one decision. Reserve the identifier on the shared branch before drafting against it: land the index entry for the new number first, so two concurrent proposals cannot both claim ADR-0039.
 - Keep file names lowercase with hyphens.
 - Make titles concise but specific enough to distinguish related decisions.
 - Keep page titles and section headings in Title Case.
@@ -116,15 +115,21 @@ flowchart TD
     Start["Identify Significant Architectural Decision"] --> DecideFormat{"Is it a significant<br/>architectural or design decision?"}
     DecideFormat -->|No| OtherDoc["Use planning docs,<br/>implementation comments, or user-facing docs"]
     DecideFormat -->|Yes| DraftADR["Draft ADR in docs/adr/<NNNN-name>.md"]
-    DraftADR --> Review["Review against Status, Context, Decision, Consequences, Alternatives"]
-    Review --> UpdateIndex["Add entry to docs/adr/README.md"]
-    Review --> StatusCheck{"Is it replacing or partially changing<br/>an existing ADR?"}
-    StatusCheck -->|Fully replacing| MarkSuperseded["Mark old ADR as Superseded by ADR-nnnn"]
+    DraftADR --> SetStatus["Set Status to Proposed"]
+    SetStatus --> UpdateIndex["Confirm the reserved index entry<br/>(Status: Proposed)"]
+    UpdateIndex --> Review["Review against Status, Context, Decision, Consequences, Alternatives"]
+    Review --> Decision{"Reviewer decision"}
+    Decision -->|Still pending| Pending["Stay Proposed in the index"]
+    Decision -->|Declined| Decline["Keep the record; add Declined (date)<br/>and annotate the index entry"]
+    Decision -->|Accepted| MarkAccepted["Change Status to Accepted (with date)<br/>and update the index entry"]
+    MarkAccepted --> StatusCheck{"Is it replacing or partially changing<br/>an existing ADR?"}
+    StatusCheck -->|Fully replacing| MarkSuperseded["Mark old ADR as Superseded by ADR-nnnn<br/>and update its index entry"]
     StatusCheck -->|Partially changing| MarkAmended["Add Amended by ADR-nnnn with scope note"]
-    StatusCheck -->|New decision| SetStatus["Set Status to Proposed or Accepted"]
-    MarkSuperseded --> Maintain["Maintain as historical record"]
+    StatusCheck -->|New decision| Maintain["Maintain as historical record"]
+    MarkSuperseded --> Maintain
     MarkAmended --> Maintain
-    SetStatus --> Maintain
+    Decline --> Maintain
+    Pending --> Maintain
     OtherDoc --> Maintain
 ```
 
@@ -136,12 +141,13 @@ An ADR evolves through these states:
 ```mermaid
 stateDiagram-v2
     [*] --> Proposed : "Draft created"
-    Proposed --> Rejected : "Declined before acceptance"
     Proposed --> Accepted : "Approved"
     Accepted --> Superseded : "Later ADR replaces entire decision"
 ```
 
-An amendment is not a lifecycle state: a later ADR that changes only part of a decision adds an “Amended by ADR-nnnn” annotation line to the earlier record, which stays in the Accepted state.
+`Rejected` is not a recorded status, and the vocabulary has no fourth value. A proposal declined before acceptance therefore keeps its record: the Status line stays `Proposed` with a `Declined (YYYY-MM-DD)` line directly beneath, and the index row is annotated `(declined)` so it is not read as pending. It is not deleted — an Accepted record may already cite it as a considered alternative (ADR-0009 and ADR-0012 cite ADR-0013), and rewriting an Accepted record to remove that citation would alter its reasoning. Keeping the file means no reference dangles and the number is never freed for reuse. A declined record and its annotated index row must reach the shared branch: while the decline exists only on an unmerged branch, the shared index still ends at the previous number and the next proposal would allocate it again, so allocation is always made against the shared branch's index. Declined alternatives *inside* an accepted decision are a different thing and stay under "Alternatives Considered" (ADR-0014, ADR-0019 and ADR-0029). No ADR has been declined so far: ADR-0013 and ADR-0028 remain Proposed.
+
+An amendment is not a lifecycle state: a later ADR that changes only part of a decision adds an “Amended by ADR-nnnn” annotation line to the earlier record, which stays in the Accepted state. Both the amendment and the supersession annotation are written only after the later ADR reaches Accepted; while it is still Proposed, the earlier record is left untouched. Because a declined proposal keeps its record, an existing citation of it in an Accepted ADR stays valid and needs no edit.
 
 #### Proposed
 A Proposed ADR is a candidate decision. It should clearly separate context from decision and avoid implying implementation has already occurred.
@@ -365,8 +371,8 @@ Poorly maintained ADRs can hurt performance by:
 
 **Resolution:**
 
-- Scan the existing ADR filenames in `docs/adr/`.
-- Choose the next unused zero-padded number.
+- Take the highest `ADR-NNNN` in the index, among the files present, and in `git log --full-history --diff-filter=A --name-only -- docs/adr`; an uncommitted draft is visible only in the filenames, so all three sources matter.
+- Choose one above it — never the first gap in the filenames present.
 - Update the index entry.
 
 ### Symptom: Reviewers disagree on whether something belongs in an ADR
