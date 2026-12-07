@@ -357,6 +357,8 @@ graph LR
     RC["roadmap.ts"] --> RP["roadmap-parser.ts"]
     RC --> WL["wikilink.ts"]
     RC --> RCH["roadmap-chain.ts"]
+    RC --> RRS["roadmap-resolve.ts"]
+    RC --> RNT["roadmap-note.ts"]
     RC --> VC["dependency detection"]
     RC --> FW["frontmatter writer"]
     DC["dashboard.ts"] --> MS["mastery-summary.ts"]

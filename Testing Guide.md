@@ -115,7 +115,7 @@ Execution paths (scripts as defined in `package.json`; counts from the full run 
 |---|---|---|---|
 | `npm test` | Yes | Every `test/**/*.test.ts` with four concurrent workers | 2,538 |
 | `npm run test:unit` | No | `test/storage-*`, `test/engine-*`, `test/types-*`, `test/ai-*`, `test/application-*`, `test/validation-*`, and `test/smoke.test.ts` | 1,276 |
-| `npm run test:fast` | Yes | CLI, AI, application, engine, storage, session, and types suites, plus smoke, fault injection, property fuzz, stress concurrency, and the timezone matrix | not re-measured at `f8ce331` |
+| `npm run test:fast` | Yes | CLI, AI, application, engine, storage, session, types, and validation suites, plus smoke, fault injection, property fuzz, stress concurrency, and the timezone matrix | not re-measured at `f8ce331` |
 | `npm run test:e2e` | Yes | Only files under `test/e2e` (no concurrency cap) | 169 static declarations across 8 files |
 | `npm run test:fuzz` | Yes | `property-fuzz`, `stress-concurrency`, and the `challenger1-*` suites | not re-measured at `f8ce331` |
 | `npm run test:coverage` | Yes | The full suite wrapped in c8; the run fails below the coverage floors (lines 96%, statements 96%, functions 93%, branches 88%) | 2,538 (same glob as npm test) |
