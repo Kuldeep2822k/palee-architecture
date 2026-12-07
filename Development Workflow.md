@@ -247,7 +247,7 @@ It includes:
 | `test-matrix` | Runs coverage tests across Node 22.x and 24.x on Ubuntu, Windows, and macOS, plus Node 26.x on Ubuntu only |
 | `engines-floor-smoke` (Built Artifact on the Declared Node Floor) | Runs the built bundle on the `engines.node` floor version read from `package.json` |
 | `smoke-install` | Packs the package, verifies tarball contents, installs globally, checks version, runs `--help`, and executes an isolated smoke test |
-| `commit-history-typecheck` | Typechecks every commit since the merge base with `main` (`npm run verify:history`); pull requests only — skipped on pushes to `main` and tag runs |
+| `commit-history-typecheck` | Typechecks every commit since the merge base with `main`; pull requests only — skipped on pushes to `main` and tag runs. CI runs `node scripts/verify-history.js --base origin/main` (the bare `npm run verify:history` defaults to the local `main`, which may not exist in a fresh clone) |
 | Changed-code coverage check | On pull requests, requires at least 50% changed-file coverage using diff-cover |
 
 Concurrency groups prevent duplicate CI runs from overlapping, and non-main branches cancel in-progress duplicates. A `ci-success` job waits on all six jobs (`quality-check`, `commit-history-typecheck`, `docs-check`, `test-matrix`, `smoke-install`, `engines-floor-smoke`) and fails the run if any of them fails or is cancelled.
