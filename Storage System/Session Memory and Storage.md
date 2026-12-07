@@ -38,7 +38,7 @@ The implementation combines in-memory operations with filesystem persistence usi
 The session memory subsystem spans two main layers:
 - **CLI layer** (`src/cli/session.ts`): user-facing commands `start`, `end`, `draft`, and `list`.
 - **Storage layer** (`src/storage/hot-index.ts`, `sessions.ts`, `drafts.ts`, `palee-dirs.ts`): hot-memory derivation and rebuilds, session-note I/O, draft checkpoints and recovery, and resolution of the `.palee/` directory layout.
-  `src/storage/memory.ts` is a 69-line compatibility facade that re-exports these modules; it owns no logic of its own.
+  `src/storage/memory.ts` is a 69-line compatibility facade that re-exports `hot-index.ts`, `sessions.ts` and `drafts.ts`; it owns no logic of its own. `palee-dirs.ts` is a shared internal dependency of those modules and is not re-exported by the facade.
 
 ```mermaid
 graph TB
@@ -94,7 +94,7 @@ When saving, the system:
 3. Checks idempotence against existing completed sessions.
 4. Writes the canonical session note.
 5. Rebuilds derived views.
-6. Retires the draft last — and only the checkpoint this save consumed, under the target lock with a fingerprint check. A draft that changed since the scan, or whose lock is held by a live writer, is left in place and reported as retained.
+6. Retires the draft last — and only the checkpoint this save consumed, under the target lock, matching the fingerprint of the content `recoverDraft` just read. A draft that changes after that read, or whose lock is held by a live writer, is left in place and reported as retained.
 
 ### Active Session Marker
 An active session marker tracks which session is currently in progress. It is written when starting a session and cleared after successful completion. Clearing is lock-aware: if another writer holds the same target lock, the clear yields instead of failing, because a live writer is recreating the marker at that moment.

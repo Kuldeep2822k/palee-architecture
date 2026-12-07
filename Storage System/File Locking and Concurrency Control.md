@@ -278,7 +278,7 @@ graph LR
 
 Coupling and cohesion:
 - Cohesion is high: all locking state, acquisition, heartbeat, and release logic is concentrated in one module.
-- Coupling is moderate: it imports containment and vault-walker identity folding to ensure canonical paths, and the Windows retry constants from `retry-policy.ts` so the lock and the atomic writer back off identically, and exports a small public surface for tests.
+- Coupling is moderate: it imports containment and vault-walker identity folding to ensure canonical paths, plus the Windows retry constants from `retry-policy.ts`. The lock and the atomic writer share that one backoff schedule but not the same budget: the lock's `ENOTEMPTY` loop retries five times after the first attempt, while the atomic writer makes five attempts in total. It also exports a small public surface for tests.
 - There is no circular dependency between the lock module and higher-level CLI commands; CLI handlers consume the exported `Lock` class and interpret `ECONFLICT`.
 
 ## Performance Considerations
