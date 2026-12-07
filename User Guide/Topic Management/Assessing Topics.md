@@ -102,7 +102,7 @@ sequenceDiagram
     participant Engine as "mastery.ts"
     participant FS as "Filesystem"
 
-    User->>CLI: "palee assess <topic> [--conceptual N] [--practical N] [--debug N] [--feynman N] [--dry-run]"
+    User->>CLI: "palee assess <topic> [--conceptual N] [--practical N] [--debug N] [--feynman N] [--dry-run] (at least one pillar)"
     CLI->>CLI: Parse and validate pillar flags
     CLI->>Vault: Load topics and resolve target
     CLI->>App: buildAssessmentUpdate(frontmatter, parsed, timestamp)
