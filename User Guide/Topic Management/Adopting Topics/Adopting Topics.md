@@ -42,23 +42,34 @@ Adoption is implemented primarily in the CLI layer, with support from engine log
 
 ```mermaid
 graph TB
-  CLI_Adopt["CLI adopt handler<br/>src/cli/adopt.ts"]
+  CLI_Adopt["CLI adopt handler<br/>src/cli/adopt.ts<br/>mode detection, preview, confirm"]
+  CLI_Scan["Batch scan phase<br/>src/cli/adopt-scan.ts"]
+  CLI_Plan["Chain and write plan<br/>src/cli/adopt-plan.ts"]
+  CLI_Exec["Preflight and journal<br/>src/cli/adopt-execute.ts"]
   CLI_Undo["CLI adopt-undo handler<br/>src/cli/adopt-undo.ts"]
   Walker["Vault walker<br/>src/storage/vault-walker.ts"]
-  Scanner["Note scanner<br/>src/storage/scanner.ts"]
   FM["Frontmatter parser/updater<br/>src/storage/frontmatter.ts"]
   Atomic["Atomic writer with OCC<br/>src/storage/atomic-write.ts"]
   TopicId["Topic ID policy<br/>src/engine/topic-id.ts"]
   Prereq["Prerequisite text extractor<br/>src/engine/prereq-text.ts"]
 
-  CLI_Adopt --> Walker
+  CLI_Adopt --> CLI_Scan
+  CLI_Adopt --> CLI_Plan
+  CLI_Adopt --> CLI_Exec
+  CLI_Adopt --> TopicId
+  CLI_Scan --> Walker
+  CLI_Scan --> Prereq
+  CLI_Plan --> TopicId
+  CLI_Exec --> TopicId
+  CLI_Exec --> CLI_Scan
+  CLI_Exec --> CLI_Plan
+  CLI_Plan --> FM
+  CLI_Exec --> FM
+  CLI_Exec --> Atomic
   CLI_Adopt --> FM
   CLI_Adopt --> Atomic
-  CLI_Adopt --> TopicId
-  CLI_Adopt --> Prereq
   CLI_Undo --> FM
   CLI_Undo --> Atomic
-  Scanner --> FM
 ```
 
 ## Core Components
@@ -93,7 +104,7 @@ The undo command reverses adoption changes safely:
 - Collapses an empty `{}` frontmatter block back to nothing when appropriate.
 - Writes through the same atomic OCC path and maintains a rollback journal.
 
-Owned keys removed by undo include identity, schema, difficulty, dependency declarations, mastery, assessment timestamps (`assessed_at`), pillar scores (`conceptual`, `practical`, `debug`, `feynman`), SM-2 scheduling fields (`ease_factor`, `interval_days`, `repetition`, `lapses`, `last_quality`, `last_reviewed_at`, `due_at`), and provenance labels — undo removes exactly the review/SM-2 and assessment keys in `PALEE_OWNED_KEYS`. Keys adoption never writes — e.g. status, topic, and legacy dependencies — are preserved. One exception: adoption does write `title` but does not own it, so undo removes it only when `--drop-title` is passed.
+Owned keys removed by undo include identity, schema, difficulty, dependency declarations, mastery, assessment timestamps (`assessed_at`), pillar scores (`conceptual`, `practical`, `debug`, `feynman`), SM-2 scheduling fields (`ease_factor`, `interval_days`, `repetition`, `lapses`, `last_quality`, `last_reviewed_at`, `due_at`), and provenance labels — undo removes every key in `PALEE_OWNED_KEYS`, which is defined in `src/engine/topic-scaffold.ts`. Keys adoption never writes — e.g. status, topic, and legacy dependencies — are preserved. One exception: adoption does write `title` but does not own it, so undo removes it only when `--drop-title` is passed.
 
 ### Topic Identity
 A PALEE topic ID follows the policy `T-` followed by lowercase kebab-case segments. Adopted IDs are generated using a timestamp plus cryptographic randomness. Existing legacy adopt-generated formats remain valid for validation, but new adoption uses the canonical form.
@@ -293,7 +304,10 @@ Adoption connects several modules with clear responsibilities:
 
 | Module | Responsibility | Coupling Direction |
 |---|---|---|
-| `adopt.ts` | CLI entry, mode detection, filtering, preview, confirmation, orchestration | Depends on storage, engine, types |
+| `adopt.ts` | CLI entry, mode detection, single-file path, preview, confirmation, orchestration | Depends on storage, engine, types, and the three batch phases |
+| `adopt-scan.ts` | Batch scan: vault walk, filtering, prerequisite extraction, adoption-status check | Depends on storage, tier0-hygiene, prereq-text, types |
+| `adopt-plan.ts` | Auto-chain planning and the per-note write plan | Depends on engine, storage helpers, types, and `adopt-scan` |
+| `adopt-execute.ts` | Preflight checks, OCC writes, rollback journal | Depends on storage, engine (topic-id, prereq-text), CLI utilities, and `adopt-scan` |
 | `adopt-undo.ts` | Reverse adoption safely | Depends on storage and CLI utilities |
 | `vault-walker.ts` | Recursive vault traversal and symlink safety | Low-level filesystem helper |
 | `frontmatter.ts` | YAML CST-based parsing and safe updates | Used by both adopt and undo |
@@ -375,7 +389,7 @@ graph LR
 - Automation scripts should pass `--yes`.
 
 ### Undo Did Not Remove Expected Keys
-- Undo removes only PALEE-owned keys — exactly the review/SM-2 and assessment keys in `PALEE_OWNED_KEYS` (`assessed_at`, `conceptual`, `practical`, `debug`, `feynman`, `ease_factor`, `interval_days`, `repetition`, `lapses`, `last_quality`, `last_reviewed_at`, `due_at`, and the other owned keys).
+- Undo removes every key in `PALEE_OWNED_KEYS`: identity (`palee_id`, `palee_schema`), `difficulty`, `depends_on`, `topic_mastery`, `assessed_at`, the four pillar scores (`conceptual`, `practical`, `debug`, `feynman`), the seven SM-2 fields (`ease_factor`, `interval_days`, `repetition`, `lapses`, `last_quality`, `last_reviewed_at`, `due_at`), and `depends_on_source`.
 - Keys adoption never writes — e.g. status, topic, and legacy dependencies — are preserved. One exception: adoption does write `title` but does not own it, so undo removes it only when `--drop-title` is passed.
 - The `title` key is kept by default because adoption does not own it.
 - Use the dedicated flag to drop `title` if you want it removed.

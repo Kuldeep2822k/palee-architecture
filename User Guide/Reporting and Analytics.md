@@ -211,7 +211,7 @@ Errors in JSON mode are emitted to standard error as structured objects rather t
 #### Recommended Approach for Custom Filtering
 Vault-wide JSON does not carry per-topic records, so it cannot be filtered per topic:
 
-- `palee progress --json` (vault-wide) emits only aggregates: `global_mastery`, `avg_mastery`, `total_repetitions`, `total_lapses`, and `by_difficulty` — no per-topic rows, and no `assessed_at`, `last_reviewed_at`, or `due_at` fields to filter on.
+- `palee progress --json` (vault-wide) emits only aggregates: `global_mastery`, `mastery_status`, `active_topic_count`, `archived_topic_count`, `total_topics`, `mastered`, `learning`, `new`, `avg_mastery`, `total_reviews`, `total_repetitions`, `total_lapses`, and `by_difficulty` — no per-topic rows, and no `assessed_at`, `last_reviewed_at`, or `due_at` fields to filter on.
 - `palee dashboard --json` carries per-topic data only inside `next_review`.
 
 For per-topic filtering, call `palee progress --topic <id> --json` once per topic and filter the returned fields in your script:

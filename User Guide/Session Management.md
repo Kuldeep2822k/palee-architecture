@@ -40,13 +40,13 @@ Session functionality spans two layers:
 | Layer | Responsibility | Key File |
 |---|---|---|
 | CLI | Parses commands, resolves topics, handles interactive draft recovery, and prints user output | [session.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/cli/session.ts) |
-| Storage | Manages hot memory, session notes, drafts, active markers, indexes, rebuilds, and crash recovery | [memory.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/memory.ts), [sessions.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/sessions.ts) |
+| Storage | Manages hot memory, session notes, drafts, active markers, indexes, rebuilds, and crash recovery | [hot-index.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/hot-index.ts), [sessions.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/sessions.ts), [drafts.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/drafts.ts), [palee-dirs.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/palee-dirs.ts) |
 
 ```mermaid
 graph TB
     User["User"] --> CLI["CLI: session command<br/>src/cli/session.ts"]
     CLI --> TopicQuery["Topic resolution<br/>vault-based palee_id"]
-    CLI --> Storage["Storage layer<br/>src/storage/memory.ts"]
+    CLI --> Storage["Storage layer<br/>hot-index.ts · sessions.ts · drafts.ts"]
     Storage --> Vault[".palee/vault files"]
     Vault --> HotMemory[".palee/hot.md"]
     Vault --> SessionsDir[".palee/sessions/S-*.md"]
@@ -96,7 +96,7 @@ Drafts are temporary recovery artifacts:
 - Filename pattern: `DRAFT-S-randomEntropy.md`.
 - Marked with `status: draft`.
 - Retained until explicitly resumed, saved as a session, discarded, or ignored.
-- Also retired automatically by `palee session end`: ending a session deletes all drafts for the ended topic (`deleteTopicDrafts`, reported as “Consumed draft …”), with no per-draft choice.
+- Also retired automatically by `palee session end`: ending a session retires exactly the checkpoints it consumed (`deleteTopicDrafts`, reported as “Consumed draft …”). A draft present when the topic is scanned is retired with that session only if its lock is free and its content still matches the fingerprint `getTopicDrafts` recorded during that scan; one whose lock is held, or that changed after the scan, is retained and reported. A draft created after the scan was never consumed and survives for its own session. `session end` does not copy the draft's notes into the completed session: it writes a generic session body plus a checkpoint marker, so use the interactive **Save** recovery option when the draft's content is the record you want to keep. There is no per-draft choice on `session end`.
 
 ### Session Index
 `.palee/index.md` is a derived catalog of confirmed sessions. It:
@@ -112,28 +112,30 @@ Drafts are temporary recovery artifacts:
 sequenceDiagram
     participant User as "User"
     participant CLI as "session.ts"
-    participant Memory as "memory.ts"
+    participant HotIndex as "hot-index.ts"
+    participant Drafts as "drafts.ts"
     participant Index as "sessions.ts"
     participant FS as "Vault filesystem"
 
     User->>CLI: "palee session start --topic <query>"
     CLI->>FS: Check .palee/hot.md
     alt Missing or corrupt
-        CLI->>Memory: rebuildHotAndIndex()
-        Memory->>FS: Scan .palee/sessions/
-        Memory->>FS: Write .palee/hot.md
-        Memory->>FS: Write .palee/index.md
+        CLI->>HotIndex: rebuildHotAndIndex()
+        HotIndex->>FS: Scan .palee/sessions/
+        HotIndex->>FS: Write .palee/hot.md
+        HotIndex->>FS: Write .palee/index.md
     end
-    CLI->>Memory: updateHotMemory(active_topic, started_at)
-    CLI->>Memory: writeActiveSession(session_id, topic_id, started_at)
+    CLI->>HotIndex: updateHotMemory(active_topic, started_at)
+    CLI->>HotIndex: writeActiveSession(session_id, topic_id, started_at)
     CLI-->>User: Started session response
 
     User->>CLI: "palee session end"
-    CLI->>Memory: recoverDraft() / readHotMemory()
-    CLI->>Memory: writeSessionNote()
-    CLI->>Memory: deleteTopicDrafts()
-    CLI->>Memory: rebuildHotAndIndex()
-    CLI->>Memory: clearActiveSession()
+    CLI->>Drafts: recoverDraft()
+    CLI->>HotIndex: readHotMemory()
+    CLI->>Index: writeSessionNote()
+    CLI->>Drafts: deleteTopicDrafts()
+    CLI->>HotIndex: rebuildHotAndIndex()
+    CLI->>HotIndex: clearActiveSession()
     CLI-->>User: Recorded session response
 ```
 
@@ -244,14 +246,26 @@ graph LR
     SessionCLI --> Config["src/cli/config.ts"]
     SessionCLI --> ExitCodes["src/cli/exit-codes.ts"]
     SessionCLI --> Storage["src/storage/index.ts"]
-    Storage --> MemoryModule["src/storage/memory.ts"]
+    Storage --> Memory["src/storage/memory.ts<br/>(facade)"]
     Storage --> SessionsLoader["src/storage/sessions.ts"]
-    MemoryModule --> AtomicWrite["src/storage/atomic-write.ts"]
-    MemoryModule --> Lock["src/storage/lock.ts"]
-    MemoryModule --> Containment["src/storage/containment.ts"]
-    MemoryModule --> Frontmatter["src/storage/frontmatter.ts"]
+    Memory --> HotIndex["src/storage/hot-index.ts"]
+    Memory --> SessionsLoader
+    Memory --> DraftsModule["src/storage/drafts.ts"]
+    HotIndex --> AtomicWrite["src/storage/atomic-write.ts"]
+    HotIndex --> Lock["src/storage/lock.ts"]
+    HotIndex --> PaleeDirs["src/storage/palee-dirs.ts"]
+    HotIndex --> Frontmatter["src/storage/frontmatter.ts"]
+    SessionsLoader --> AtomicWrite
+    SessionsLoader --> Lock
     SessionsLoader --> Frontmatter
-    SessionsLoader --> MemoryModule
+    SessionsLoader --> PaleeDirs
+    SessionsLoader --> HotIndex
+    DraftsModule --> AtomicWrite
+    DraftsModule --> Frontmatter
+    DraftsModule --> PaleeDirs
+    DraftsModule --> SessionsLoader
+    DraftsModule --> HotIndex
+    PaleeDirs --> Containment["src/storage/containment.ts"]
 ```
 
 ## Performance Considerations

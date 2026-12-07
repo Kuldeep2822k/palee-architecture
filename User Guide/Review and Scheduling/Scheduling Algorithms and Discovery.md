@@ -188,7 +188,7 @@ flowchart TD
 |---|---|---|
 | New topic, correct answer | `repetition = 0`, quality 4 | Repetition becomes 1, interval stays 1 day, ease factor unchanged (quality 4 delta is 0.00) |
 | New topic, incorrect answer | `repetition = 0`, quality 2 | Repetition resets to 0, interval becomes 1 day, lapse is not counted because there was no prior repetition |
-| Established topic, good answer | `repetition = 5`, interval 15, ease 2.5, quality 4 | Repetition becomes 6, interval becomes `round(15 × 2.5) = 37`, ease factor unchanged (quality 4 delta is 0.00) |
+| Established topic, good answer | `repetition = 5`, interval 15, ease 2.5, quality 4 | Repetition becomes 6, interval becomes `round(15 × 2.5) = 38`, ease factor unchanged (quality 4 delta is 0.00) |
 | Established topic, blackout | `repetition = 5`, interval 37, ease 2.5, quality 0 | Repetition resets to 0, interval becomes 1 day, lapse increments, ease factor drops toward 1.3 |
 | Near-cap interval | Interval already at 36,500 days | Interval remains capped at 36,500 days |
 | Corrupt stored value | String or boolean in `interval_days` | Throws with a field-specific diagnostic instead of writing NaN |
