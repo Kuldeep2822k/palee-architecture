@@ -205,7 +205,7 @@ flowchart TD
 ```
 
 ## Architecture Overview
-The layering rule is stated in full in the Dependency Analysis section of Architecture Overview, which is the canonical statement; it is not restated in full here. The real rule, in brief, is: no layer imports CLI, and the application layer imports no I/O — its only storage dependency is a type-only dependency on `LoadedTopic` (in `src/application/get-next-topics.ts`), and CLI handlers make every storage call and own all storage I/O.
+The layering rule is stated in full in the Dependency Analysis section of Architecture Overview, which is the canonical statement; it is not restated in full here. The real rule, in brief, is: no layer imports CLI, and the application layer imports no I/O — its only storage dependency is a type-only dependency on `TopicMetadata` (in `src/application/get-next-topics.ts`). CLI handlers and the validation layer make storage calls, and the storage layer performs the filesystem I/O.
 
 ```mermaid
 graph LR
@@ -215,7 +215,6 @@ graph LR
     CLI --> VAL["Validation Layer"]
     VAL --> STG
     STG --> ENG
-    ENG --> VAL
     ENG --> TYPES["Shared Types"]
     STG --> TYPES
     VAL --> TYPES
@@ -241,7 +240,7 @@ sequenceDiagram
     participant Storage as "Storage subsystem"
     participant FS as "Filesystem"
 
-    User->>CLI: palee review --quality 4
+    User->>CLI: "palee review <topic> 4"
     CLI->>Storage: loadTopics()
     Storage->>FS: read vault notes
     FS-->>Storage: Markdown content
@@ -270,8 +269,8 @@ sequenceDiagram
     participant Engine as "dependency engine"
     participant Types as "shared types"
 
-    CLI->>Storage: loadTopics()
-    Storage-->>CLI: LoadedTopic[]
+    CLI->>Storage: loadTopicMetadata()
+    Storage-->>CLI: TopicMetadata[]
     CLI->>App: getNextTopics(topics, now)
     App->>Engine: quarantineCyclicTopics(graph)
     Engine-->>App: acyclic subgraph
@@ -336,7 +335,7 @@ graph TD
     CLIFiles --> ExitCodes["src/cli/exit-codes.ts"]
     CLIFiles --> AppUseCases["Application use cases"]
     AppUseCases --> EngineBarrel["src/engine/index.ts"]
-    AppUseCases -->|type-only LoadedTopic| StorageBarrel["src/storage/index.ts"]
+    AppUseCases -->|type-only TopicMetadata| StorageBarrel["src/storage/index.ts"]
     EngineBarrel --> Sm2["src/engine/sm2.ts"]
     EngineBarrel --> Mastery["src/engine/mastery.ts"]
     EngineBarrel --> Dependency["src/engine/dependency.ts"]
@@ -345,13 +344,12 @@ graph TD
     ValidationBarrel --> RunRules["src/validation/run-rules.ts"]
     ValidationBarrel --> StorageBarrel
     StorageBarrel --> EngineBarrel
-    EngineBarrel --> ValidationBarrel
 ```
 
 Coupling observations:
 - The CLI depends on storage guards and AI provider errors only through the exit-code mapper, keeping command handlers free of low-level error taxonomy.
-- The application layer depends on engine algorithms and shared types; its only storage dependency is a type-only dependency on `LoadedTopic` in `get-next-topics.ts`, and CLI handlers make every storage call and own all storage I/O.
-- The engine depends on shared types and sibling engine modules, with one named boundary exception: `src/engine/sm2.ts` imports `formatDiagnosticValue` from `../validation/rules/diagnostic-value` (engine -> validation).
+- The application layer depends on engine algorithms and shared types; its only storage dependency is a type-only dependency on `TopicMetadata` in `get-next-topics.ts`. CLI handlers and the validation layer make storage calls, and the storage layer performs the filesystem I/O.
+- The engine depends on shared types and sibling engine modules. It takes no dependency on the validation layer: `src/engine/sm2.ts` imports `formatDiagnosticValue` from the neutral `src/diagnostic-value.ts`, which was moved out of `src/validation/rules/` so the engine stays layer-free (`test/engine-import-boundary.test.ts` enforces the ban).
 - The storage layer depends on filesystem primitives, YAML, and engine modules (`auto-chain`, `toc-chain`, `topic-id`, `tier0-hygiene`), but not on application use cases.
 - The validation layer is decoupled from mutation flows; it consumes collected context and produces issues, and it imports storage directly (for example, `collect-vault.ts` imports `../storage/cache`, `loader`, `memory`, `scanner`, and `sessions`).
 

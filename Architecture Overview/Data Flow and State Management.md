@@ -14,6 +14,8 @@
 - [src/application/get-next-topics.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/application/get-next-topics.ts)
 - [src/engine/mastery.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/mastery.ts)
 - [src/engine/sm2.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/engine/sm2.ts)
+- [src/storage/hot-index.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/hot-index.ts)
+- [src/storage/drafts.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/drafts.ts)
 - [src/storage/memory.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/memory.ts)
 - [src/storage/sessions.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/sessions.ts)
 - [src/storage/atomic-write.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/atomic-write.ts)
@@ -50,7 +52,7 @@ At a high level, the repository separates concerns into four main areas:
 | CLI | Parses commands, validates arguments, formats output, sets exit codes | `src/cli/session.ts`, `src/cli/adopt.ts`, `src/cli/assess.ts`, `src/cli/review.ts`, `src/cli/next.ts` |
 | Application | Pure domain logic without filesystem or process-side effects | `src/application/record-assessment.ts`, `src/application/record-review.ts`, `src/application/get-next-topics.ts` |
 | Engine | Spaced repetition, dependency gating, and mastery computation | `src/engine/sm2.ts`, `src/engine/mastery.ts` |
-| Storage | Vault walking, frontmatter parsing, atomic writes, locking, sessions, hot memory | `src/storage/memory.ts`, `src/storage/sessions.ts`, `src/storage/atomic-write.ts` |
+| Storage | Vault walking, frontmatter parsing, atomic writes, locking, sessions, hot memory | `src/storage/hot-index.ts`, `src/storage/drafts.ts`, `src/storage/sessions.ts`, `src/storage/atomic-write.ts` |
 
 ```mermaid
 graph TB
@@ -267,7 +269,7 @@ A review is considered early if the local review day is earlier than the stored 
 
 ```mermaid
 flowchart TD
-    Start(["nextCommand"]) --> LoadTopics["loadTopics(vaultPath)"]
+    Start(["nextCommand"]) --> LoadTopics["loadTopicMetadata(vaultPath)"]
     LoadTopics --> GetNext["getNextTopics(topics, now)"]
     GetNext --> Partition["Partition into never-reviewed and due reviews"]
     Partition --> Gate["Apply prerequisite gate"]
@@ -346,7 +348,8 @@ The major dependency relationships are:
 
 ```mermaid
 graph LR
-    CLI_Session["cli/session.ts"] --> Storage_Memory["storage/memory.ts"]
+    CLI_Session["cli/session.ts"] --> Storage_Hot["storage/hot-index.ts"]
+    CLI_Session --> Storage_Drafts["storage/drafts.ts"]
     CLI_Session --> Storage_Sessions["storage/sessions.ts"]
     CLI_Assess["cli/assess.ts"] --> App_Assessment["application/record-assessment.ts"]
     CLI_Assess --> Engine_Mastery["engine/mastery.ts"]

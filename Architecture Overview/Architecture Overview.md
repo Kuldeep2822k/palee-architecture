@@ -169,8 +169,8 @@ sequenceDiagram
     User->>CLI: "palee next --json"
     CLI->>Config: loadConfig()
     Config-->>CLI: PaleeConfig
-    CLI->>Loader: loadTopics(vaultPath)
-    Loader-->>CLI: LoadedTopic[]
+    CLI->>Loader: loadTopicMetadata(vaultPath)
+    Loader-->>CLI: TopicMetadata[]
     CLI->>UseCase: getNextTopics(topics, now)
     UseCase->>Engine: areDependenciesSatisfied(...)
     Engine-->>UseCase: readiness result
@@ -325,7 +325,7 @@ The dependency direction is intentionally restrictive:
 - CLI depends on application, validation, shared types, and configuration helpers, plus the storage error guards and the AI ProviderError type, used only by the exit-code mapper.
 - Application depends on engine and storage.
 - Validation depends on storage reads and shared types.
-- Engine depends primarily on shared types and pure algorithm modules, with one named boundary exception: `src/engine/sm2.ts` imports `formatDiagnosticValue` from `../validation/rules/diagnostic-value` (engine -> validation).
+- Engine depends primarily on shared types and pure algorithm modules. It takes no dependency on the validation layer: `src/engine/sm2.ts` imports `formatDiagnosticValue` from the neutral `src/diagnostic-value.ts`, which was moved out of `src/validation/rules/` so the engine stays layer-free.
 - Storage depends on Node.js filesystem APIs and shared types.
 - No layer imports its caller.
 
