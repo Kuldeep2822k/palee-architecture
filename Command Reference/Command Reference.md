@@ -261,7 +261,7 @@ palee adopt --all --undo --drop-title
 - `4`: Concurrent modification or lock conflict.
 - `5`: Unexpected runtime exception.
 
-Adopt never exits `1`. A batch write failure rolls back the earlier notes that the rollback can restore. A note it cannot restore — for example one rewritten or deleted concurrently so its fingerprint check fails — keeps whatever state that other process left, which may not be the adoption-written state; inspect each note before recovery and before rerunning the batch. The command exits `3` (containment), `4` (conflict) or `5` (unexpected).
+Adopt never exits `1`. A batch write failure rolls back the earlier notes that the rollback can restore. A note it cannot restore keeps its current content: if another process rewrote or deleted it, that process set that content; if the restore failed for another reason, such as an I/O error, the note can still hold the adoption-written content. Inspect each such note before recovery and before rerunning the batch. The command exits `3` (containment), `4` (conflict) or `5` (unexpected).
 
 **Common pitfalls**
 - Using `--include`, `--exclude`, or `--tag` with a single note path exits with usage error because those flags are batch-only.
@@ -582,7 +582,7 @@ palee migrate --fix --relabel-ties --include-unlabeled-ties
 - `4`: OCC conflict.
 - `5`: Unexpected runtime exception.
 
-Migrate never exits `1`. A `--fix` write that fails containment exits `3`; a `--relabel-ties` containment failure during tie reporting is counted as a non-conflict failure and exits `5`; other failures in either pass are `4` (conflict) or `5` (unexpected).
+Migrate never exits `1`, and mixed failures follow a precedence: a conflict exits `4` regardless of anything else, an unreadable note or a non-containment refusal exits `5`, and a run whose only refusals are containment failures exits `3` (a `--relabel-ties` containment failure during tie reporting counts as a non-conflict failure, so that path is `5`).
 
 ### `session`
 Manage learning sessions and hot memory.
