@@ -74,29 +74,29 @@ The lock system maps one logical resource (a vault-relative note path) to exactl
 sequenceDiagram
   participant App as "Caller"
   participant Lock as "Lock.acquire()"
-  participant Create as "createLock()"
+  participant CreateLock as "createLock()"
   participant FS as "Filesystem"
   participant HB as "Heartbeat interval"
 
   App->>Lock: new Lock(vault, target)
   App->>Lock: acquire()
-  Lock->>Create: createLock(lockPath, targetPath)
-  Create->>FS: mkdirSync(lockDir)
+  Lock->>CreateLock: createLock(lockPath, targetPath)
+  CreateLock->>FS: mkdirSync(lockDir)
   alt Success
-    Create->>FS: writeFileSync(session.json)
-    Create-->>Lock: LockData
+    CreateLock->>FS: writeFileSync(session.json)
+    CreateLock-->>Lock: LockData
     Lock->>HB: startHeartbeat()
     HB-->>Lock: updateHeartbeat every HEARTBEAT_INTERVAL
     Lock-->>App: acquired
   else EEXIST
-    Create->>FS: readdirSync + inspect .json records
+    CreateLock->>FS: readdirSync + inspect .json records
     alt Live record found
-      Create-->>Lock: throw ECONFLICT
+      CreateLock-->>Lock: throw ECONFLICT
       Lock-->>App: throws ECONFLICT
     else All stale or incoming
-      Create->>FS: quarantine + unlink stale entries
-      Create->>FS: rmdirSync(lockDir)
-      Create->>Create: retry bounded loop
+      CreateLock->>FS: quarantine + unlink stale entries
+      CreateLock->>FS: rmdirSync(lockDir)
+      CreateLock->>CreateLock: retry bounded loop
     end
   end
 ```
