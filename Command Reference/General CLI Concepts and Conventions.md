@@ -374,8 +374,11 @@ Example workflows:
   palee adopt --all
   ```
   - Success: exit `0`.
-  - Partial import: exit `1`.
   - Usage or configuration error: exit `2`.
+  - Validation or containment failure: exit `3`.
+  - Concurrent modification or lock conflict: exit `4`.
+  - Unexpected runtime exception: exit `5`.
+  - Adopt has no partial-success code: a batch failure rolls back what it can and exits `3`, `4`, or `5`.
 
 - Handle conflicts:
   ```text

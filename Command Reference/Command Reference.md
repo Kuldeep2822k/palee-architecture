@@ -261,7 +261,7 @@ palee adopt --all --undo --drop-title
 - `4`: Concurrent modification or lock conflict.
 - `5`: Unexpected runtime exception.
 
-Adopt never exits `1`: a batch write failure rolls the batch back or surfaces as a conflict (`4`) or unexpected error (`5`), so there is no partial state to report.
+Adopt never exits `1`. A batch write failure rolls back the earlier notes that the rollback can restore. A note it cannot restore — for example one rewritten concurrently so its fingerprint check fails — keeps its written state while the command exits `3` (containment), `4` (conflict) or `5` (unexpected). Recover a partially completed batch before rerunning it.
 
 **Common pitfalls**
 - Using `--include`, `--exclude`, or `--tag` with a single note path exits with usage error because those flags are batch-only.

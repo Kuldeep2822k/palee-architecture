@@ -230,7 +230,7 @@ flowchart LR
 
 #### read-failure
 - **Purpose:** Report files that could not be read during collection, including vault notes, session notes, and memory subsystem components.
-- **Location:** Defined as `readFailureRule` in `src/validation/rules/parse-frontmatter.ts`, in the same file as `parse-frontmatter`. There is no separate `read-failure.ts` — this is why the catalog lists 19 rules while the `rules/` directory contains only 18 rule files (plus the 3 shared helper modules named under Project Structure).
+- **Location:** Defined as `readFailureRule` in `src/validation/rules/parse-frontmatter.ts`, in the same file as `parse-frontmatter`. There is no separate `read-failure.ts` — this is why the catalog lists 19 rules while the `rules/` directory contains only 18 rule files (plus the 2 shared helper modules named under Project Structure).
 - **Severity:** Warning.
 - **Repair capability:** None.
 - **Issue payload:**
