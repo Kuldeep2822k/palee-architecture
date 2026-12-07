@@ -121,7 +121,7 @@ flowchart TD
     SetStatus --> Decision{"Reviewer decision"}
     Decision -->|Still pending| Pending["Stay Proposed in the index"]
     Decision -->|Declined| Decline["Keep the record; add Declined (date)<br/>and annotate the index entry"]
-    Decision -->|Accepted| MarkAccepted["Change Status to Accepted (with date)"]
+    Decision -->|Accepted| MarkAccepted["Change Status to Accepted (with date)<br/>and update the index entry"]
     MarkAccepted --> StatusCheck{"Is it replacing or partially changing<br/>an existing ADR?"}
     StatusCheck -->|Fully replacing| MarkSuperseded["Mark old ADR as Superseded by ADR-nnnn"]
     StatusCheck -->|Partially changing| MarkAmended["Add Amended by ADR-nnnn with scope note"]
