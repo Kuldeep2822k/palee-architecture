@@ -94,7 +94,7 @@ The index entries also use a human-readable `ADR-NNNN` form. The index is kept u
 
 Contributors should:
 
-- Use the next available number from the index.
+- Use the next number after the highest one ever used. A number whose record was deleted because its proposal was declined stays reserved and is never reused, so an `ADR-nnnn` reference always identifies one decision.
 - Keep file names lowercase with hyphens.
 - Make titles concise but specific enough to distinguish related decisions.
 - Keep page titles and section headings in Title Case.
@@ -115,15 +115,19 @@ flowchart TD
     Start["Identify Significant Architectural Decision"] --> DecideFormat{"Is it a significant<br/>architectural or design decision?"}
     DecideFormat -->|No| OtherDoc["Use planning docs,<br/>implementation comments, or user-facing docs"]
     DecideFormat -->|Yes| DraftADR["Draft ADR in docs/adr/<NNNN-name>.md"]
-    DraftADR --> Review["Review against Status, Context, Decision, Consequences, Alternatives"]
-    Review --> UpdateIndex["Add entry to docs/adr/README.md"]
-    Review --> StatusCheck{"Is it replacing or partially changing<br/>an existing ADR?"}
+    DraftADR --> UpdateIndex["Add entry to docs/adr/README.md"]
+    UpdateIndex --> Review["Review against Status, Context, Decision, Consequences, Alternatives"]
+    Review --> SetStatus["Set Status to Proposed"]
+    SetStatus --> Accepted{"Accepted?"}
+    Accepted -->|No| Decline["Delete the record and its index entry;<br/>reserve the number"]
+    Accepted -->|Yes| StatusCheck{"Is it replacing or partially changing<br/>an existing ADR?"}
     StatusCheck -->|Fully replacing| MarkSuperseded["Mark old ADR as Superseded by ADR-nnnn"]
     StatusCheck -->|Partially changing| MarkAmended["Add Amended by ADR-nnnn with scope note"]
-    StatusCheck -->|New decision| SetStatus["Set Status to Proposed or Accepted"]
+    StatusCheck -->|New decision| KeepAccepted["Status stays Accepted"]
     MarkSuperseded --> Maintain["Maintain as historical record"]
     MarkAmended --> Maintain
-    SetStatus --> Maintain
+    KeepAccepted --> Maintain
+    Decline --> Maintain
     OtherDoc --> Maintain
 ```
 
