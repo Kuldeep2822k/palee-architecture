@@ -139,7 +139,7 @@ stateDiagram-v2
     Accepted --> Superseded : "Later ADR replaces entire decision"
 ```
 
-Rejected is not a lifecycle state either: it never appears as a status line on an ADR. A declined option is recorded under "Alternatives Considered" (as ADR-0014, ADR-0019 and ADR-0029 do), which keeps the decision history without inventing a fourth status.
+`Rejected` is not a recorded status, and the vocabulary has no fourth value. A proposal declined before acceptance is therefore deleted from `docs/adr/` together with its index entry rather than parked in a state the index cannot report; that is the only terminal outcome the three-value vocabulary allows, and it is why a never-accepted record may disappear while an Accepted record is never rewritten. Declined alternatives *inside* an accepted decision are a different thing and stay under "Alternatives Considered" (ADR-0014, ADR-0019 and ADR-0029). No ADR has been declined so far: ADR-0013 and ADR-0028 remain Proposed.
 
 An amendment is not a lifecycle state: a later ADR that changes only part of a decision adds an “Amended by ADR-nnnn” annotation line to the earlier record, which stays in the Accepted state.
 

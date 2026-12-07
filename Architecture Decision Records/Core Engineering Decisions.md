@@ -362,10 +362,12 @@ graph LR
   Facade --> Lock["lock.ts"]
   Facade --> Atomic["atomic-write.ts"]
   Facade --> Containment["containment.ts"]
-  Facade --> HotIndex["hot-index.ts"]
+  Facade --> Memory["memory.ts<br/>(compatibility facade)"]
   Facade --> SessionsModule["sessions.ts"]
-  Facade --> Drafts["drafts.ts"]
   Facade --> Cache["cache.ts"]
+  Memory --> HotIndex["hot-index.ts"]
+  Memory --> SessionsModule
+  Memory --> Drafts["drafts.ts"]
   Atomic --> Lock
   Atomic --> Containment
   HotIndex --> Frontmatter
@@ -373,6 +375,7 @@ graph LR
   HotIndex --> Lock
   SessionsModule --> Frontmatter
   SessionsModule --> Atomic
+  SessionsModule --> HotIndex
   Drafts --> Frontmatter
   Drafts --> Atomic
   Drafts --> SessionsModule

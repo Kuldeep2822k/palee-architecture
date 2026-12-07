@@ -61,7 +61,7 @@ The AI subsystem exposes four primary responsibilities:
 - A typed request/reply contract for chat turns.
 - A configurable provider settings resolver.
 - An OpenAI-compatible adapter that builds requests, validates endpoints, enforces timeouts, redacts secrets, and classifies errors.
-- Prompt templates for the Socratic tutor and session summary (`src/ai/prompts.ts`: `PROMPT_GUARD`, `PROMPT_TEMPLATES`, `wrapUntrusted`), which fence untrusted note text before it reaches a prompt.
+- Prompt templates for the Socratic tutor and session summary (`src/ai/prompts.ts`: `PROMPT_GUARD`, `PROMPT_TEMPLATES`, `wrapUntrusted`). The templates embed the injection guard but do not wrap note text themselves: a caller must pass retrieved text through `wrapUntrusted` before inserting it into a prompt.
 
 Key exported types and values include:
 - `ChatTurn`, `ChatRequest`, `ChatReply`.
