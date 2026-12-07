@@ -37,12 +37,13 @@ The implementation combines in-memory operations with filesystem persistence usi
 ## Project Structure
 The session memory subsystem spans two main layers:
 - **CLI layer** (`src/cli/session.ts`): user-facing commands `start`, `end`, `draft`, and `list`.
-- **Storage layer** (`src/storage/memory.ts`): file I/O, ID generation, hot-memory derivation, draft handling, and recovery logic.
+- **Storage layer** (`src/storage/hot-index.ts`, `sessions.ts`, `drafts.ts`, `palee-dirs.ts`): hot-memory derivation and rebuilds, session-note I/O, draft checkpoints and recovery, and resolution of the `.palee/` directory layout.
+  `src/storage/memory.ts` is a 69-line compatibility facade that re-exports `hot-index.ts`, `sessions.ts` and `drafts.ts`; it owns no logic of its own. `palee-dirs.ts` is a shared internal dependency of those modules and is not re-exported by the facade.
 
 ```mermaid
 graph TB
     User["User or Automated Caller"] --> CLI["Session CLI<br/>session.ts"]
-    CLI --> Storage["Session Storage<br/>memory.ts"]
+    CLI --> Storage["Session Storage<br/>hot-index.ts · sessions.ts · drafts.ts"]
     Storage --> Hot["hot.md<br/>Working Memory"]
     Storage --> Sessions["sessions/<br/>Canonical History"]
     Storage --> Index["index.md<br/>Session Index"]
@@ -93,7 +94,7 @@ When saving, the system:
 3. Checks idempotence against existing completed sessions.
 4. Writes the canonical session note.
 5. Rebuilds derived views.
-6. Retires the draft last.
+6. Retires the draft last — and only the checkpoint this save consumed, under the target lock, matching the fingerprint of the content `recoverDraft` just read. A draft that changes after that read, or whose lock is held by a live writer, is left in place and reported as retained.
 
 ### Active Session Marker
 An active session marker tracks which session is currently in progress. It is written when starting a session and cleared after successful completion. Clearing is lock-aware: if another writer holds the same target lock, the clear yields instead of failing, because a live writer is recreating the marker at that moment.
@@ -173,7 +174,7 @@ flowchart TD
 2. Resolve the topic using the same precedence as start.
 3. Compute duration from the active session’s start time to now.
 4. Write the completed session note.
-5. Delete associated draft checkpoints.
+5. Retire exactly the draft checkpoints this session consumed — the paths recorded at scan time, each verified by fingerprint and skipped when its lock is held. A same-topic draft created after that scan belongs to another session and survives.
 6. Rebuild the index and hot memory.
 
 ```mermaid
@@ -183,7 +184,7 @@ flowchart TD
     HasActive -->|Yes| ResolveEndTopic["Resolve Topic for End"]
     ResolveEndTopic --> ComputeDuration["Compute Duration Minutes"]
     ComputeDuration --> WriteSession["Write Completed Session Note"]
-    WriteSession --> DeleteDrafts["Delete Topic Drafts"]
+    WriteSession --> DeleteDrafts["Retire Consumed Drafts"]
     DeleteDrafts --> RebuildViews["Rebuild Index and Hot Memory"]
     RebuildViews --> Complete(["Session Recorded"])
 ```
@@ -254,20 +255,34 @@ flowchart TD
 
 ## Dependency Analysis
 The session subsystem depends on several lower-level storage primitives:
-- Frontmatter parsing and updating.
+- Frontmatter parsing and updating, shared by all three session modules.
 - Atomic writes with optimistic concurrency control.
-- Directory containment validation.
+- Directory containment validation, used by `palee-dirs.ts` when it resolves the `.palee/` layout.
 - Lock acquisition for coordinated deletion and reset operations.
-- Engine schema constants for supported versions.
+- Windows retry policy (`retry-policy.ts`), consumed by the lock itself.
+- Engine schema constants for supported versions, read by `hot-index.ts`.
 
 ```mermaid
 graph TB
-    SessionCLI["Session CLI<br/>session.ts"] --> StorageAPI["Session Storage API<br/>memory.ts"]
-    StorageAPI --> Frontmatter["Frontmatter Parser"]
-    StorageAPI --> AtomicWrite["Atomic Writer"]
-    StorageAPI --> Containment["Vault Containment"]
-    StorageAPI --> Lock["File Lock"]
-    StorageAPI --> EngineSchema["Engine Schema Version"]
+    SessionCLI["Session CLI<br/>session.ts"] --> HotIndex["Hot Memory<br/>hot-index.ts"]
+    SessionCLI --> SessionNotes["Session Notes<br/>sessions.ts"]
+    SessionCLI --> DraftsMod["Draft Checkpoints<br/>drafts.ts"]
+    HotIndex --> Frontmatter["Frontmatter Parser"]
+    HotIndex --> AtomicWrite["Atomic Writer"]
+    HotIndex --> Lock["File Lock"]
+    HotIndex --> PaleeDirs["Palee Directories"]
+    HotIndex --> EngineSchema["Engine Schema Version"]
+    PaleeDirs --> Containment["Vault Containment"]
+    SessionNotes --> Frontmatter
+    SessionNotes --> AtomicWrite
+    SessionNotes --> Lock
+    SessionNotes --> PaleeDirs
+    SessionNotes --> HotIndex
+    DraftsMod --> Frontmatter
+    DraftsMod --> AtomicWrite
+    DraftsMod --> SessionNotes
+    DraftsMod --> HotIndex
+    DraftsMod --> PaleeDirs
 ```
 
 ## Performance Considerations
