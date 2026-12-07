@@ -371,7 +371,7 @@ Poorly maintained ADRs can hurt performance by:
 
 **Resolution:**
 
-- Take the highest `ADR-NNNN` in the index; records are never deleted, so the index is the high-water mark (fall back to `git log --diff-filter=A --name-only -- docs/adr` only if the index is suspect).
+- Take the highest `ADR-NNNN` in the index, among the files present, and in `git log --diff-filter=A --name-only -- docs/adr`; an uncommitted draft is visible only in the filenames, so all three sources matter.
 - Choose one above it — never the first gap in the filenames present.
 - Update the index entry.
 
