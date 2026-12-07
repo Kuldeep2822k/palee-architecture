@@ -94,7 +94,7 @@ The index entries also use a human-readable `ADR-NNNN` form. The index is kept u
 
 Contributors should:
 
-- Use the next number after the highest one ever used. A number whose record was deleted because its proposal was declined stays reserved and is never reused, so an `ADR-nnnn` reference always identifies one decision. "Ever used" is read from history (`git log --diff-filter=A --name-only -- docs/adr`), not from the files present, so deleting a record cannot free its number.
+- Use the next number above every number ever allocated. Before a declined proposal is deleted, record its number on a `Reserved numbers:` line in `docs/adr/README.md`; that line, not the files present, is the durable high-water mark. It survives a squash or a no-ff merge that history simplification would hide, so an `ADR-nnnn` reference always identifies one decision and a deleted record cannot free its number.
 - Keep file names lowercase with hyphens.
 - Make titles concise but specific enough to distinguish related decisions.
 - Keep page titles and section headings in Title Case.
@@ -371,9 +371,9 @@ Poorly maintained ADRs can hurt performance by:
 
 **Resolution:**
 
-- List every number ever added rather than the files present: `git log --diff-filter=A --name-only -- docs/adr` shows records that were later deleted, and their numbers stay reserved.
-- Choose one above the highest number in that list, not the highest file present.
-- Update the index entry.
+- Read the index's `Reserved numbers:` line and the highest `ADR-NNNN` it lists; together they are the high-water mark, including records deleted after a declined proposal.
+- Choose one above that mark — never the first gap in the filenames present.
+- Update the index entry (and add the number to `Reserved numbers:` when a declined proposal is deleted).
 
 ### Symptom: Reviewers disagree on whether something belongs in an ADR
 **Likely causes:**
