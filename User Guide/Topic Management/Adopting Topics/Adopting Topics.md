@@ -56,6 +56,7 @@ graph TB
   CLI_Adopt --> CLI_Scan
   CLI_Adopt --> CLI_Plan
   CLI_Adopt --> CLI_Exec
+  CLI_Adopt --> TopicId
   CLI_Scan --> Walker
   CLI_Scan --> Prereq
   CLI_Plan --> TopicId

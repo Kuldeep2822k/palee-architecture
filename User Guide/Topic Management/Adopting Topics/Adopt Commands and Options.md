@@ -42,7 +42,8 @@ graph TB
     CLI_Scan --> Walker["Vault walker<br/>src/storage/vault-walker.ts"]
     CLI_Scan --> PatternMatcher["Pattern matcher<br/>src/storage/pattern-matcher.ts"]
     CLI_Scan --> PrereqText["Prerequisite text extractor<br/>src/engine/prereq-text.ts"]
-    CLI_Plan --> TopicId["Topic ID generator<br/>src/engine/topic-id.ts"]
+    CLI_Adopt --> TopicId["Topic ID generator<br/>src/engine/topic-id.ts"]
+    CLI_Plan --> TopicId
     CLI_Exec --> TopicId
     CLI_Exec --> CLI_Scan
     CLI_Exec --> Frontmatter["Frontmatter parser<br/>src/storage/frontmatter.ts"]
