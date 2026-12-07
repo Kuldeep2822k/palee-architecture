@@ -205,7 +205,7 @@ flowchart TD
 ```
 
 ## Architecture Overview
-The layering rule is stated in full in the Dependency Analysis section of Architecture Overview, which is the canonical statement; it is not restated in full here. The real rule, in brief, is: no layer imports CLI, and the application layer imports no I/O — its only storage dependency is a type-only dependency on `LoadedTopic` (in `src/application/get-next-topics.ts`), and CLI handlers make every storage call and own all storage I/O.
+The layering rule is stated in full in the Dependency Analysis section of Architecture Overview, which is the canonical statement; it is not restated in full here. The real rule, in brief, is: no layer imports CLI, and the application layer imports no I/O — its only storage dependency is a type-only dependency on `TopicMetadata` (in `src/application/get-next-topics.ts`), and CLI handlers make every storage call and own all storage I/O.
 
 ```mermaid
 graph LR
@@ -335,7 +335,7 @@ graph TD
     CLIFiles --> ExitCodes["src/cli/exit-codes.ts"]
     CLIFiles --> AppUseCases["Application use cases"]
     AppUseCases --> EngineBarrel["src/engine/index.ts"]
-    AppUseCases -->|type-only LoadedTopic| StorageBarrel["src/storage/index.ts"]
+    AppUseCases -->|type-only TopicMetadata| StorageBarrel["src/storage/index.ts"]
     EngineBarrel --> Sm2["src/engine/sm2.ts"]
     EngineBarrel --> Mastery["src/engine/mastery.ts"]
     EngineBarrel --> Dependency["src/engine/dependency.ts"]
