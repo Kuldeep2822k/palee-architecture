@@ -210,7 +210,7 @@ Key points:
 
 - `Assessment` and `Topic` are reserved Phase-2 schema types — `src/types.ts` marks both "Not the runtime shape … do not use as the runtime contract".
 - `Progress` is a different reservation: it documents the machine-readable progress JSON contract, and runtime progress output is built inline in `src/cli/progress.ts` instead of from the interface.
-- The runtime input is the flat frontmatter keys on the topic note (`conceptual`, `practical`, `debug`, `feynman`, `assessed_at`, `topic_mastery`), normalized by the loader.
+- The runtime input is the flat frontmatter keys on the topic note (`conceptual`, `practical`, `debug`, `feynman`, `assessed_at`, `topic_mastery`), normalized by the loader. The progress summary is assembled from those plus `repetition`, `lapses`, and `difficulty` (for the `by_difficulty` breakdown).
 - The schema types and the runtime frontmatter are kept deliberately separate so the Phase-2 AI module can define its own shape without changing the storage contract.
 
 This contract ensures that mastery summary computation operates on well-defined inputs even when storage formats evolve.
