@@ -67,7 +67,7 @@ graph TB
 The barrel at `src/ai/index.ts` re-exports the provider contract but is itself not re-exported from `src/index.ts`. That distinction is what keeps PALEE’s published API offline by default.
 
 ## Core Components
-The Phase 2 AI integration has three implemented concerns:
+The Phase 2 AI integration has two implemented concerns and one planning section:
 
 1. **Provider abstraction**
    - A typed interface for chat requests and replies.
