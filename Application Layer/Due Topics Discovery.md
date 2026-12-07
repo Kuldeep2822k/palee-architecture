@@ -222,7 +222,7 @@ The storage layer supplies the topic model consumed by due topics discovery.
 | Topic cache | Caches parsed topics to avoid repeated disk reads. |
 | Public API | Exposes `loadTopics`, `LoadedTopic`, `loadTopicMetadata`, `TopicMetadata`, and related options. |
 
-The `getNextTopics` function expects `readonly TopicMetadata[]`, which includes fields such as `palee_id`, `title`, `path`, `due_at`, `topic_mastery`, `repetition`, and `status`. A `LoadedTopic` still satisfies the type, so write commands reuse the same use case.
+The `getNextTopics` function expects `readonly TopicMetadata[]`, which includes fields such as `palee_id`, `title`, `path`, `due_at`, `topic_mastery`, `repetition`, and `status`. A `LoadedTopic` still satisfies the type. Only `next` and `dashboard` call the use case; neither is a write command.
 
 ### Engine Layer Integration
 The engine layer exposes the dependency and readiness logic used by the prerequisite gate.

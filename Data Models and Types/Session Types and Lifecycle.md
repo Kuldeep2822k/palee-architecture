@@ -306,10 +306,10 @@ sequenceDiagram
   CLI->>Drafts: "recoverDraft(vaultPath, draftPath, 'save')"
   Drafts->>Sessions: "writeSessionNote(...)"
   Sessions->>Vault: "write completed S-*.md"
-  Drafts->>Sessions: "deleteSessionNote(vaultPath, draftPath, fingerprint)"
-  Sessions->>Vault: "unlink draft"
   Drafts->>HotIndex: "rebuildHotAndIndex(vaultPath)"
   HotIndex->>Hot: "rewrite hot.md and index.md"
+  Drafts->>Sessions: "deleteSessionNote(vaultPath, draftPath, fingerprint)"
+  Sessions->>Vault: "unlink draft"
 ```
 
 ### Completion Recording and Duration Handling
