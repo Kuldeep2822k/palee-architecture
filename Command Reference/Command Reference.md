@@ -261,7 +261,7 @@ palee adopt --all --undo --drop-title
 - `4`: Concurrent modification or lock conflict.
 - `5`: Unexpected runtime exception.
 
-Adopt never exits `1`. A batch write failure rolls back the earlier notes that the rollback can restore. A note it cannot restore — for example one rewritten concurrently so its fingerprint check fails — keeps its written state while the command exits `3` (containment), `4` (conflict) or `5` (unexpected). Recover a partially completed batch before rerunning it.
+Adopt never exits `1`. A batch write failure rolls back the earlier notes that the rollback can restore. A note it cannot restore — for example one rewritten or deleted concurrently so its fingerprint check fails — keeps whatever state that other process left, which may not be the adoption-written state; inspect each note before recovery and before rerunning the batch. The command exits `3` (containment), `4` (conflict) or `5` (unexpected).
 
 **Common pitfalls**
 - Using `--include`, `--exclude`, or `--tag` with a single note path exits with usage error because those flags are batch-only.
@@ -582,7 +582,7 @@ palee migrate --fix --relabel-ties --include-unlabeled-ties
 - `4`: OCC conflict.
 - `5`: Unexpected runtime exception.
 
-Migrate never exits `1`: a failed `--fix` or `--relabel-ties` write is classified as a validation or containment refusal (`3`), a conflict (`4`), or an unexpected error (`5`).
+Migrate never exits `1`. A `--fix` write that fails containment exits `3`; a `--relabel-ties` containment failure during tie reporting is counted as a non-conflict failure and exits `5`; other failures in either pass are `4` (conflict) or `5` (unexpected).
 
 ### `session`
 Manage learning sessions and hot memory.

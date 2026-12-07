@@ -69,6 +69,8 @@ graph TB
     AS --> T
     AP --> M
     AE --> AS
+    AE --> AP
+    AP --> AS
     B --> M
     B --> R
     C --> T
