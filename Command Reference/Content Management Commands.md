@@ -327,7 +327,7 @@ sequenceDiagram
     participant App as "Record Assessment Application"
     participant Engine as "Mastery Engine"
 
-    User->>Assess: palee assess <topic> --conceptual N [--other pillars]
+    User->>Assess: palee assess <topic> --conceptual N [--practical N] [--debug N] [--feynman N]
     Assess->>Assess: Parse and range-check pillars
     Assess->>Query: Resolve topic by palee_id or title
     Query-->>Assess: Topic node
