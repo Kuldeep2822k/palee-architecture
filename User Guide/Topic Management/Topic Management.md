@@ -55,7 +55,7 @@ graph TB
   end
 
   subgraph "Storage"
-    F["scanner.ts"]
+    F["vault-walker.ts"]
   end
 
   A --> AS
@@ -64,7 +64,9 @@ graph TB
   AS --> F
   AS --> E
   AP --> E
-  AE --> F
+  AP --> AS
+  AE --> E
+  AE --> AS
   B --> C
   B --> D
   D --> E

@@ -48,7 +48,6 @@ graph TB
   CLI_Exec["Preflight and journal<br/>src/cli/adopt-execute.ts"]
   CLI_Undo["CLI adopt-undo handler<br/>src/cli/adopt-undo.ts"]
   Walker["Vault walker<br/>src/storage/vault-walker.ts"]
-  Scanner["Note scanner<br/>src/storage/scanner.ts"]
   FM["Frontmatter parser/updater<br/>src/storage/frontmatter.ts"]
   Atomic["Atomic writer with OCC<br/>src/storage/atomic-write.ts"]
   TopicId["Topic ID policy<br/>src/engine/topic-id.ts"]
@@ -58,10 +57,10 @@ graph TB
   CLI_Adopt --> CLI_Plan
   CLI_Adopt --> CLI_Exec
   CLI_Scan --> Walker
-  CLI_Scan --> Scanner
   CLI_Scan --> Prereq
-  CLI_Scan --> TopicId
   CLI_Plan --> TopicId
+  CLI_Exec --> TopicId
+  CLI_Exec --> CLI_Scan
   CLI_Plan --> FM
   CLI_Exec --> FM
   CLI_Exec --> Atomic
@@ -69,7 +68,6 @@ graph TB
   CLI_Adopt --> Atomic
   CLI_Undo --> FM
   CLI_Undo --> Atomic
-  Scanner --> FM
 ```
 
 ## Core Components
@@ -305,9 +303,9 @@ Adoption connects several modules with clear responsibilities:
 | Module | Responsibility | Coupling Direction |
 |---|---|---|
 | `adopt.ts` | CLI entry, mode detection, single-file path, preview, confirmation, orchestration | Depends on storage, engine, types, and the three batch phases |
-| `adopt-scan.ts` | Batch scan: vault walk, filtering, prerequisite extraction, topic-ID resolution | Depends on storage and engine |
-| `adopt-plan.ts` | Auto-chain planning and the per-note write plan | Depends on engine and types |
-| `adopt-execute.ts` | Preflight checks, OCC writes, rollback journal | Depends on storage |
+| `adopt-scan.ts` | Batch scan: vault walk, filtering, prerequisite extraction, adoption-status check | Depends on storage, tier0-hygiene, prereq-text, types |
+| `adopt-plan.ts` | Auto-chain planning and the per-note write plan | Depends on engine, storage helpers, types, and `adopt-scan` |
+| `adopt-execute.ts` | Preflight checks, OCC writes, rollback journal | Depends on storage, engine (topic-id, prereq-text), CLI utilities, and `adopt-scan` |
 | `adopt-undo.ts` | Reverse adoption safely | Depends on storage and CLI utilities |
 | `vault-walker.ts` | Recursive vault traversal and symlink safety | Low-level filesystem helper |
 | `frontmatter.ts` | YAML CST-based parsing and safe updates | Used by both adopt and undo |

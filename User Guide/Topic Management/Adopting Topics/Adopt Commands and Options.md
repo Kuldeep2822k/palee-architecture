@@ -39,17 +39,17 @@ graph TB
     CLI_Adopt["CLI adopt<br/>src/cli/adopt.ts"] --> CLI_Scan["Batch scan<br/>src/cli/adopt-scan.ts"]
     CLI_Adopt --> CLI_Plan["Chain and write plan<br/>src/cli/adopt-plan.ts"]
     CLI_Adopt --> CLI_Exec["Preflight and journal<br/>src/cli/adopt-execute.ts"]
-    CLI_Scan --> Scanner["Vault scanner<br/>src/storage/scanner.ts"]
+    CLI_Scan --> Walker["Vault walker<br/>src/storage/vault-walker.ts"]
     CLI_Scan --> PatternMatcher["Pattern matcher<br/>src/storage/pattern-matcher.ts"]
-    CLI_Scan --> TopicId["Topic ID generator<br/>src/engine/topic-id.ts"]
     CLI_Scan --> PrereqText["Prerequisite text extractor<br/>src/engine/prereq-text.ts"]
-    CLI_Plan --> TopicId
+    CLI_Plan --> TopicId["Topic ID generator<br/>src/engine/topic-id.ts"]
+    CLI_Exec --> TopicId
+    CLI_Exec --> CLI_Scan
     CLI_Exec --> Frontmatter["Frontmatter parser<br/>src/storage/frontmatter.ts"]
     CLI_Exec --> AtomicWrite["Atomic writer<br/>src/storage/atomic-write.ts"]
     CLI_Adopt --> Frontmatter
     CLI_Adopt --> AtomicWrite
     CLI_Undo["CLI adopt --undo<br/>src/cli/adopt-undo.ts"] --> AtomicWrite
-    VaultWalker["Vault walker<br/>src/storage/vault-walker.ts"] --> Scanner
     Wikilink["Wikilink parser<br/>src/storage/wikilink.ts"] --> PrereqText
 ```
 

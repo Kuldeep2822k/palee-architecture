@@ -473,7 +473,7 @@ Run `palee progress` to see:
 - Breakdowns by beginner, intermediate, and advanced difficulty.
 - Per-topic mastery, repetition, lapses, and timestamps — only with `palee progress --topic <id>`.
 
-For machine-readable automation, add `--json`: the aggregate payload carries `global_mastery`, `mastery_status`, `active_topic_count`, `archived_topic_count`, `total_topics`, `mastered`, `learning`, `new`, `avg_mastery`, `total_reviews`, and `by_difficulty`. Per-topic fields (`mastery`, `repetition`, `lapses`, `assessed_at`, `last_reviewed_at`) require `palee progress --topic <id> --json`.
+For machine-readable automation, add `--json`: the aggregate payload carries `global_mastery`, `mastery_status`, `active_topic_count`, `archived_topic_count`, `total_topics`, `mastered`, `learning`, `new`, `avg_mastery`, `total_reviews`, `total_repetitions`, `total_lapses`, and `by_difficulty`. Per-topic fields (`mastery`, `repetition`, `lapses`, `assessed_at`, `last_reviewed_at`) require `palee progress --topic <id> --json`.
 
 ### Example 5: Fix Corrupted Scheduling State
 If SM-2 fields become invalid, `palee review` hints at repair. You can run:
