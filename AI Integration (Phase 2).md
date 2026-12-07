@@ -4,6 +4,7 @@
 
 - [index.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/ai/index.ts)
 - [provider.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/ai/provider.ts)
+- [prompts.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/ai/prompts.ts)
 - [ai_module_design.md](https://github.com/Kuldeep2822k/cli/blob/main/planning/ai_module_design.md)
 - [ai-network-boundary.test.ts](https://github.com/Kuldeep2822k/cli/blob/main/test/ai-network-boundary.test.ts)
 - [ai-provider-loopback.test.ts](https://github.com/Kuldeep2822k/cli/blob/main/test/ai-provider-loopback.test.ts)
@@ -48,6 +49,7 @@ graph TB
     Storage["Storage and Validation<br/>src/storage/*,<br/>src/validation/*"]
     AIIndex["AI Subsystem Index<br/>src/ai/index.ts"]
     Provider["Provider Abstraction<br/>src/ai/provider.ts"]
+    Prompts["Prompt Templates<br/>src/ai/prompts.ts"]
     Tests["AI and Config Tests<br/>test/ai-*.ts,<br/>test/cli-config-*.ts"]
 
     Library --> Engine
@@ -65,7 +67,7 @@ graph TB
 The barrel at `src/ai/index.ts` re-exports the provider contract but is itself not re-exported from `src/index.ts`. That distinction is what keeps PALEE’s published API offline by default.
 
 ## Core Components
-The Phase 2 AI integration has two primary concerns:
+The Phase 2 AI integration has two implemented concerns and one planning section:
 
 1. **Provider abstraction**
    - A typed interface for chat requests and replies.
@@ -73,7 +75,12 @@ The Phase 2 AI integration has two primary concerns:
    - Injected transport so every request can be recorded, mocked, or redirected during tests.
    - Centralized configuration resolution, endpoint normalization, credential handling, timeouts, cancellation, response caps, and classified errors.
 
-2. **AI module planning**
+2. **Prompt templates**
+   - Socratic-tutor and session-summary templates (`PROMPT_TEMPLATES`).
+   - A shared prompt-injection guard (`PROMPT_GUARD`) and `wrapUntrusted`, which fences untrusted note text so a crafted note cannot close the fence.
+   - Not re-exported from `src/ai/index.ts`, so the published library surface stays unchanged.
+
+3. **AI module planning**
    - Session manager responsibilities.
    - Read-only tools exposed to the model.
    - Mutation operations reserved for the application layer.
@@ -87,6 +94,7 @@ The Phase 2 AI integration has two primary concerns:
 | `normalizeProviderEndpoint` | Validates scheme, host, query, fragment, userinfo, and reserved addresses | Implemented |
 | `describeForeignText` / `maskSecret` / `maskJsonValue` | Redacts secrets and controls before logging or printing | Implemented |
 | `ProviderError` | Classified failure with optional HTTP status | Implemented |
+| `src/ai/prompts.ts` | Prompt templates plus the injection guard and untrusted-text fence | Implemented (not yet re-exported) |
 | Session manager | Orchestrates prompts, tools, context, and confirmations | Planned |
 | Tool registry | Registers read-only engine functions available to the model | Planned |
 | Adaptive recommendations | Generates roadmap or study guidance after learner input | Planned |

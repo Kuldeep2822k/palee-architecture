@@ -8,7 +8,7 @@
 - [scanner.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/scanner.ts)
 - [vault-walker.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/vault-walker.ts)
 - [sessions.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/sessions.ts)
-- [memory.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/memory.ts)
+- [hot-index.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/hot-index.ts)
 - [loader.ts](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/loader.ts)
 - [index.ts (storage)](https://github.com/Kuldeep2822k/cli/blob/main/src/storage/index.ts)
 
@@ -48,7 +48,7 @@ graph TB
   Walker["vault-walker.ts<br/>walkVault(), relativeVaultPath()"]
   Loader["loader.ts<br/>loadTopics()"]
   Sessions["sessions.ts<br/>loadSessions(), readSessionIndex()"]
-  Memory["memory.ts<br/>readHotMemory()"]
+  Memory["hot-index.ts<br/>readHotMemory()"]
   Types["validation/types.ts<br/>ValidationContext, ValidationRule"]
 
   Collector --> Scanner
@@ -350,7 +350,7 @@ graph LR
     SScanner["storage/scanner.ts"]
     SVWalker["storage/vault-walker.ts"]
     SSessions["storage/sessions.ts"]
-    SMemory["storage/memory.ts"]
+    SMemory["storage/hot-index.ts"]
     SIndex["storage/index.ts"]
   end
 
@@ -368,7 +368,7 @@ graph LR
 - `collect-vault.ts` is cohesive around snapshot assembly. It owns read order, error aggregation, and the `readIncomplete` flag.
 - `scanner.ts` is cohesive around per-file scanning and frontmatter parsing.
 - `sessions.ts` is cohesive around memory subsystem reads.
-- `memory.ts` owns the hot-memory state contract.
+- `hot-index.ts` owns the hot-memory state contract.
 - `loader.ts` owns topic normalization and caching.
 - `vault-walker.ts` owns vault traversal and path containment helpers.
 
@@ -476,5 +476,5 @@ For users extending PALEE, the right extension points are:
 
 - New validation rules consume `ValidationContext` and return pure issues.
 - New managed-note logic should extend or consult `managed-note.ts`.
-- New memory subsystem consumers should follow the tolerant-read pattern in `sessions.ts` and `memory.ts`.
+- New memory subsystem consumers should follow the tolerant-read pattern in `sessions.ts` and `hot-index.ts`.
 - New topic loaders should respect the injected-cache seam and snapshot-injection contract in `loader.ts`.
