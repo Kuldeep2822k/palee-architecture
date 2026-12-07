@@ -205,7 +205,7 @@ flowchart TD
 ```
 
 ## Architecture Overview
-The layering rule is stated in full in the Dependency Analysis section of Architecture Overview, which is the canonical statement; it is not restated in full here. The real rule, in brief, is: no layer imports CLI, and the application layer imports no I/O — its only storage dependency is a type-only dependency on `TopicMetadata` (in `src/application/get-next-topics.ts`), and CLI handlers make every storage call and own all storage I/O.
+The layering rule is stated in full in the Dependency Analysis section of Architecture Overview, which is the canonical statement; it is not restated in full here. The real rule, in brief, is: no layer imports CLI, and the application layer imports no I/O — its only storage dependency is a type-only dependency on `TopicMetadata` (in `src/application/get-next-topics.ts`). CLI handlers and the validation layer make storage calls, and the storage layer performs the filesystem I/O.
 
 ```mermaid
 graph LR
@@ -348,7 +348,7 @@ graph TD
 
 Coupling observations:
 - The CLI depends on storage guards and AI provider errors only through the exit-code mapper, keeping command handlers free of low-level error taxonomy.
-- The application layer depends on engine algorithms and shared types; its only storage dependency is a type-only dependency on `TopicMetadata` in `get-next-topics.ts`, and CLI handlers make every storage call and own all storage I/O.
+- The application layer depends on engine algorithms and shared types; its only storage dependency is a type-only dependency on `TopicMetadata` in `get-next-topics.ts`. CLI handlers and the validation layer make storage calls, and the storage layer performs the filesystem I/O.
 - The engine depends on shared types and sibling engine modules. It takes no dependency on the validation layer: `src/engine/sm2.ts` imports `formatDiagnosticValue` from the neutral `src/diagnostic-value.ts`, which was moved out of `src/validation/rules/` so the engine stays layer-free (`test/engine-import-boundary.test.ts` enforces the ban).
 - The storage layer depends on filesystem primitives, YAML, and engine modules (`auto-chain`, `toc-chain`, `topic-id`, `tier0-hygiene`), but not on application use cases.
 - The validation layer is decoupled from mutation flows; it consumes collected context and produces issues, and it imports storage directly (for example, `collect-vault.ts` imports `../storage/cache`, `loader`, `memory`, `scanner`, and `sessions`).
