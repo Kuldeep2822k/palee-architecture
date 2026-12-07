@@ -246,9 +246,11 @@ graph LR
     SessionCLI --> Config["src/cli/config.ts"]
     SessionCLI --> ExitCodes["src/cli/exit-codes.ts"]
     SessionCLI --> Storage["src/storage/index.ts"]
-    Storage --> HotIndex["src/storage/hot-index.ts"]
+    Storage --> Memory["src/storage/memory.ts<br/>(facade)"]
     Storage --> SessionsLoader["src/storage/sessions.ts"]
-    Storage --> DraftsModule["src/storage/drafts.ts"]
+    Memory --> HotIndex["src/storage/hot-index.ts"]
+    Memory --> SessionsLoader
+    Memory --> DraftsModule["src/storage/drafts.ts"]
     HotIndex --> AtomicWrite["src/storage/atomic-write.ts"]
     HotIndex --> Lock["src/storage/lock.ts"]
     HotIndex --> PaleeDirs["src/storage/palee-dirs.ts"]

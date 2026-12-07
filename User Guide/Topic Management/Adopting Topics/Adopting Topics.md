@@ -62,6 +62,7 @@ graph TB
   CLI_Plan --> TopicId
   CLI_Exec --> TopicId
   CLI_Exec --> CLI_Scan
+  CLI_Exec --> CLI_Plan
   CLI_Plan --> FM
   CLI_Exec --> FM
   CLI_Exec --> Atomic
