@@ -94,7 +94,7 @@ The index entries also use a human-readable `ADR-NNNN` form. The index is kept u
 
 Contributors should:
 
-- Use the next number above the highest `ADR-NNNN` ever allocated, never a gap in the filenames. Numbers are never reused: a declined proposal keeps its record (see the decline rule below). The high-water mark is the maximum of the index, the ADR filenames present, and `git log --diff-filter=A --name-only -- docs/adr` — an uncommitted draft appears only among the filenames — so an `ADR-nnnn` reference always identifies one decision. Reserve the identifier on the shared branch before drafting against it: land the index entry for the new number first, so two concurrent proposals cannot both claim ADR-0039.
+- Use the next number above the highest `ADR-NNNN` ever allocated, never a gap in the filenames. Numbers are never reused: a declined proposal keeps its record (see the decline rule below). The high-water mark is the maximum of the index, the ADR filenames present, and `git log --full-history --diff-filter=A --name-only -- docs/adr` — an uncommitted draft appears only among the filenames — so an `ADR-nnnn` reference always identifies one decision. Reserve the identifier on the shared branch before drafting against it: land the index entry for the new number first, so two concurrent proposals cannot both claim ADR-0039.
 - Keep file names lowercase with hyphens.
 - Make titles concise but specific enough to distinguish related decisions.
 - Keep page titles and section headings in Title Case.
@@ -371,7 +371,7 @@ Poorly maintained ADRs can hurt performance by:
 
 **Resolution:**
 
-- Take the highest `ADR-NNNN` in the index, among the files present, and in `git log --diff-filter=A --name-only -- docs/adr`; an uncommitted draft is visible only in the filenames, so all three sources matter.
+- Take the highest `ADR-NNNN` in the index, among the files present, and in `git log --full-history --diff-filter=A --name-only -- docs/adr`; an uncommitted draft is visible only in the filenames, so all three sources matter.
 - Choose one above it — never the first gap in the filenames present.
 - Update the index entry.
 
