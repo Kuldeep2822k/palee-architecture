@@ -62,11 +62,12 @@ graph TB
     A --> AS
     A --> AP
     A --> AE
+    A --> M
+    A --> P
     AS --> P
-    AS --> M
+    AS --> T
     AP --> M
-    AE --> T
-    A --> T
+    AE --> AS
     B --> M
     B --> R
     C --> T

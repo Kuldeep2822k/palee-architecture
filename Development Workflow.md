@@ -247,13 +247,13 @@ It includes:
 | `test-matrix` | Runs coverage tests across Node 22.x and 24.x on Ubuntu, Windows, and macOS, plus Node 26.x on Ubuntu only |
 | `engines-floor-smoke` (Built Artifact on the Declared Node Floor) | Runs the built bundle on the `engines.node` floor version read from `package.json` |
 | `smoke-install` | Packs the package, verifies tarball contents, installs globally, checks version, runs `--help`, and executes an isolated smoke test |
-| `commit-history-typecheck` | Typechecks every commit since the merge base with `main` (`npm run verify:history`) |
+| `commit-history-typecheck` | Typechecks every commit since the merge base with `main` (`npm run verify:history`); pull requests only — skipped on pushes to `main` and tag runs |
 | Changed-code coverage check | On pull requests, requires at least 50% changed-file coverage using diff-cover |
 
 Concurrency groups prevent duplicate CI runs from overlapping, and non-main branches cancel in-progress duplicates. A `ci-success` job waits on all six jobs (`quality-check`, `commit-history-typecheck`, `docs-check`, `test-matrix`, `smoke-install`, `engines-floor-smoke`) and fails the run if any of them fails or is cancelled.
 
 ### Documentation Deployment
-`.github/workflows/deploy-docs.yml` builds and deploys VitePress documentation to GitHub Pages when files under `docs/` or the workflow itself change. It:
+`.github/workflows/deploy-docs.yml` builds and deploys VitePress documentation to GitHub Pages on pushes to `main` that touch `docs/**`, the workflow file, `package.json`, `package-lock.json`, or `docs/package.json` (and on manual `workflow_dispatch`). It:
 - Checks out with a full history.
 - Uses Node 24.x.
 - Installs dependencies with `--ignore-scripts` for security.
@@ -332,7 +332,7 @@ Key steps:
 8. Assert tarball contents with `scripts/verify-tarball.js`.
 9. Upload the tarball as a GitHub artifact.
 10. Run the same cross-platform test matrix as CI.
-11. Publish the tarball to npm using OIDC and a public access token secret.
+11. Publish the tarball to npm using OIDC (`id-token: write`) with `--provenance`; no long-lived `NODE_AUTH_TOKEN` secret is involved.
 12. Create a GitHub Release with generated notes and the attached artifact.
 13. Run a post-release smoke test on Windows.
 

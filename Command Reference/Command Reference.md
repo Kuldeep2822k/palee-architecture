@@ -773,7 +773,7 @@ palee update --dry-run
 flowchart TD
   Start(["Script runs PALEE"]) --> Code{"process.exitCode"}
   Code -->|0| Success["Success"]
-  Code -->|1| Partial["Partial import or migration"]
+  Code -->|1| Partial["Partial import (roadmap skips) or session cleanup"]
   Code -->|2| Usage["Usage or configuration error"]
   Code -->|3| Validation["Validation failure"]
   Code -->|4| Conflict["Concurrent modification or lock"]

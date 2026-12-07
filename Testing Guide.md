@@ -111,7 +111,7 @@ flowchart TD
 
 Execution paths (scripts as defined in `package.json`; counts from the full run at `f8ce331` and will drift as the suite grows):
 
-| Script | Pretest build | What it runs | Tests (2026-11-03) |
+| Script | Pretest build | What it runs | Tests (f8ce331, 2026-12-04) |
 |---|---|---|---|
 | `npm test` | Yes | Every `test/**/*.test.ts` with four concurrent workers | 2,538 |
 | `npm run test:unit` | No | `test/storage-*`, `test/engine-*`, `test/types-*`, `test/ai-*`, `test/application-*`, `test/validation-*`, and `test/smoke.test.ts` | 1,276 |
