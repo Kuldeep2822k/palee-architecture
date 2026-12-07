@@ -115,10 +115,10 @@ flowchart TD
     Start["Identify Significant Architectural Decision"] --> DecideFormat{"Is it a significant<br/>architectural or design decision?"}
     DecideFormat -->|No| OtherDoc["Use planning docs,<br/>implementation comments, or user-facing docs"]
     DecideFormat -->|Yes| DraftADR["Draft ADR in docs/adr/<NNNN-name>.md"]
-    DraftADR --> UpdateIndex["Add entry to docs/adr/README.md"]
+    DraftADR --> SetStatus["Set Status to Proposed"]
+    SetStatus --> UpdateIndex["Add entry to docs/adr/README.md"]
     UpdateIndex --> Review["Review against Status, Context, Decision, Consequences, Alternatives"]
-    Review --> SetStatus["Set Status to Proposed"]
-    SetStatus --> Decision{"Reviewer decision"}
+    Review --> Decision{"Reviewer decision"}
     Decision -->|Still pending| Pending["Stay Proposed in the index"]
     Decision -->|Declined| Decline["Keep the record; add Declined (date)<br/>and annotate the index entry"]
     Decision -->|Accepted| MarkAccepted["Change Status to Accepted (with date)<br/>and update the index entry"]
