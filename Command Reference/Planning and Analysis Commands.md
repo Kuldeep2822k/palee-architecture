@@ -359,8 +359,11 @@ graph LR
     RC --> RCH["roadmap-chain.ts"]
     RC --> RRS["roadmap-resolve.ts"]
     RC --> RNT["roadmap-note.ts"]
+    RC --> RIM["roadmap-import.ts"]
     RC --> VC["dependency detection"]
-    RC --> FW["frontmatter writer"]
+    RIM --> FW["frontmatter writer"]
+    RIM --> RRS
+    RIM --> RNT
     DC["dashboard.ts"] --> MS["mastery-summary.ts"]
     RC --> T["types.ts"]
     DC --> T
