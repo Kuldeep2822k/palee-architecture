@@ -6,7 +6,7 @@
 - [tsconfig.json](https://github.com/Kuldeep2822k/cli/blob/main/tsconfig.json)
 - [eslint.config.mjs](https://github.com/Kuldeep2822k/cli/blob/main/eslint.config.mjs)
 - [.c8rc.json](https://github.com/Kuldeep2822k/cli/blob/main/.c8rc.json)
-- [agent.md](https://github.com/Kuldeep2822k/cli/blob/main/agent.md)
+- [AGENTS.md](https://github.com/Kuldeep2822k/cli/blob/main/AGENTS.md)
 - [README.md](https://github.com/Kuldeep2822k/cli/blob/main/README.md)
 - [bin/palee.ts](https://github.com/Kuldeep2822k/cli/blob/main/bin/palee.ts)
 - [scripts/pack-package.js](https://github.com/Kuldeep2822k/cli/blob/main/scripts/pack-package.js)
@@ -95,15 +95,16 @@ This compiles TypeScript into `dist/`, copies `package.json` into `dist/package.
 - CLI binary: `./dist/bin/palee.js`
 
 ### Verification Before Committing
-The repository’s agent guide recommends a five-step verification loop:
+The repository’s agent guide recommends a six-step verification loop:
 
 1. Typecheck: `npm run typecheck`
 2. Lint: `npm run lint`
-3. Tests: `npm test`
-4. Build: `npm run build`
-5. Packaged artifact verification: `npm pack && node scripts/verify-tarball.js`
+3. Agent-guide gate: `npm run check:agents-md`
+4. Tests: `npm test`
+5. Build: `npm run build`
+6. Packaged artifact verification: `npm pack && node scripts/verify-tarball.js`
 
-This loop ensures the change passes strict TypeScript, ESLint, the full test suite, and the expected published artifact contents.
+This loop ensures the change passes strict TypeScript, ESLint, the agent-guide documentation gate, the full test suite, and the expected published artifact contents. `npm run check` bundles steps 1–3 (typecheck, lint, and `check:agents-md`).
 
 ## Build and Test Workflow
 
@@ -113,12 +114,12 @@ This loop ensures the change passes strict TypeScript, ESLint, the full test sui
 |---|---|---|
 | `typecheck` | Runs `tsc --noEmit` | Strict compile-time gate |
 | `lint` | Runs ESLint | Use `lint:fix` for automatic fixes |
-| `check` | Runs typecheck then lint | Preferred combined quality gate |
+| `check` | Runs typecheck, lint, then `check:agents-md` | Preferred combined quality gate |
 | `build` | Compiles TypeScript and prepares `dist/` | Copies manifest and sets binary mode |
 | `prepublishOnly` | Builds before publishing | Ensures distribution matches source |
 | `test` | Runs all tests with concurrency 4 | Uses Node’s built-in test runner with `tsx` |
 | `test:unit` | Runs core unit-style suites | Storage, engine, types, AI, application, validation, smoke |
-| `test:fast` | Faster subset of CLI, engine, fault injection, fuzz, session, storage, stress, timezone, and type tests | Useful during iteration |
+| `test:fast` | Faster subset of ai, application, engine, storage, types, and validation suites plus smoke | Useful during iteration |
 | `test:e2e` | Runs end-to-end tests under `test/e2e/` | Full feature scenarios |
 | `test:fuzz` | Runs property fuzzing and stress tests | Includes challenger and concurrency suites |
 | `test:coverage` | Runs full test suite under c8 | Applies coverage thresholds |

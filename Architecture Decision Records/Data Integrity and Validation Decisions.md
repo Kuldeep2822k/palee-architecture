@@ -259,7 +259,7 @@ sequenceDiagram
 
 Recovery guidance:
 
-- If a cycle appears after import, treat it as a violation of INV-46 and investigate whether a skipped or renamed topic changed the written plan.
+- If a cycle appears after import, treat it as a violation of INV-47 (the `roadmap --auto-chain` contract) or INV-32 (the pre-write validation contract) and investigate whether a skipped or renamed topic changed the written plan.
 - Use dry-run to compare the previewed write plan with the committed vault state.
 - If a path boundary race is suspected, inspect symlinks and dangling links before retrying.
 

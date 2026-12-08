@@ -521,7 +521,7 @@ Hot memory is intentionally capped to keep session context compact. Full session
 | Code | Meaning | Typical Cause |
 |---|---|---|
 | 0 | Success | Command completed normally. |
-| 1 | Partial failure | Batch operations where some topics failed. |
+| 1 | Partial failure | A roadmap import skipped topics or a session ended with draft-cleanup errors; batch adopt failures do not use this code. |
 | 2 | Usage or configuration refusal | Missing arguments, unconfigured vault, or refused unsafe operation. |
 | 3 | Validation error | Malformed roadmap, invalid dependency, or similar data contract violation. |
 | 4 | Optimistic concurrency conflict | Another process modified the same file. |

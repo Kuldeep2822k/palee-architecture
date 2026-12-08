@@ -447,7 +447,7 @@ Performance decisions in PALEE favor correctness and bounded resource use over r
 - Caching avoids redundant parsing but includes an unsettled horizon to guard against rapid edits.
 - Atomic writes and locking add overhead but prevent corruption and races.
 - SM-2 scheduling is pure and fast; the main cost is graph traversal and readiness computation.
-- Test concurrency is capped at four workers in the full and coverage suites (`test` and `test:coverage` in `package.json`) to avoid memory pressure on development machines; the other suites do not carry that cap.
+- Test concurrency is capped at four workers in every test suite (`test`, `test:unit`, `test:fast`, `test:e2e`, `test:fuzz`, and `test:coverage` in `package.json`) to avoid memory pressure on development machines.
 - Coverage thresholds require substantial test coverage, reducing regression risk.
 
 Recommendations:

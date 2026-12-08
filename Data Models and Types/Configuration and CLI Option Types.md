@@ -298,7 +298,7 @@ Example invocations:
 ```text
 palee review topic-calculus 4
 palee review topic-linear-algebra 1
-palee review topic-regex --force
+palee review topic-regex 3 --force
 ```
 
 ### DashboardOptions

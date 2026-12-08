@@ -712,7 +712,7 @@ graph LR
 ```
 
 ## Performance Considerations
-- Batch adoption and roadmap imports scan and write many notes; use `--dry-run` and `--verbose` before large operations.
+- Batch adoption and roadmap imports scan and write many notes; use `--dry-run` before large operations. `adopt` also accepts `--verbose` for a file-by-file listing.
 - Pattern filtering reduces vault traversal work in `adopt`.
 - Validation and repair operations read and possibly rewrite vault data; prefer targeted commands (`palee validate --fix`) over repeated broad scans.
 - JSON output avoids expensive human-rendered formatting and is better suited for automation.
