@@ -331,8 +331,7 @@ sequenceDiagram
     Assess->>Assess: Parse and range-check pillars
     Assess->>Query: Resolve topic by palee_id or title
     Query-->>Assess: Topic node
-    Assess->>Storage: Re-read note and compare fingerprint
-    Storage-->>Assess: Fresh content or OCC conflict
+    Assess->>Assess: Compute fingerprint of loaded content
     Assess->>App: buildAssessmentUpdate(frontmatter, pillars, now)
     App-->>Assess: Scores, previous mastery, new mastery, updates
     Assess->>Engine: Compute availability diff

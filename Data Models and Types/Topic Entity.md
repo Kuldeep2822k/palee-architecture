@@ -222,23 +222,24 @@ Rules:
 - Explicit `null` or non-string values are errors.
 - Derived pseudo-states such as `completed` or `done` are not stored; mastery is computed, not represented as a status.
 
-Lifecycle transitions are governed by application commands rather than being encoded in the `Topic` type itself. In practice:
-- New adopted topics begin as `not_started`.
-- Active study typically moves toward `learning`.
-- Interruptions may pause progress via `paused`.
-- Finished or retired notes move to `archived`.
+Status is author/maintainer-owned frontmatter, not an application-managed state machine: the loader defaults a missing `status` to `not_started`, and `valid-topic-status` rejects values outside the enum, but no command writes the field. `topic-scaffold.ts` deliberately lists `status` among the keys adoption never writes. In practice:
+- New adopted topics read as `not_started` (the loader’s default).
+- `learning`, `paused`, and `archived` are set by hand; no command transitions them.
+- Commands only read the field — discovery, for example, excludes `archived` notes.
 
 Status affects visibility and planning more than storage shape. Archived topics are generally excluded from active learning workflows, while `not_started`, `learning`, and `paused` participate in readiness and dependency gating.
+
+The diagram below is a conceptual lifecycle, not an enforced one:
 
 ```mermaid
 stateDiagram-v2
     [*] --> NotStarted : "adopt / first load"
-    NotStarted --> Learning : "start studying"
-    Learning --> Paused : "pause"
-    Paused --> Learning : "resume"
-    Learning --> Archived : "complete / retire"
-    Paused --> Archived : "retire"
-    NotStarted --> Archived : "retire"
+    NotStarted --> Learning : "hand-edited"
+    Learning --> Paused : "hand-edited"
+    Paused --> Learning : "hand-edited"
+    Learning --> Archived : "hand-edited"
+    Paused --> Archived : "hand-edited"
+    NotStarted --> Archived : "hand-edited"
 ```
 
 ### Topic vs TopicNode

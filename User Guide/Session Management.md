@@ -119,21 +119,21 @@ sequenceDiagram
 
     User->>CLI: "palee session start --topic <query>"
     CLI->>FS: Check .palee/hot.md
-    alt Missing or corrupt
-        CLI->>HotIndex: rebuildHotAndIndex()
-        HotIndex->>FS: Scan .palee/sessions/
-        HotIndex->>FS: Write .palee/hot.md
-        HotIndex->>FS: Write .palee/index.md
+    alt Missing
+        CLI->>HotIndex: deriveHotState()
+    else Corrupt or schema-invalid
+        CLI->>HotIndex: resetHotMemory()
+        CLI->>HotIndex: deriveHotState()
     end
     CLI->>HotIndex: updateHotMemory(active_topic, started_at)
     CLI->>HotIndex: writeActiveSession(session_id, topic_id, started_at)
     CLI-->>User: Started session response
 
     User->>CLI: "palee session end"
-    CLI->>Drafts: recoverDraft()
+    CLI->>Drafts: getTopicDrafts()
     CLI->>HotIndex: readHotMemory()
     CLI->>Index: writeSessionNote()
-    CLI->>Drafts: deleteTopicDrafts()
+    CLI->>Drafts: deleteTopicDrafts(consumed)
     CLI->>HotIndex: rebuildHotAndIndex()
     CLI->>HotIndex: clearActiveSession()
     CLI-->>User: Recorded session response
@@ -148,9 +148,11 @@ sequenceDiagram
 flowchart TD
     Start(["Start action"]) --> CheckHot["Check .palee/hot.md"]
     CheckHot --> Missing{"Missing or corrupt?"}
-    Missing -->|Yes| Rebuild["Rebuild hot.md and index.md"]
+    Missing -->|"Missing"| Derive["deriveHotState()"]
+    Missing -->|"Corrupt"| Reset["resetHotMemory(), then deriveHotState()"]
     Missing -->|No| ValidateFrontmatter["Read active_topic and started_at"]
-    Rebuild --> ValidateFrontmatter
+    Derive --> ValidateFrontmatter
+    Reset --> ValidateFrontmatter
     ValidateFrontmatter --> ResolveTopic["Resolve --topic or use active_topic"]
     ResolveTopic --> NoTopic{"No resolvable topic?"}
     NoTopic -->|Yes| Refuse["Refuse start with usage error"]

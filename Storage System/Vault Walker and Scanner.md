@@ -362,8 +362,8 @@ Recommendations for very large vaults:
 - Use custom `excludeDirs` to prune known irrelevant subtrees such as generated assets or external repositories.
 
 ### Scanning Performance
-- Each note is read once per scan: `readFileSync` runs unconditionally for every scanned file; `includeContent` only controls whether those bytes are attached to the returned `ScannedNote` as `content`.
-- Oversized notes are rejected stat-first, avoiding expensive reads and line scans.
+- Each under-cap, readable note is read exactly once per scan (`readFileSync` at the stat-gated read); `includeContent` only controls whether those bytes are attached to the returned `ScannedNote` as `content`.
+- Oversized notes are declined stat-first, so they are never read or line-scanned; unreadable files become `readError` notes rather than retried.
 - Sorting is performed over `ScannedNote` objects by relative path, which is predictable and platform-stable.
 
 Optimization techniques:

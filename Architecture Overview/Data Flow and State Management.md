@@ -211,8 +211,8 @@ Mastery is computed as a weighted formula where Feynman articulation is double-w
 flowchart TD
     Start(["Assess Command"]) --> ParsePillars["Parse and range-check pillar flags"]
     ParsePillars --> LoadTopics["Load topics and resolve topic"]
-    LoadTopics --> ReRead["Re-read disk and compare fingerprint"]
-    ReRead --> BuildAssessment["buildAssessmentUpdate(frontmatter, parsed, assessedAt)"]
+    LoadTopics --> ComputeFP["Compute fingerprint of loaded content"]
+    ComputeFP --> BuildAssessment["buildAssessmentUpdate(frontmatter, parsed, assessedAt)"]
     BuildAssessment --> Mastery["computeTopicMastery(pillars)"]
     Mastery --> AvailabilityDiff["assessmentAvailabilityDiff(topics, id, old, new)"]
     AvailabilityDiff --> OCCWrite["atomicWrite"]
@@ -250,14 +250,15 @@ sequenceDiagram
     participant Store as "atomicWrite"
 
     CLI->>CLI: Validate quality and resolve topic
-    CLI->>CLI: Re-read disk and compare fingerprint
+    CLI->>CLI: Compute fingerprint of loaded content
     CLI->>App: buildReviewUpdate(frontmatter, quality, now)
     App->>SM2: processReview(currentState, quality)
     SM2-->>App: newState
     App->>Mastery: resolveTopicMastery(pillars, existing)
     Mastery-->>App: topic_mastery
     App-->>CLI: updates, dueDate, early flag
-    CLI->>Store: atomicWrite(vault, filePath, updatedContent, freshFingerprint)
+    CLI->>Store: atomicWrite(vault, filePath, updatedContent, baseFingerprint)
+    Store->>Store: Re-read and compare fingerprint under lock
     Store-->>CLI: success or conflict
 ```
 

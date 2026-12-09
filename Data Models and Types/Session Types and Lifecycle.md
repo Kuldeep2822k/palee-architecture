@@ -261,27 +261,31 @@ Additional rules:
 A typical creation flow involves:
 
 1. Resolving the target topic through an explicit `--topic` argument or the hot memory `active_topic`.
-2. Generating a new session ID.
-3. Writing the session note under `.palee/sessions/S-*.md`.
-4. Rebuilding the derived index and hot memory.
-5. Updating hot memory to reflect the new last session and active topic.
+2. Reading hot memory: a missing file derives a fresh state; a corrupt or schema-invalid file is reset and re-derived.
+3. Writing hot memory once with `updateHotMemory`, carrying the resolved active topic and `started_at`.
+4. Writing the active-session marker with `writeActiveSession`.
+
+`index.md` is not regenerated at start: no canonical session changed, and it is a rebuildable projection (ADR-0008).
 
 ```mermaid
 sequenceDiagram
   participant User as "User"
   participant CLI as "CLI session command"
-  participant Storage as "storage/sessions.ts + hot-index.ts"
-  participant Index as "Derived index"
-  participant Hot as ".palee/hot.md"
+  participant HotIndex as "storage/hot-index.ts"
+  participant Marker as "Active-session marker"
 
   User->>CLI: "start session"
   CLI->>CLI: "resolve topic"
-  CLI->>Storage: "generateSessionId()"
-  CLI->>Storage: "writeSessionNote(...)"
-  Storage->>Index: "regenerateIndex()"
-  Index-->>Storage: "index rebuilt"
-  Storage->>Hot: "updateHotMemory()"
-  Hot-->>User: "working memory refreshed"
+  CLI->>HotIndex: "readHotMemory()"
+  alt missing
+    HotIndex-->>CLI: "deriveHotState()"
+  else corrupt or schema-invalid
+    CLI->>HotIndex: "resetHotMemory()"
+    HotIndex-->>CLI: "deriveHotState()"
+  end
+  CLI->>HotIndex: "updateHotMemory(active_topic, started_at)"
+  CLI->>Marker: "writeActiveSession(session_id, topic_id, started_at)"
+  Marker-->>User: "working memory refreshed"
 ```
 
 ### Checkpointing During Long Sessions

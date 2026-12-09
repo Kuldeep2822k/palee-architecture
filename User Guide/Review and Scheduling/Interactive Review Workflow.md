@@ -81,7 +81,7 @@ sequenceDiagram
   U->>C: "palee review <topic> <quality>"
   C->>C: "Validate quality 0-5"
   C->>V: "Load topics and resolve topic"
-  C->>V: "Re-read topic content before write"
+  C->>C: "Compute fingerprint of loaded content"
   C->>A: "buildReviewUpdate(frontmatter, quality, reviewedAt)"
   A->>S: "processReview(currentState, quality)"
   S-->>A: "New SM-2 state"
@@ -129,11 +129,10 @@ flowchart TD
   LoadVault --> LoadTopics["Load topics and resolve query"]
   LoadTopics -->|None| MissingTopic["Usage error: no topic found"]
   LoadTopics -->|Ambiguous| AmbiguousTopic["Usage error: multiple matches"]
-  LoadTopics --> ReReadNote["Re-read topic note before write"]
-  ReReadNote --> FingerprintCheck{"Fingerprint unchanged?"}
-  FingerprintCheck -->|No| OccConflict["OCC conflict error"]
-  FingerprintCheck -->|Yes| BuildUpdate["Build review update"]
-  BuildUpdate --> AtomicWrite["Atomic write updated frontmatter"]
+  LoadTopics --> ComputeFP["Compute fingerprint of loaded content"]
+  ComputeFP --> BuildUpdate["Build review update"]
+  BuildUpdate --> AtomicWrite["Atomic write updated frontmatter (OCC under lock)"]
+  AtomicWrite -->|Conflict| OccConflict["OCC conflict error"]
   AtomicWrite --> PrintResult["Print schedule and warnings"]
   PrintResult --> End(["Exit 0"])
   UsageError --> End
@@ -251,7 +250,7 @@ Practical batching approaches available from the current design:
 
 - **Shell-level iteration**: run the review command repeatedly over a list of topics.
 - **Automated scripts**: wrap `palee review` in a script that supplies topic queries and qualities.
-- **Per-topic concurrency control**: because each review performs an OCC-safe re-read and atomic write, concurrent automation should serialize per-topic writes to avoid lock conflicts.
+- **Per-topic concurrency control**: because each review computes a fingerprint and performs an OCC-guarded atomic write, concurrent automation should serialize per-topic writes to avoid lock conflicts.
 
 The design favors explicit, auditable interactions per topic rather than hidden bulk mutation.
 

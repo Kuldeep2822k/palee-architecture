@@ -42,7 +42,7 @@ The assessment recording path crosses four layers:
 ```mermaid
 graph TB
     subgraph "CLI Layer"
-        CLI["assess.ts<br/>Input parsing, topic resolution,<br/>OCC re-read, output formatting"]
+        CLI["assess.ts<br/>Input parsing, topic resolution,<br/>fingerprint + atomic write, output formatting"]
     end
 
     subgraph "Application Layer"
@@ -95,9 +95,7 @@ sequenceDiagram
     CLI->>CLI: Parse pillar flags and validate range
     CLI->>CLI: Resolve vault and load topics
     CLI->>CLI: resolveTopicQuery(topic)
-    CLI->>CLI: Compute initial fingerprint
-    CLI->>CLI: Re-read note before write
-    CLI->>CLI: Compare fingerprints (OCC TOCTOU guard)
+    CLI->>CLI: Compute fingerprint of loaded content
     CLI->>App: buildAssessmentUpdate(frontmatter, parsed, now)
     App->>Engine: normalizeScore(...)
     App->>Engine: computeTopicMastery(...)
@@ -122,7 +120,7 @@ The CLI enforces strict validation at multiple points:
 2. **Pillar value parsing**: Each value must parse to a finite number in `[0, 1]`. Values are not silently clamped because they represent explicit learner intent.
 3. **Topic resolution**: Exact `palee_id` matches win before fuzzy matching. Missing or ambiguous queries produce usage-level errors.
 4. **Vault target**: A valid vault path is required.
-5. **File freshness**: The note is re-read immediately before writing and compared against its initial fingerprint.
+5. **File freshness**: The fingerprint is computed from the loaded note content; `atomicWrite` re-reads the destination under the lock and raises `ECONFLICT` if it changed.
 6. **Stored field inspection**: Omitted pillars are read from the note and strictly validated.
 7. **Atomic persistence**: Writing goes through `atomicWrite`, which applies locking, containment checks, and OCC.
 
@@ -137,11 +135,8 @@ flowchart TD
     RangeValid --> ResolveTopic["Load topics and resolve query"]
     ResolveTopic --> TopicFound{"Exactly one topic?"}
     TopicFound -->|No| UsageError
-    TopicFound --> ReadNote["Read note and compute initial fingerprint"]
-    ReadNote --> ReRead["Re-read note before write"]
-    ReRead --> FingerprintMatch{"Fingerprints match?"}
-    FingerprintMatch -->|No| Conflict["ECONFLICT: concurrent modification"]
-    FingerprintMatch --> BuildUpdate["Build assessment update"]
+    TopicFound -->|Yes| ReadNote["Load note and compute fingerprint"]
+    ReadNote --> BuildUpdate["Build assessment update"]
     BuildUpdate --> Availability["Compute availability diff"]
     Availability --> DryRun{"Dry-run requested?"}
     DryRun -->|Yes| Preview["Print effect and exit without writing"]
@@ -297,7 +292,7 @@ graph LR
 - **Single-topic focus**: The CLI resolves exactly one topic and writes one note. Bulk assessment processing is not implemented by this command; callers should invoke it repeatedly per topic.
 - **Snapshot-based readiness calculation**: Readiness is computed from a loaded snapshot rather than live filesystem traversal, reducing repeated IO during availability diffs.
 - **Normalization cost**: Normalization and mastery computation are constant-time operations per pillar.
-- **I/O-bound phase**: The dominant cost is loading topics, reading the target note twice, updating frontmatter, and performing an atomic write.
+- **I/O-bound phase**: The dominant cost is loading topics, reading the target note once, updating frontmatter, and performing an atomic write.
 - **Avoid unnecessary writes**: `--dry-run` performs all validation and effect computation without acquiring locks or writing bytes.
 - **Concurrency backoff**: Windows contention uses bounded exponential backoff with jitter to reduce thundering-herd effects.
 
@@ -317,9 +312,9 @@ graph LR
 | Below-threshold message mentioning Feynman | Ordinary pillars alone cannot reach 0.70 without Feynman. | Provide a Feynman score. |
 
 ### Concurrency and Rollback Behavior
-- The CLI performs an additional TOCTOU fingerprint comparison before calling `atomicWrite`.
-- `atomicWrite` also performs OCC fingerprint comparison under lock.
-- If either step detects a conflict, the operation fails with an `ECONFLICT` error.
+- The CLI computes the fingerprint from the loaded note content and passes it to `atomicWrite`.
+- `atomicWrite` performs the OCC fingerprint comparison under lock; a changed or deleted destination raises `ECONFLICT`.
+- If the comparison detects a conflict, the operation fails with an `ECONFLICT` error.
 - There is no automatic retry loop in the CLI command itself; callers implementing bulk workflows should wrap invocations with retry logic keyed on conflict detection.
 - Stale temporary files left by crashed writers are reclaimed by `atomicWrite` under a bounded policy.
 

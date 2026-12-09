@@ -63,7 +63,7 @@ graph TB
     MissingRule["no-missing-dependency.ts"]
   end
 
-  Prereq --> Dep
+  Prereq --> TocChain
   TocLinks --> TocChain
   TocTargets --> TocChain
   StorageToc --> TocChain
@@ -340,13 +340,11 @@ Roadmap chaining:
 ### Component Relationships
 ```mermaid
 graph LR
-  Prereq["prereq-text.ts"] --> Dep["dependency.ts"]
-  TocChain["toc-chain.ts"] --> Dep
+  Prereq["prereq-text.ts"] --> TocChain["toc-chain.ts"]
   StorageToc["storage/toc.ts"] --> TocChain
-  Wikilink["storage/wikilink.ts"] --> Dep
-  Dep --> CycleRule["no-dependency-cycle.ts"]
+  Wikilink["storage/wikilink.ts"] --> Frontmatter["frontmatter.ts"]
+  Dep["dependency.ts"] --> CycleRule["no-dependency-cycle.ts"]
   Dep --> MissingRule["no-missing-dependency.ts"]
-  Wikilink --> Frontmatter["frontmatter.ts"]
 ```
 
 ### Coupling and Cohesion

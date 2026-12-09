@@ -47,7 +47,7 @@
 This document explains the PALEE storage subsystem responsible for vault operations. It covers YAML frontmatter parsing and updating, atomic writes for crash-safe durability, file locking for concurrent access control, vault walking and scanning with caching, session memory management, dependency storage, table-of-contents management, and wikilink processing. The goal is to make the storage layer understandable for both implementers and users while preserving accuracy about field types, validation rules, serialization formats, error handling, and consistency guarantees.
 
 ## Project Structure
-The storage subsystem lives under `src/storage` in the cli repository. Its modules are organized by responsibility. The public surface is the barrel file `src/storage/index.ts`; everything else is reached through it. Two modules — `dependencies.ts` and `source-cap.ts` — are internal-only and are not re-exported by the barrel.
+The storage subsystem lives under `src/storage` in the cli repository. Its modules are organized by responsibility. The public API is the barrel file `src/storage/index.ts`. Four modules — `dependencies.ts`, `source-cap.ts`, `retry-policy.ts`, and `palee-dirs.ts` — are internal-only and are not re-exported by the barrel; the session modules (`hot-index.ts`, `sessions.ts`, `drafts.ts`) are re-exported through the `memory.ts` facade. Some callers also import modules directly (for example `cli/adopt.ts`, `loader.ts`, and `scanner.ts`), so the barrel is the public surface rather than the only access path.
 
 ```mermaid
 graph TB
@@ -370,14 +370,13 @@ sequenceDiagram
 It does not store dependency edges, provide graph lookup APIs, or validate cycles. Graph construction, lookup, and traversal live in `src/engine/dependency.ts`, and cycle and missing-dependency checks are enforced by the validation rules that use that engine.
 
 ### TOC Management
-The table-of-contents module builds heading hierarchies from note content and integrates with the engine’s chain-building logic. It preserves heading levels and titles and supports ranking basenames by real stems when generating ordered indexes.
+`src/storage/toc.ts` is the filesystem half of TOC-based ordering: it discovers the README/SUMMARY documents that enumerate lessons and derives the per-link enumeration they define, deciding which link targets actually exist in the vault. Chain planning and tier composition live in the fs-free `src/engine/toc-chain.ts`.
 
 Key behaviors:
 
-- Extract headings in document order.
-- Build hierarchical TOC entries.
-- Provide stable identifiers based on normalized title text.
-- Coordinate with dependency and chain computation.
+- Discover TOC files: `README.md` / `SUMMARY.md` (case-insensitive) at the vault root and inside visible, non-phase directories (`discoverTocFiles`).
+- Resolve each link relative to its TOC document, skipping and counting destinations that fold outside the vault, name no existing note, or collide case-insensitively (`deriveTocEnumeration`).
+- Feed the resolved enumeration to the engine, which plans the chain and composes it with the numbered tree; numbered-tree targets never take TOC edges (`src/engine/toc-chain.ts`).
 
 ### Wikilink Processing
 Wikilink processing extracts links embedded in note bodies and normalizes target references. It works closely with note-title normalization to resolve canonical names.

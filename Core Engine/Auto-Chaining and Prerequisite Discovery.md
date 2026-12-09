@@ -209,14 +209,13 @@ Wikilink parsing is fs-free and focused on extracting targets from text. It supp
 The prerequisites scanner then reads structured sections rather than arbitrary prose:
 
 - Recognized headings include variants such as prerequisites, requirements, requires, required knowledge, and depends on.
-- Only list items are considered.
-- Task-list checkboxes are dropped entirely.
+- Every non-task line under a recognized heading is scanned — list items and paragraph text alike; task-list checkboxes are dropped entirely.
 - Fenced code, HTML comments, and inline code spans are blanked before scanning.
 - Three cues disqualify an item: negation, reversal, and disjunction.
 
 ```mermaid
 flowchart TD
-  Heading["Recognized Prerequisites Heading"] --> Collect["Collect List Items"]
+  Heading["Recognized Prerequisites Heading"] --> Collect["Collect Non-Task Lines"]
   Collect --> Blank["Blank Code / Comments / Inline Code"]
   Blank --> CueCheck{"Hedged Item?"}
   CueCheck -->|Negation| SkipNeg["Skip"]

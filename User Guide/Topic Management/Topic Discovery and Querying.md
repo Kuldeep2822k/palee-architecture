@@ -297,12 +297,10 @@ The discovery pipeline depends on well-defined contracts between layers.
 
 ```mermaid
 graph LR
-  Types["types.ts<br/>TopicNode"] --> Engine["engine/dependency.ts"]
-  Mastery["engine/mastery.ts<br/>MASTERY_THRESHOLD"] --> Engine
-  Engine --> AppNext["application/get-next-topics.ts"]
-  Due["application/due-topics.ts"] --> AppNext
-  AppNext --> CLI["cli/topic-query.ts"]
-  EngineBarrel["engine/index.ts"] --> AppNext
+  Engine["engine/dependency.ts"] --> Types["types.ts<br/>TopicNode"]
+  Engine --> Mastery["engine/mastery.ts<br/>MASTERY_THRESHOLD"]
+  AppNext["application/get-next-topics.ts"] --> Engine
+  AppNext --> Due["application/due-topics.ts"]
 ```
 
 ## Performance Considerations
