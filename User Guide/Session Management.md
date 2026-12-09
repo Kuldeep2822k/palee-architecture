@@ -149,9 +149,9 @@ This is the non-interactive path. With `--interactive`, draft recovery runs firs
 flowchart TD
     Start(["Start action"]) --> Explicit{"--topic supplied?"}
     Explicit -->|"Yes"| ResolveExplicit["Resolve --topic against the vault"]
-    ResolveExplicit --> ExplicitOk{"Resolvable?"}
-    ExplicitOk -->|"No"| Refuse["Refuse start with usage error"]
-    ExplicitOk -->|"Yes"| CheckHot["Check .palee/hot.md"]
+    ResolveExplicit --> ExplicitOk{"Missing or ambiguous?"}
+    ExplicitOk -->|"Yes"| Refuse["Refuse start with usage error"]
+    ExplicitOk -->|"No, resolved or none"| CheckHot["Check .palee/hot.md"]
     Explicit -->|"No"| CheckHot
     CheckHot --> Missing{"Missing, corrupt, or schema-invalid?"}
     Missing -->|"Missing"| Derive["deriveHotState()"]

@@ -60,7 +60,7 @@ graph TB
 - **Vault scanner and walker**: Traverse the vault using a configured walker, apply pattern matching, and produce candidate note paths.
 - **Frontmatter parser**: Reads YAML frontmatter fields such as `palee_id`, `status`, `assessed_at`, and related metadata.
 - **Topic ID generator**: Mints canonical topic IDs from the current time plus cryptographic randomness (see Topic ID Generation and Validation below) and validates existing IDs against the expected contract.
-- **Prerequisite text extractor**: Reads only list items under a heading that is exactly a trigger phrase (such as `Prerequisites`, `Requires`, or `Depends on`) and resolves the wikilinks or markdown links those items carry.
+- **Prerequisite text extractor**: Reads every non-task line under a recognized trigger heading — list items and prose paragraphs alike — and resolves the wikilinks or markdown links those lines carry.
 - **Atomic writer**: Writes updated note content safely using temporary files and rename semantics.
 - **Exit code definitions**: Maps operational outcomes to stable process exit codes.
 
@@ -201,7 +201,7 @@ Topic IDs are central to PALEE's identity model. `generateTopicId()` (`src/engin
 A note already carrying a `palee_id` is treated as already adopted: in single-file mode adoption errors with "Note already adopted as topic …" rather than re-minting or overwriting the ID.
 
 ### Prerequisite Text Extraction from Declared Prerequisites
-There is no `--prereq-text` flag. `extractDeclaredPrerequisites` (`src/engine/prereq-text.ts`) runs as part of adoption / `--auto-chain`, not behind a flag. It reads every non-task line under a recognized prerequisites heading — list items and prose paragraphs alike. The heading may be a trigger phrase with an optional leading `Prior `, an optional trailing colon, or a trigger phrase followed only by a masked comment; any other trailing text prevents recognition. Wikilinks anywhere else in the note are not parsed as prerequisites. For each scanned line:
+There is no `--prereq-text` flag. `extractDeclaredPrerequisites` (`src/engine/prereq-text.ts`) runs as part of adoption / `--auto-chain`, not behind a flag. It reads every non-task line under a recognized prerequisites heading — list items and prose paragraphs alike. The heading may be a trigger phrase with an optional leading `Prior `, an optional trailing colon, or trailing content that is fully masked (inline code or a comment); any other trailing text prevents recognition. Wikilinks anywhere else in the note are not parsed as prerequisites. For each scanned line:
 1. Wikilinks **or** markdown links in the line are accepted as the reference.
 2. Hedged items are skipped: negation, disjunction, and reversal items contribute no edge.
 3. Unambiguous items are resolved to their targets and built into prerequisite entries.
@@ -211,9 +211,9 @@ If a linked target cannot be resolved, the command records the issue but does no
 
 ```mermaid
 flowchart TD
-    Content["Note content"] --> FindHeading["Find a heading that is exactly a trigger phrase"]
-    FindHeading --> ListItems["Read only list items under that heading"]
-    ListItems --> ParseLinks["Parse wikilinks or markdown links in each item"]
+    Content["Note content"] --> FindHeading["Find a recognized trigger heading"]
+    FindHeading --> ScanLines["Read every non-task line under it (list items and prose)"]
+    ScanLines --> ParseLinks["Parse wikilinks or markdown links in each line"]
     ParseLinks --> Hedged{"Hedged item (negation / disjunction / reversal)?"}
     Hedged -->|Yes| Skip["Skip item"]
     Hedged -->|No| ResolveTitle["Resolve referenced target"]
