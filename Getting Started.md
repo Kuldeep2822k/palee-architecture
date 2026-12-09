@@ -206,7 +206,7 @@ When using `--auto-chain`, PALEE looks for a recognized prerequisites heading an
 
 Two requirements decide whether anything is chained:
 
-- The heading must be a trigger phrase (optionally preceded by `Prior `) and may end with a colon or trailing content that is fully masked (inline code or a comment); any other trailing text prevents recognition.
+- The heading is matched after masking: masked content (inline code or a comment) anywhere on the line is ignored, so ``## `optional` Prerequisites`` and a trailing colon still match; any unmasked trailing text prevents recognition. An optional leading `Prior ` is allowed.
 - Each scanned line — list item or prose paragraph — must carry a `[[wikilink]]` or a markdown `[link](target)`; plain text creates no edge.
 
 ```markdown

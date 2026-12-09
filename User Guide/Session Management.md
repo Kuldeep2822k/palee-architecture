@@ -151,7 +151,10 @@ flowchart TD
     Explicit -->|"Yes"| ResolveExplicit["Resolve --topic against the vault"]
     ResolveExplicit --> ExplicitOk{"Missing or ambiguous?"}
     ExplicitOk -->|"Yes"| Refuse["Refuse start with usage error"]
-    ExplicitOk -->|"No, resolved or none"| CheckHot["Check .palee/hot.md"]
+    ExplicitOk -->|"No"| ExplicitNone{"Value is (none)?"}
+    ExplicitNone -->|"Yes"| RepairNone["Read/repair hot.md, then refuse"]
+    RepairNone --> Refuse
+    ExplicitNone -->|"No"| CheckHot["Check .palee/hot.md"]
     Explicit -->|"No"| CheckHot
     CheckHot --> Missing{"Missing, corrupt, or schema-invalid?"}
     Missing -->|"Missing"| Derive["deriveHotState()"]
