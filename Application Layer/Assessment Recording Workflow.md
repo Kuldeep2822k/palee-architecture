@@ -179,7 +179,7 @@ The overall mastery formula rounds to four decimal places. Mastery reaches the g
 - Stored values read by the application layer are explicitly refused if not in `[0, 1]`, avoiding silent upgrades that could open prerequisite gates.
 
 #### Lowering Policy
-A recorded lowering of mastery is allowed but warned about. The warning names newly blocked dependents. `--force` suppresses the warning but does not change what is recorded. `--dry-run` runs every check except the pre-write fingerprint comparison, which lives inside `atomicWrite`; it prints the same effect report without taking a lock or writing a byte.
+A recorded lowering of mastery is allowed but warned about. The warning names newly blocked dependents. `--force` suppresses the warning but does not change what is recorded. `--dry-run` skips the storage write path entirely — no containment check, no lock acquisition, no pre-rename fingerprint check — and prints the same effect report without writing a byte; a preview can therefore succeed where a recording would fail, for example when another process holds the lock.
 
 ```mermaid
 flowchart TD
