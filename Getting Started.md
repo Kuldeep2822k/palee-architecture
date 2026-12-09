@@ -212,8 +212,9 @@ Two requirements decide whether anything is chained:
 ```markdown
 ## Prerequisites
 - [[Docker Fundamentals]]
-- [Docker Networking](Docker Networking.md)
+- [Docker Networking](<Docker Networking.md>)
 ```
+A markdown destination containing a space must be angle-bracketed; a bare destination with a space is unparseable and contributes no edge.
 
 ### Undoing an Adoption
 To reverse an adoption without losing your original note text:

@@ -266,7 +266,7 @@ A typical creation flow involves:
 4. Writing hot memory once with `updateHotMemory`, carrying the resolved active topic and `started_at`.
 5. Writing the active-session marker with `writeActiveSession`.
 
-`index.md` is not regenerated at start: no canonical session changed, and it is a rebuildable projection (ADR-0008). The one exception is interactive draft recovery: choosing **Save** during `session start --interactive` writes the recovered session note and rebuilds `index.md`; the normal start path does not.
+`index.md` is not regenerated at start: no canonical session changed, and it is a rebuildable projection (ADR-0008). The one exception is interactive draft recovery: choosing **Save** during `session start --interactive` writes the recovered session note and rebuilds `index.md`; the normal start path does not. Recovery also breaks the ordering above — it rebuilds `hot.md` before an explicit `--topic` is validated, so an invalid topic can return a usage error after hot memory has already changed.
 
 ```mermaid
 sequenceDiagram

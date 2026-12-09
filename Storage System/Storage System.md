@@ -375,6 +375,7 @@ It does not store dependency edges, provide graph lookup APIs, or validate cycle
 Key behaviors:
 
 - Discover TOC files: `README.md` / `SUMMARY.md` (case-insensitive) at the vault root and inside visible, non-phase directories (`discoverTocFiles`).
+- Tier-0 hygiene excludes repo-meta and translation documents from chain classification, so a visible file such as `translations/README.md` never contributes TOC links even though it sits outside a phase directory.
 - Resolve each link relative to its TOC document, skipping and counting destinations that fold outside the vault, name no existing note, or collide case-insensitively (`deriveTocEnumeration`).
 - Feed the resolved enumeration to the engine, which plans the chain and composes it with the numbered tree; numbered-tree targets never take TOC edges (`src/engine/toc-chain.ts`).
 

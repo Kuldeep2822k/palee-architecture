@@ -210,7 +210,7 @@ The prerequisites scanner then reads structured sections rather than arbitrary p
 
 - Recognized headings include variants such as prerequisites, requirements, requires, required knowledge, and depends on.
 - Any ATX heading ends the current section; only a heading that itself matches a prerequisite variant opens a new one, so links under a nested `### Basics` beneath `## Prerequisites` are not scanned. One exception: a heading whose text is empty after masking — an inline-code span (e.g. ``## `Basics` ``), an HTML comment, or no text at all — does not end the section, so links beneath it are still scanned.
-- Every non-task line under a recognized heading is scanned — list items and paragraph text alike; task-list checkboxes are dropped entirely.
+- Every non-task line under a recognized heading is scanned — list items and paragraph text alike; task-list checkboxes are dropped entirely, but filtering is line-local: a continuation line under a skipped checkbox is scanned on its own, and a negation on one line does not disqualify a link on the next.
 - Fenced code, HTML comments, and inline code spans are blanked before scanning.
 - Three cues disqualify an item: negation, reversal, and disjunction.
 

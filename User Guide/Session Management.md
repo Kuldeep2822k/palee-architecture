@@ -155,11 +155,12 @@ flowchart TD
     CheckHot --> Missing{"Missing, corrupt, or schema-invalid?"}
     Missing -->|"Missing"| Derive["deriveHotState()"]
     Missing -->|"Corrupt or schema-invalid"| Reset["resetHotMemory(), then deriveHotState()"]
-    Missing -->|"No"| ResolveTopic["Resolve active_topic (or the marker-derived fallback)"]
+    Missing -->|"No"| ResolveTopic["Resolve topic: explicit, active_topic, or marker fallback"]
     Derive --> ResolveTopic
     Reset --> ResolveTopic
     ResolveTopic --> NoTopic{"No resolvable topic?"}
-    NoTopic -->|"Yes"| Refuse
+    NoTopic -->|"Yes"| RepairHot["Write derived hot.md (repair), if any"]
+    RepairHot --> Refuse["Refuse start with usage error"]
     NoTopic -->|"No"| CheckActive{"Existing active session?"}
     CheckActive -->|"Yes"| WarnOverlap["Warn about existing active session"]
     CheckActive -->|"No"| UpdateHot["Update hot.md with active_topic and started_at"]
