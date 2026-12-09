@@ -390,7 +390,7 @@ PALEE implements a two-tier synchronization mechanism for vault writes, as decid
 
 Two supporting behaviors sit around the tiers; they are not synchronization tiers themselves:
 
-- **Stale temp reclaim**: Crashed writers may leave temporary files; the current writer reclaims stale temps left for the same target by dead writer PIDs after a staleness check.
+- **Stale temp reclaim**: Crashed writers may leave temporary files; after a staleness check, the current writer reclaims temps left for the same target when the recorded PID is not alive on this host. The probe reads only the local process table, so on a shared vault it establishes local liveness, not that a remote writer has died.
 - **Containment refusal**: A precondition of every write rather than a synchronization mechanism — any resolved destination outside the vault is rejected with the dedicated containment error (`ECONTAINMENT`), which the exit-code mapper classifies as a validation failure (exit code `3`; see Security Model and System Boundaries).
 
 ```mermaid

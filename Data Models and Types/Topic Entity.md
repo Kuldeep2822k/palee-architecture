@@ -223,7 +223,7 @@ Rules:
 - Derived pseudo-states such as `completed` or `done` are not stored; mastery is computed, not represented as a status.
 
 Status is author/maintainer-owned frontmatter, not an application-managed state machine: the loader defaults a missing `status` to `not_started`, and `valid-topic-status` rejects values outside the enum, but no command writes the field. `topic-scaffold.ts` deliberately lists `status` among the keys adoption never writes. In practice:
-- New adopted topics read as `not_started` (the loader’s default).
+- A newly adopted note with no `status` reads as `not_started` (the loader’s default); an existing value such as `archived` is preserved because adoption never writes the field.
 - `learning`, `paused`, and `archived` are set by hand; no command transitions them.
 - Commands only read the field — discovery, for example, excludes `archived` notes.
 

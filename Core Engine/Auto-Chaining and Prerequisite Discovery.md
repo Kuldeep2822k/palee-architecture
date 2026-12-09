@@ -209,6 +209,7 @@ Wikilink parsing is fs-free and focused on extracting targets from text. It supp
 The prerequisites scanner then reads structured sections rather than arbitrary prose:
 
 - Recognized headings include variants such as prerequisites, requirements, requires, required knowledge, and depends on.
+- Any ATX heading ends the current section; only a heading that itself matches a prerequisite variant opens a new one, so links under a nested `### Basics` beneath `## Prerequisites` are not scanned.
 - Every non-task line under a recognized heading is scanned — list items and paragraph text alike; task-list checkboxes are dropped entirely.
 - Fenced code, HTML comments, and inline code spans are blanked before scanning.
 - Three cues disqualify an item: negation, reversal, and disjunction.
