@@ -155,7 +155,7 @@ flowchart TD
     CheckHot --> Missing{"Missing, corrupt, or schema-invalid?"}
     Missing -->|"Missing"| Derive["deriveHotState()"]
     Missing -->|"Corrupt or schema-invalid"| Reset["resetHotMemory(), then deriveHotState()"]
-    Missing -->|"No"| ResolveTopic["Resolve topic: explicit, active_topic, or marker fallback"]
+    Missing -->|"No"| ResolveTopic["Resolve topic: explicit, active_topic, or marker fallback after derive"]
     Derive --> ResolveTopic
     Reset --> ResolveTopic
     ResolveTopic --> NoTopic{"No resolvable topic?"}
