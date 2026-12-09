@@ -146,19 +146,23 @@ sequenceDiagram
 #### Start Flow
 ```mermaid
 flowchart TD
-    Start(["Start action"]) --> CheckHot["Check .palee/hot.md"]
+    Start(["Start action"]) --> Explicit{"--topic supplied?"}
+    Explicit -->|"Yes"| ResolveExplicit["Resolve --topic against the vault"]
+    ResolveExplicit --> ExplicitOk{"Resolvable?"}
+    ExplicitOk -->|"No"| Refuse["Refuse start with usage error"]
+    ExplicitOk -->|"Yes"| CheckHot["Check .palee/hot.md"]
+    Explicit -->|"No"| CheckHot
     CheckHot --> Missing{"Missing, corrupt, or schema-invalid?"}
     Missing -->|"Missing"| Derive["deriveHotState()"]
     Missing -->|"Corrupt or schema-invalid"| Reset["resetHotMemory(), then deriveHotState()"]
-    Missing -->|No| ValidateFrontmatter["Read active_topic and started_at"]
-    Derive --> ValidateFrontmatter
-    Reset --> ValidateFrontmatter
-    ValidateFrontmatter --> ResolveTopic["Resolve --topic or use active_topic"]
+    Missing -->|"No"| ResolveTopic["Resolve active_topic (or the marker-derived fallback)"]
+    Derive --> ResolveTopic
+    Reset --> ResolveTopic
     ResolveTopic --> NoTopic{"No resolvable topic?"}
-    NoTopic -->|Yes| Refuse["Refuse start with usage error"]
-    NoTopic -->|No| CheckActive{"Existing active session?"}
-    CheckActive -->|Yes| WarnOverlap["Warn about existing active session"]
-    CheckActive -->|No| UpdateHot["Update hot.md with active_topic and started_at"]
+    NoTopic -->|"Yes"| Refuse
+    NoTopic -->|"No"| CheckActive{"Existing active session?"}
+    CheckActive -->|"Yes"| WarnOverlap["Warn about existing active session"]
+    CheckActive -->|"No"| UpdateHot["Update hot.md with active_topic and started_at"]
     WarnOverlap --> UpdateHot
     UpdateHot --> WriteMarker["Write active-session marker"]
     WriteMarker --> Done(["Started"])

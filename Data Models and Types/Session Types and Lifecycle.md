@@ -260,12 +260,13 @@ Additional rules:
 ### Session Creation Flow
 A typical creation flow involves:
 
-1. Resolving the target topic through an explicit `--topic` argument or the hot memory `active_topic`.
+1. If `--topic` is supplied, resolving it against the vault happens before hot memory is touched: an unresolvable explicit topic returns a usage error without reading or resetting `hot.md`.
 2. Reading hot memory: a missing file derives a fresh state; a corrupt or schema-invalid file is reset and re-derived.
-3. Writing hot memory once with `updateHotMemory`, carrying the resolved active topic and `started_at`.
-4. Writing the active-session marker with `writeActiveSession`.
+3. Resolving the active topic from the explicit value, the hot-memory `active_topic`, or the fallback derived from the active-session marker.
+4. Writing hot memory once with `updateHotMemory`, carrying the resolved active topic and `started_at`.
+5. Writing the active-session marker with `writeActiveSession`.
 
-`index.md` is not regenerated at start: no canonical session changed, and it is a rebuildable projection (ADR-0008).
+`index.md` is not regenerated at start: no canonical session changed, and it is a rebuildable projection (ADR-0008). The one exception is interactive draft recovery: choosing **Save** during `session start --interactive` writes the recovered session note and rebuilds `index.md`; the normal start path does not.
 
 ```mermaid
 sequenceDiagram
@@ -275,7 +276,7 @@ sequenceDiagram
   participant Marker as "Active-session marker"
 
   User->>CLI: "start session"
-  CLI->>CLI: "resolve topic"
+  CLI->>CLI: "resolve explicit --topic (if any)"
   CLI->>HotIndex: "readHotMemory()"
   alt missing
     HotIndex-->>CLI: "deriveHotState()"
@@ -283,6 +284,7 @@ sequenceDiagram
     CLI->>HotIndex: "resetHotMemory()"
     HotIndex-->>CLI: "deriveHotState()"
   end
+  CLI->>CLI: "resolve active_topic or marker-derived fallback"
   CLI->>HotIndex: "updateHotMemory(active_topic, started_at)"
   CLI->>Marker: "writeActiveSession(session_id, topic_id, started_at)"
   Marker-->>User: "working memory refreshed"
