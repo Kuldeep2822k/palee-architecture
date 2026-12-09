@@ -192,7 +192,7 @@ flowchart TD
     Inputs["Conceptual, Practical, Debug, Feynman"] --> Normalize["Normalize each to [0.0, 1.0]"]
     Normalize --> Formula["(c + p + d + 2×f) / 5"]
     Formula --> Round["Round to 4 decimals"]
-    Round --> Mastery["topic_mastery ∈ [0.0, 1.0]")
+    Round --> Mastery["topic_mastery ∈ [0.0, 1.0]"]
     Mastery --> Gate{"≥ 0.70?"}
     Gate -->|Yes| Mastered["Mastered"]
     Gate -->|No| Learning["Not yet mastered"]

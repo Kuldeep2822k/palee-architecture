@@ -408,11 +408,13 @@ Recommended approaches:
   - Build two distributions and compare execution time or memory usage for large vaults.
 
 ### Coverage Analysis
-Coverage thresholds are configured in `.c8rc.json`:
+`.c8rc.json` sets the global c8 floors:
 - Lines: ≥ 96%
 - Statements: ≥ 96%
 - Functions: ≥ 93%
 - Branches: ≥ 88%
+
+`coverage-floors.json` adds per-directory floors for `src/storage`, `src/validation`, and `src/application`; `npm run test:coverage` runs `scripts/check-coverage-floors.mjs` after c8, so a global pass alone is not enough.
 
 On pull requests, CI additionally requires at least 50% changed-file coverage.
 

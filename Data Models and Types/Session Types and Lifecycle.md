@@ -260,28 +260,34 @@ Additional rules:
 ### Session Creation Flow
 A typical creation flow involves:
 
-1. Resolving the target topic through an explicit `--topic` argument or the hot memory `active_topic`.
-2. Generating a new session ID.
-3. Writing the session note under `.palee/sessions/S-*.md`.
-4. Rebuilding the derived index and hot memory.
-5. Updating hot memory to reflect the new last session and active topic.
+1. If `--topic` names a missing or ambiguous topic, the command refuses before touching hot memory. `--topic "(none)"` is not a resolution failure — it counts as no topic, so hot memory is still read; a missing, corrupt, or schema-invalid file is repaired before the no-topic refusal, while a `no-frontmatter` file is read but left unchanged.
+2. Reading hot memory: a missing file derives a fresh state; a corrupt or schema-invalid file is reset and re-derived.
+3. Resolving the active topic from the explicit value, the hot-memory `active_topic`, or — only when hot state was just derived from a missing, corrupt, or schema-invalid file — the active-session marker's topic. A valid `hot.md` without `active_topic` does not fall back to the marker; if no explicit `--topic` resolves either, start refuses instead.
+4. Writing hot memory once with `updateHotMemory`, carrying the resolved active topic and `started_at`.
+5. Writing the active-session marker with `writeActiveSession`.
+
+`index.md` is not regenerated at start: no canonical session changed, and it is a rebuildable projection (ADR-0008). The one exception is interactive draft recovery: choosing **Save** during `session start --interactive` writes the recovered session note and rebuilds `index.md`; the normal start path does not. Recovery also breaks the ordering above — it rebuilds `hot.md` before an explicit `--topic` is validated, so an invalid topic can return a usage error after hot memory has already changed.
 
 ```mermaid
 sequenceDiagram
   participant User as "User"
   participant CLI as "CLI session command"
-  participant Storage as "storage/sessions.ts + hot-index.ts"
-  participant Index as "Derived index"
-  participant Hot as ".palee/hot.md"
+  participant HotIndex as "storage/hot-index.ts"
+  participant Marker as "Active-session marker"
 
   User->>CLI: "start session"
-  CLI->>CLI: "resolve topic"
-  CLI->>Storage: "generateSessionId()"
-  CLI->>Storage: "writeSessionNote(...)"
-  Storage->>Index: "regenerateIndex()"
-  Index-->>Storage: "index rebuilt"
-  Storage->>Hot: "updateHotMemory()"
-  Hot-->>User: "working memory refreshed"
+  CLI->>CLI: "resolve explicit --topic (if any)"
+  CLI->>HotIndex: "readHotMemory()"
+  alt missing
+    HotIndex-->>CLI: "deriveHotState()"
+  else corrupt or schema-invalid
+    CLI->>HotIndex: "resetHotMemory()"
+    HotIndex-->>CLI: "deriveHotState()"
+  end
+  CLI->>CLI: "resolve topic: explicit --topic, active_topic, or marker fallback after derive"
+  CLI->>HotIndex: "updateHotMemory(active_topic, started_at)"
+  CLI->>Marker: "writeActiveSession(session_id, topic_id, started_at)"
+  Marker-->>User: "working memory refreshed"
 ```
 
 ### Checkpointing During Long Sessions

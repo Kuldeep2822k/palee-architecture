@@ -173,7 +173,7 @@ The command:
 2. Resolves the target topic by ID or title substring.
 3. Reads the note’s current frontmatter.
 4. Computes updated SM-2 fields.
-5. Performs optimistic concurrency control by re-reading the file and comparing fingerprints before writing.
+5. Computes a fingerprint of the loaded content; `atomicWrite` re-reads the file under the lock and compares fingerprints before writing.
 6. Writes only its managed frontmatter fields atomically.
 
 #### Quality ratings and SM-2 integration
@@ -207,7 +207,7 @@ sequenceDiagram
   User->>ReviewCLI: palee review <topic> <quality> [--force]
   ReviewCLI->>ReviewCLI: Validate quality and resolve topic
   ReviewCLI->>Storage: Read topic content
-  ReviewCLI->>ReviewCLI: Re-read and compare fingerprint
+  ReviewCLI->>ReviewCLI: Compute fingerprint of loaded content
   ReviewCLI->>App: buildReviewUpdate(frontmatter, quality, reviewedAt)
   App->>SM2: processReview(currentState, quality)
   SM2-->>App: newState

@@ -322,12 +322,12 @@ flowchart TD
 ## Dependency Analysis
 The dependency direction is intentionally restrictive:
 
-- CLI depends on application, validation, shared types, and configuration helpers, plus the storage error guards and the AI ProviderError type, used only by the exit-code mapper.
+- CLI depends on application, validation, shared types, and configuration helpers, plus the storage error guards and the AI ProviderError type. The exit-code mapper centralizes the policy, but three handlers (`validate.ts`, `adopt-undo.ts`, `roadmap-import.ts`) still call `isConflictError` directly.
 - Application depends on engine and storage.
-- Validation depends on storage reads and shared types.
+- Validation depends on storage reads, shared types, and engine modules (`dependency`, `mastery`, `topic-id`, `topic-scaffold`).
 - Engine depends primarily on shared types and pure algorithm modules. It takes no dependency on the validation layer: `src/engine/sm2.ts` imports `formatDiagnosticValue` from the neutral `src/diagnostic-value.ts`, which was moved out of `src/validation/rules/` so the engine stays layer-free.
-- Storage depends on Node.js filesystem APIs and shared types.
-- No layer imports its caller.
+- Storage depends on Node.js filesystem APIs, shared types, and engine modules (`auto-chain`, `toc-chain`, `topic-id`, `tier0-hygiene`).
+- No layer imports its caller, with one deliberate exception: `src/validation/format.ts` imports `sanitizeForDisplay` from `src/cli/display-safety.ts` for terminal sanitisation.
 
 ```mermaid
 graph LR
@@ -338,8 +338,10 @@ graph LR
     Application --> Storage["Storage"]
     Validation --> Storage
     Validation --> Types
+    Validation --> Engine
     Engine --> Types
     Storage --> Types
+    Storage --> Engine
 ```
 
 ## Performance Considerations
@@ -388,7 +390,7 @@ PALEE implements a two-tier synchronization mechanism for vault writes, as decid
 
 Two supporting behaviors sit around the tiers; they are not synchronization tiers themselves:
 
-- **Stale temp reclaim**: Crashed writers may leave temporary files; the current writer reclaims only its own abandoned temps after staleness and owner liveness checks.
+- **Stale temp reclaim**: Crashed writers may leave temporary files; after a staleness check, the current writer reclaims temps left for the same target when the recorded PID is not alive on this host. The probe reads only the local process table, so on a shared vault it establishes local liveness, not that a remote writer has died.
 - **Containment refusal**: A precondition of every write rather than a synchronization mechanism — any resolved destination outside the vault is rejected with the dedicated containment error (`ECONTAINMENT`), which the exit-code mapper classifies as a validation failure (exit code `3`; see Security Model and System Boundaries).
 
 ```mermaid

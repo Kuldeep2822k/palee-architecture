@@ -235,8 +235,8 @@ Processing order, with the owning layer named for each step. This matters becaus
 
 1. **CLI** (`reviewCommand` in `src/cli/review.ts`): validate the quality rating as an integer from 0 to 5.
 2. **CLI**: load the vault’s topics and resolve the target topic with `resolveTopicQuery` (`src/cli/topic-query.ts`), refusing missing or ambiguous matches. Topic resolution is a CLI policy, not something `record-review.ts` does.
-3. **CLI**: fingerprint the loaded note content with `computeFingerprint`, then re-read the note from disk and compare fingerprints — the OCC read-reread check. A mismatch aborts the review with an `ECONFLICT` error before any update is computed or written, as does a note deleted between load and re-read.
-4. **CLI**: parse the frontmatter from the freshly re-read content.
+3. **CLI**: take the loaded note’s bytes (`topic.content`) as the base and compute their fingerprint with `computeFingerprint`. There is no second pre-write read: `atomicWrite` re-reads the destination under the target lock and performs the authoritative OCC comparison there.
+4. **CLI**: reuse the frontmatter the loader already parsed for that note; no re-parse is needed.
 5. **Application** (`buildReviewUpdate` in `src/application/record-review.ts`): coerce stored SM-2 fields, preserving literal zeros.
 6. **Application → Engine**: run `processReview` to transition ease factor, interval, repetition, and lapse counters — `processReview`'s precondition block refuses garbage, naming the field and value it rejected (ADR-0021).
 7. **Application → Engine**: compute the next due date with `computeDueDate` from review time and interval.
@@ -244,7 +244,7 @@ Processing order, with the owning layer named for each step. This matters becaus
 9. **Application → Engine**: resolve pillar-based mastery using `pillars-first` precedence.
 10. **Application → Engine**: carry forward only pillars already present in the note with `carriedPillarScores`.
 11. **Application**: build the frontmatter updates — SM-2 state, mastery, last reviewed and due dates as local date strings — and return them. Nothing has been written yet.
-12. **CLI**: apply the updates to the re-read content and persist with `atomicWrite`, passing the fresh fingerprint so the write itself stays guarded.
+12. **CLI**: apply the updates to the loaded content and persist with `atomicWrite`, passing the fingerprint of that content; inside `atomicWrite` the destination is compared before the rename and a mismatch conflicts. That check detects changes up to the final comparison; a write from outside PALEE between the comparison and `renameSync` can still be overwritten.
 
 Downstream effects:
 - Spaced repetition intervals change according to SM-2.
@@ -262,7 +262,7 @@ sequenceDiagram
 
     User->>CLI: Submit quality 0-5
     CLI->>CLI: Validate quality string
-    CLI->>CLI: Resolve topic + OCC fingerprint check
+    CLI->>CLI: Resolve topic + compute fingerprint
     CLI->>App: buildReviewUpdate(frontmatter, quality, reviewedAt)
     App->>SM2: processReview(currentState, quality)
     SM2-->>App: newState

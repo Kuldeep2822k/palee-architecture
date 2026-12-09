@@ -24,7 +24,7 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document describes PALEE's maintenance and system administration commands: `validate`, `migrate`, `session`, `update`, and the vault inspection utility exposed through `vault-echo`. It explains how each command validates, repairs, migrates, records, or inspects vault state; what options are available; what output formats to expect; and which exit codes indicate success, usage problems, validation failures, conflicts, or unexpected errors.
+This document describes PALEE's maintenance and system administration commands: `validate`, `migrate`, `session`, and `update`, plus the internal vault-target utility (`src/cli/vault-echo.ts`) that most mutating commands share — `validate --fix` and `adopt --undo` are the exceptions and resolve their vault through `validateVaultPath` directly. It explains how each command validates, repairs, migrates, records, or inspects vault state; what options are available; what output formats to expect; and which exit codes indicate success, usage problems, validation failures, conflicts, or unexpected errors.
 
 Most of these commands share a common design:
 - `validate`, `migrate`, and `session` load per-run configuration from a config file, and resolve and validate the vault target before mutating data.

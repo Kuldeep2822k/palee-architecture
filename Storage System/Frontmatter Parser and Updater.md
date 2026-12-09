@@ -303,9 +303,9 @@ The frontmatter subsystem has clear boundaries:
 graph LR
     FM["frontmatter.ts"] --> Types["types.ts"]
     Loader["loader.ts"] --> FM
-    Loader --> Mastery["mastery.ts"]
-    Loader --> TopicId["topic-id.ts"]
-    Validation["validation rules"] --> TopicId
+    Loader --> Hygiene["engine/tier0-hygiene.ts"]
+    Loader --> Types
+    Validation["validation rules"] --> TopicId["topic-id.ts"]
     Validation --> Types
     Tests["storage-frontmatter.test.ts"] --> FM
 ```

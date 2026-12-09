@@ -205,7 +205,7 @@ flowchart TD
 ```
 
 ## Architecture Overview
-The layering rule is stated in full in the Dependency Analysis section of Architecture Overview, which is the canonical statement; it is not restated in full here. The real rule, in brief, is: no layer imports CLI, and the application layer imports no I/O — its only storage dependency is a type-only dependency on `TopicMetadata` (in `src/application/get-next-topics.ts`). CLI handlers and the validation layer make storage calls, and the storage layer performs the filesystem I/O.
+The layering rule is stated in full in the Dependency Analysis section of Architecture Overview, which is the canonical statement; it is not restated in full here. The real rule, in brief, is: no layer imports CLI, with one deliberate exception — `src/validation/format.ts` imports `sanitizeForDisplay` from `src/cli/display-safety.ts` so validation output is sanitised like every other terminal sink (display-safety builds on the neutral `src/text-safety.ts` character class). The application layer imports no I/O — its only storage dependency is a type-only dependency on `TopicMetadata` (in `src/application/get-next-topics.ts`). CLI handlers and the validation layer make storage calls, and the storage layer performs the filesystem I/O.
 
 ```mermaid
 graph LR
@@ -347,7 +347,7 @@ graph TD
 ```
 
 Coupling observations:
-- The CLI depends on storage guards and AI provider errors only through the exit-code mapper, keeping command handlers free of low-level error taxonomy.
+- The CLI's exit-code mapper centralizes low-level error policy, but three handlers still classify conflicts directly: `validate.ts`, `adopt-undo.ts`, and `roadmap-import.ts` import `isConflictError` themselves instead of routing every guard through the mapper.
 - The application layer depends on engine algorithms and shared types; its only storage dependency is a type-only dependency on `TopicMetadata` in `get-next-topics.ts`. CLI handlers and the validation layer make storage calls, and the storage layer performs the filesystem I/O.
 - The engine depends on shared types and sibling engine modules. It takes no dependency on the validation layer: `src/engine/sm2.ts` imports `formatDiagnosticValue` from the neutral `src/diagnostic-value.ts`, which was moved out of `src/validation/rules/` so the engine stays layer-free (`test/engine-import-boundary.test.ts` enforces the ban).
 - The storage layer depends on filesystem primitives, YAML, and engine modules (`auto-chain`, `toc-chain`, `topic-id`, `tier0-hygiene`), but not on application use cases.

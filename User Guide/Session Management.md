@@ -119,21 +119,21 @@ sequenceDiagram
 
     User->>CLI: "palee session start --topic <query>"
     CLI->>FS: Check .palee/hot.md
-    alt Missing or corrupt
-        CLI->>HotIndex: rebuildHotAndIndex()
-        HotIndex->>FS: Scan .palee/sessions/
-        HotIndex->>FS: Write .palee/hot.md
-        HotIndex->>FS: Write .palee/index.md
+    alt Missing
+        CLI->>HotIndex: deriveHotState()
+    else Corrupt or schema-invalid
+        CLI->>HotIndex: resetHotMemory()
+        CLI->>HotIndex: deriveHotState()
     end
     CLI->>HotIndex: updateHotMemory(active_topic, started_at)
     CLI->>HotIndex: writeActiveSession(session_id, topic_id, started_at)
     CLI-->>User: Started session response
 
     User->>CLI: "palee session end"
-    CLI->>Drafts: recoverDraft()
+    CLI->>Drafts: getTopicDrafts()
     CLI->>HotIndex: readHotMemory()
     CLI->>Index: writeSessionNote()
-    CLI->>Drafts: deleteTopicDrafts()
+    CLI->>Drafts: deleteTopicDrafts(consumed)
     CLI->>HotIndex: rebuildHotAndIndex()
     CLI->>HotIndex: clearActiveSession()
     CLI-->>User: Recorded session response
@@ -144,19 +144,30 @@ sequenceDiagram
 ### Session Lifecycle
 
 #### Start Flow
+This is the non-interactive path. With `--interactive`, draft recovery runs first: choosing **Save** writes the recovered session note and rebuilds `hot.md`/`index.md` before the explicit `--topic` validation below.
 ```mermaid
 flowchart TD
-    Start(["Start action"]) --> CheckHot["Check .palee/hot.md"]
-    CheckHot --> Missing{"Missing or corrupt?"}
-    Missing -->|Yes| Rebuild["Rebuild hot.md and index.md"]
-    Missing -->|No| ValidateFrontmatter["Read active_topic and started_at"]
-    Rebuild --> ValidateFrontmatter
-    ValidateFrontmatter --> ResolveTopic["Resolve --topic or use active_topic"]
+    Start(["Start action"]) --> Explicit{"--topic supplied?"}
+    Explicit -->|"Yes"| ResolveExplicit["Resolve --topic against the vault"]
+    ResolveExplicit --> ExplicitOk{"Missing or ambiguous?"}
+    ExplicitOk -->|"Yes"| Refuse["Refuse start with usage error"]
+    ExplicitOk -->|"No"| ExplicitNone{"Value is (none)?"}
+    ExplicitNone -->|"Yes"| RepairNone["Read/repair hot.md, then refuse"]
+    RepairNone --> Refuse
+    ExplicitNone -->|"No"| CheckHot["Check .palee/hot.md"]
+    Explicit -->|"No"| CheckHot
+    CheckHot --> Missing{"Missing, corrupt, or schema-invalid?"}
+    Missing -->|"Missing"| Derive["deriveHotState()"]
+    Missing -->|"Corrupt or schema-invalid"| Reset["resetHotMemory(), then deriveHotState()"]
+    Missing -->|"No"| ResolveTopic["Resolve topic: explicit, active_topic, or marker fallback after derive"]
+    Derive --> ResolveTopic
+    Reset --> ResolveTopic
     ResolveTopic --> NoTopic{"No resolvable topic?"}
-    NoTopic -->|Yes| Refuse["Refuse start with usage error"]
-    NoTopic -->|No| CheckActive{"Existing active session?"}
-    CheckActive -->|Yes| WarnOverlap["Warn about existing active session"]
-    CheckActive -->|No| UpdateHot["Update hot.md with active_topic and started_at"]
+    NoTopic -->|"Yes"| RepairHot["Write derived hot.md (repair), if any"]
+    RepairHot --> Refuse["Refuse start with usage error"]
+    NoTopic -->|"No"| CheckActive{"Existing active session?"}
+    CheckActive -->|"Yes"| WarnOverlap["Warn about existing active session"]
+    CheckActive -->|"No"| UpdateHot["Update hot.md with active_topic and started_at"]
     WarnOverlap --> UpdateHot
     UpdateHot --> WriteMarker["Write active-session marker"]
     WriteMarker --> Done(["Started"])

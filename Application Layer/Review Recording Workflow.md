@@ -96,10 +96,7 @@ sequenceDiagram
   U->>C: Submit topic query and quality string
   C->>C: Validate quality 0-5
   C->>S: Load topics and resolve target
-  C->>C: Compute initial fingerprint
-  C->>S: Re-read file before write
-  C->>C: Compare fingerprints (OCC guard)
-  C->>S: Parse frontmatter
+  C->>C: Compute fingerprint of loaded content
   C->>A: buildReviewUpdate(frontmatter, quality, reviewedAt)
   A->>E: processReview(currentState, quality)
   E-->>A: newState
@@ -127,16 +124,15 @@ The CLI command is the entry point for user interaction. Its responsibilities in
 
 3. **Concurrency protection**
    - Computes a fingerprint of the loaded content.
-   - Immediately before writing, re-reads the file and recomputes its fingerprint.
-   - Throws an OCC conflict error if the content changed during processing.
+   - Passes that fingerprint to `atomicWrite`, which re-reads the destination under the target lock and raises an OCC conflict if the content changed.
 
 4. **State computation**
-   - Parses frontmatter.
+   - Reuses the frontmatter the loader already parsed.
    - Calls `buildReviewUpdate` with untrusted raw frontmatter and a fresh `reviewedAt` timestamp.
 
 5. **Durable persistence**
    - Builds updated content through the storage helper.
-   - Writes atomically using the fresh fingerprint taken from the re-read.
+   - Writes atomically, passing the fingerprint of the loaded content; the OCC comparison happens inside `atomicWrite`.
 
 6. **User feedback and recovery**
    - Prints success details, including new ease factor, interval, repetitions, and due date.
@@ -152,14 +148,11 @@ flowchart TD
   ValidateQuality --> LoadVault["Load config and vault topics"]
   LoadVault --> ResolveTopic["Resolve topic query"]
   ResolveTopic -->|None or Ambiguous| ExitUsage
-  ResolveTopic --> Fingerprint["Compute initial content fingerprint"]
-  Fingerprint --> ReRead["Re-read file immediately before write"]
-  ReRead --> Conflict{"Fingerprints match?"}
-  Conflict -->|No| ConflictError["Throw OCC conflict error"]
-  Conflict -->|Yes| ParseFM["Parse frontmatter"]
+  ResolveTopic --> Fingerprint["Compute content fingerprint"]
+  Fingerprint --> ParseFM["Use loader-parsed frontmatter"]
   ParseFM --> BuildUpdate["Call buildReviewUpdate"]
   BuildUpdate --> UpdateContent["Build updated frontmatter content"]
-  UpdateContent --> AtomicWrite["Atomic write with fresh fingerprint"]
+  UpdateContent --> AtomicWrite["Atomic write with fingerprint (OCC under lock)"]
   AtomicWrite --> Output["Print results and warnings"]
   Output --> End(["Exit"])
 ```
@@ -292,7 +285,7 @@ For high-frequency review scenarios, the implementation already separates cheap 
 
 - **Pure computation cost**: `processReview`, `computeDueDate`, `formatLocalDateOnly`, and mastery resolution are constant-time operations per review. They perform minimal arithmetic and object construction.
 - **I/O cost**: The most expensive part is loading topics, reading the target file, parsing frontmatter, and writing it back.
-- **Concurrent safety**: The CLI performs an extra synchronous read and fingerprint comparison just before writing. This avoids lost updates but adds one extra disk read per review attempt.
+- **Concurrent safety**: The CLI computes the fingerprint once from the loaded content; `atomicWrite` performs the OCC read under the target lock, so no extra pre-write disk read is issued.
 - **Memory footprint**: Each review creates small temporary objects for state, updates, and outcomes. No large caches or batches are introduced by this path.
 - **Calendar arithmetic**: Due date computation uses local `setDate` operations, which are fast and avoid timezone conversion overhead across repeated steps.
 
@@ -312,7 +305,7 @@ Recommended recovery:
 3. Retry the review after the schema has been repaired.
 
 ### Concurrent Modification During Review
-If another process modifies the topic note between the initial load and the pre-write re-read, the CLI throws an OCC conflict error. The operation does not partially update the note.
+If another process modifies the topic note between the initial load and `atomicWrite`'s read under the lock, the write raises an OCC conflict error. The operation does not partially update the note.
 
 Recommended recovery:
 1. Retry the review after ensuring no other writer is active.

@@ -63,13 +63,13 @@ graph TB
     MissingRule["no-missing-dependency.ts"]
   end
 
-  Prereq --> Dep
-  TocLinks --> TocChain
-  TocTargets --> TocChain
+  Prereq --> TocChain
+  TocChain --> TocLinks
+  TocChain --> TocTargets
   StorageToc --> TocChain
   Wikilink --> Frontmatter
-  Dep --> CycleRule
-  Dep --> MissingRule
+  CycleRule --> Dep
+  MissingRule --> Dep
 ```
 
 ## Core Components
@@ -273,7 +273,7 @@ flowchart TD
 ```
 
 ### Prerequisite Section Processing
-The prerequisite section parser is deliberately conservative. It does not infer edges from prose sentences because false positives permanently gate learners. Instead, it focuses on explicit links under recognized headings and drops hedged bullets.
+The prerequisite section parser is deliberately conservative. It does not infer edges from arbitrary prose: only links under recognized headings count, and every non-task line there — list item or prose paragraph — is scanned. False positives are limited by cue filtering rather than by list-only scanning.
 
 Important details:
 - Recognized headings include variations such as prerequisites, requirements, requires, required knowledge, and depends on.
@@ -340,13 +340,11 @@ Roadmap chaining:
 ### Component Relationships
 ```mermaid
 graph LR
-  Prereq["prereq-text.ts"] --> Dep["dependency.ts"]
-  TocChain["toc-chain.ts"] --> Dep
+  Prereq["prereq-text.ts"] --> TocChain["toc-chain.ts"]
   StorageToc["storage/toc.ts"] --> TocChain
-  Wikilink["storage/wikilink.ts"] --> Dep
-  Dep --> CycleRule["no-dependency-cycle.ts"]
-  Dep --> MissingRule["no-missing-dependency.ts"]
-  Wikilink --> Frontmatter["frontmatter.ts"]
+  Wikilink["storage/wikilink.ts"] --> Frontmatter["frontmatter.ts"]
+  CycleRule["no-dependency-cycle.ts"] --> Dep["dependency.ts"]
+  MissingRule["no-missing-dependency.ts"] --> Dep
 ```
 
 ### Coupling and Cohesion

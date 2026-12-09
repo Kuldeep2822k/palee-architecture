@@ -202,18 +202,19 @@ Even a batch scan does not adopt literally every markdown file: every batch scan
 | `--undo` | Reverse an adoption by stripping PALEE-owned frontmatter keys. |
 
 ### Auto-Chaining Prerequisites
-When using `--auto-chain`, PALEE looks for a recognized prerequisites heading and extracts references from list items. Supported trigger phrases include “Prerequisites”, “Prerequisite”, “Requires”, “Required knowledge”, and variants such as “Depends on” or “Dependency on”. Only explicit list items count; prose sentences are intentionally ignored.
+When using `--auto-chain`, PALEE looks for a recognized prerequisites heading and extracts references from every non-task line under it — list items and prose paragraphs alike. Supported trigger phrases include “Prerequisites”, “Prerequisite”, “Requires”, “Required knowledge”, and variants such as “Depends on” or “Dependency on”. Links inside terminated inline code spans, fenced code blocks, or HTML comments are masked and do not count; an unterminated HTML comment or a backtick span that crosses a line boundary is left unmasked, and a double-backtick span containing backticks is masked only in its inner segments, so a link there can still create an edge; HTML comments are blanked before inline code, so backticked `<!--` and `-->` markers on separate lines still blank the text between them, including a link outside the code spans; finally, a fenced block indented four or more spaces is not treated as a fence, so a link inside such an indented example is still scanned. A heading whose text is empty after masking does not end the section, so links beneath it can still create edges. Only local links that resolve to exactly one note create edges; external URLs are ignored. Task-list checkboxes are skipped and an item with a recognized negation, reversal, or disjunction cue contributes no edge (an unrecognised hedge still counts); this filtering is line-local, so a continuation line under a skipped checkbox is scanned on its own and a negation on one line does not disqualify a link on the next.
 
 Two requirements decide whether anything is chained:
 
-- The heading must be **exactly** a trigger phrase, with nothing else on the line.
-- Each list item under it must carry a `[[wikilink]]` or a markdown `[link](target)`; a plain-text list item creates no edge.
+- The heading is matched after masking: masked content (inline code or a comment) anywhere on the line is ignored, so ``## `optional` Prerequisites`` and a trailing colon still match; any unmasked trailing text prevents recognition. An optional leading `Prior ` is allowed. Masked content becomes spaces, so a comment splitting a trigger word (`## Prerequi<!-- note -->sites`) breaks recognition.
+- Each scanned line — list item or prose paragraph — must carry a `[[wikilink]]` or a markdown `[link](target)`; plain text creates no edge.
 
 ```markdown
 ## Prerequisites
 - [[Docker Fundamentals]]
-- [Docker Networking](Docker Networking.md)
+- [Docker Networking](<Docker Networking.md>)
 ```
+A markdown destination containing a space must be angle-bracketed; a bare destination with a space is unparseable and contributes no edge.
 
 ### Undoing an Adoption
 To reverse an adoption without losing your original note text:

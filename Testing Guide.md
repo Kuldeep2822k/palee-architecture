@@ -118,7 +118,7 @@ Execution paths (scripts as defined in `package.json`; counts from the full run 
 | `npm run test:fast` | Yes | CLI, AI, application, engine, storage, session, types, and validation suites, plus smoke, fault injection, property fuzz, stress concurrency, and the timezone matrix | not re-measured at `f8ce331` |
 | `npm run test:e2e` | Yes | Only files under `test/e2e` (no concurrency cap) | 169 static declarations across 8 files |
 | `npm run test:fuzz` | Yes | `property-fuzz`, `stress-concurrency`, and the `challenger1-*` suites | not re-measured at `f8ce331` |
-| `npm run test:coverage` | Yes | The full suite wrapped in c8; the run fails below the coverage floors (lines 96%, statements 96%, functions 93%, branches 88%) | 2,538 (same glob as npm test) |
+| `npm run test:coverage` | Yes | The full suite wrapped in c8; the run fails below the global c8 floors (lines 96%, statements 96%, functions 93%, branches 88%) **or** below any per-directory floor in `coverage-floors.json`, which `scripts/check-coverage-floors.mjs` enforces after c8 | 2,538 (same glob as npm test) |
 
 ## Detailed Component Analysis
 
@@ -160,7 +160,7 @@ sequenceDiagram
 ```
 
 Key workflow rules:
-- Build hooks are per-script, not uniform: `test`, `test:fast`, `test:e2e`, `test:fuzz`, and `test:coverage` each have a `pretest*` hook that runs `npm run build` before the suite starts. `test:unit` is the exception — it has no pretest hook and runs directly against the TypeScript sources via tsx, so build first yourself if a suite it selects needs the built CLI (`test/palee-cli.ts` fails fast with a clear message when `dist/` is missing).
+- Build hooks are per-script, not uniform: `test`, `test:fast`, `test:e2e`, `test:fuzz`, and `test:coverage` each have a `pretest*` hook that runs `node scripts/ensure-dist.mjs`, which rebuilds `dist/` only when its content-hash stamp is stale (it calls `npm run build` itself when it is). `test:unit` is the exception — it has no pretest hook and runs directly against the TypeScript sources via tsx, so build first yourself if a suite it selects needs the built CLI (`test/palee-cli.ts` fails fast with a clear message when `dist/` is missing).
 - Coverage mode changes the launch path to include `--import tsx` and points at the source entry instead of the built artifact.
 - Interactive CLI tests use marker-driven input so prompts are answered in order.
 

@@ -70,6 +70,7 @@ graph TB
   end
 
   subgraph "Rule Catalog"
+    Catalog["index.ts<br/>VALIDATION_RULES"]
     Parse["parse-frontmatter.ts"]
     Kind["valid-managed-note-kind.ts"]
     Schema["valid-palee-schema.ts"]
@@ -92,24 +93,24 @@ graph TB
 
   Collector --> Runner
   Runner --> Types
-  Runner --> Parse
-  Runner --> Kind
-  Runner --> Schema
-  Runner --> TopicId
-  Runner --> Status
-  Runner --> DupId
-  Runner --> DepList
-  Runner --> MissingDep
-  Runner --> Cycle
-  Runner --> Assess
-  Runner --> Mastery
-  Runner --> ReviewFields
-  Runner --> ReviewDates
-  Runner --> SessionSchema
-  Runner --> UnknownSession
-  Runner --> Index
-  Runner --> Hot
-  Runner --> Paths
+  Catalog --> Parse
+  Catalog --> Kind
+  Catalog --> Schema
+  Catalog --> TopicId
+  Catalog --> Status
+  Catalog --> DupId
+  Catalog --> DepList
+  Catalog --> MissingDep
+  Catalog --> Cycle
+  Catalog --> Assess
+  Catalog --> Mastery
+  Catalog --> ReviewFields
+  Catalog --> ReviewDates
+  Catalog --> SessionSchema
+  Catalog --> UnknownSession
+  Catalog --> Index
+  Catalog --> Hot
+  Catalog --> Paths
   Kind --> ManagedNote
   Schema --> ManagedNote
   TopicId --> ManagedNote
