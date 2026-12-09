@@ -147,9 +147,9 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     Start(["Start action"]) --> CheckHot["Check .palee/hot.md"]
-    CheckHot --> Missing{"Missing or corrupt?"}
+    CheckHot --> Missing{"Missing, corrupt, or schema-invalid?"}
     Missing -->|"Missing"| Derive["deriveHotState()"]
-    Missing -->|"Corrupt"| Reset["resetHotMemory(), then deriveHotState()"]
+    Missing -->|"Corrupt or schema-invalid"| Reset["resetHotMemory(), then deriveHotState()"]
     Missing -->|No| ValidateFrontmatter["Read active_topic and started_at"]
     Derive --> ValidateFrontmatter
     Reset --> ValidateFrontmatter

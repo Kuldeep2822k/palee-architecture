@@ -225,7 +225,7 @@ Rules:
 Status is author/maintainer-owned frontmatter, not an application-managed state machine: the loader defaults a missing `status` to `not_started`, and `valid-topic-status` rejects values outside the enum, but no command writes the field. `topic-scaffold.ts` deliberately lists `status` among the keys adoption never writes. In practice:
 - A newly adopted note with no `status` reads as `not_started` (the loader’s default); an existing value such as `archived` is preserved because adoption never writes the field.
 - `learning`, `paused`, and `archived` are set by hand; no command transitions them.
-- Commands only read the field — discovery, for example, excludes `archived` notes.
+- Commands only read the field: `getNextTopics` returns archived due notes in its `dueTopics` (the caller needs `status`), and the `palee next` CLI filters `status === 'archived'` out of its own output; `plan` and `dashboard` do their own filtering.
 
 Status affects visibility and planning more than storage shape. Archived topics are generally excluded from active learning workflows, while `not_started`, `learning`, and `paused` participate in readiness and dependency gating.
 
