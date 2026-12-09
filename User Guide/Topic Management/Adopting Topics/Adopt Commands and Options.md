@@ -201,8 +201,8 @@ Topic IDs are central to PALEE's identity model. `generateTopicId()` (`src/engin
 A note already carrying a `palee_id` is treated as already adopted: in single-file mode adoption errors with "Note already adopted as topic …" rather than re-minting or overwriting the ID.
 
 ### Prerequisite Text Extraction from Declared Prerequisites
-There is no `--prereq-text` flag. `extractDeclaredPrerequisites` (`src/engine/prereq-text.ts`) runs as part of adoption / `--auto-chain`, not behind a flag. It reads only list items under a heading that is exactly a trigger phrase — `Prerequisites`, `Requires`, `Depends on`, and the other exact trigger phrases (`Prerequisite`, `Requirement`, `Required knowledge`, `Dependency on`, with an optional leading `Prior `) — with nothing else on the heading line. Wikilinks anywhere else in the note are not parsed as prerequisites. For each list item under such a heading:
-1. Wikilinks **or** markdown links in the item are accepted as the reference.
+There is no `--prereq-text` flag. `extractDeclaredPrerequisites` (`src/engine/prereq-text.ts`) runs as part of adoption / `--auto-chain`, not behind a flag. It reads every non-task line under a recognized prerequisites heading — list items and prose paragraphs alike. The heading may be a trigger phrase with an optional leading `Prior `, an optional trailing colon, or a trigger phrase followed only by a masked comment; any other trailing text prevents recognition. Wikilinks anywhere else in the note are not parsed as prerequisites. For each scanned line:
+1. Wikilinks **or** markdown links in the line are accepted as the reference.
 2. Hedged items are skipped: negation, disjunction, and reversal items contribute no edge.
 3. Unambiguous items are resolved to their targets and built into prerequisite entries.
 4. The resulting prerequisite data is merged into the updated frontmatter.

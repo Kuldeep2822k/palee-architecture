@@ -144,6 +144,7 @@ sequenceDiagram
 ### Session Lifecycle
 
 #### Start Flow
+This is the non-interactive path. With `--interactive`, draft recovery runs first: choosing **Save** writes the recovered session note and rebuilds `hot.md`/`index.md` before the explicit `--topic` validation below.
 ```mermaid
 flowchart TD
     Start(["Start action"]) --> Explicit{"--topic supplied?"}

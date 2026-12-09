@@ -260,7 +260,7 @@ Additional rules:
 ### Session Creation Flow
 A typical creation flow involves:
 
-1. If `--topic` is supplied, resolving it against the vault happens before hot memory is touched: an unresolvable explicit topic returns a usage error without reading or resetting `hot.md`.
+1. If `--topic` names a missing or ambiguous topic, the command refuses before touching hot memory. `--topic "(none)"` is not a resolution failure — it counts as no topic, so hot memory is still read and repaired before the no-topic refusal.
 2. Reading hot memory: a missing file derives a fresh state; a corrupt or schema-invalid file is reset and re-derived.
 3. Resolving the active topic from the explicit value, the hot-memory `active_topic`, or — only when hot state was just derived from a missing, corrupt, or schema-invalid file — the active-session marker's topic. A valid `hot.md` without `active_topic` does not fall back to the marker; if no explicit `--topic` resolves either, start refuses instead.
 4. Writing hot memory once with `updateHotMemory`, carrying the resolved active topic and `started_at`.

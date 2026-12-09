@@ -273,7 +273,7 @@ flowchart TD
 ```
 
 ### Prerequisite Section Processing
-The prerequisite section parser is deliberately conservative. It does not infer edges from prose sentences because false positives permanently gate learners. Instead, it focuses on explicit links under recognized headings and drops hedged bullets.
+The prerequisite section parser is deliberately conservative. It does not infer edges from arbitrary prose: only links under recognized headings count, and every non-task line there — list item or prose paragraph — is scanned. False positives are limited by cue filtering rather than by list-only scanning.
 
 Important details:
 - Recognized headings include variations such as prerequisites, requirements, requires, required knowledge, and depends on.
