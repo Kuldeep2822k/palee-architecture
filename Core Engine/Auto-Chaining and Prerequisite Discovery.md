@@ -216,9 +216,9 @@ The prerequisites scanner then reads structured sections rather than arbitrary p
 
 ```mermaid
 flowchart TD
-  Heading["Recognized Prerequisites Heading"] --> Collect["Collect Non-Task Lines"]
-  Collect --> Blank["Blank Code / Comments / Inline Code"]
-  Blank --> CueCheck{"Hedged Item?"}
+  Mask["Mask Code / Comments / Inline Code (whole document)"] --> Heading["Recognized Prerequisites Heading"]
+  Heading --> Collect["Collect Non-Task Lines"]
+  Collect --> CueCheck{"Hedged Item?"}
   CueCheck -->|Negation| SkipNeg["Skip"]
   CueCheck -->|Reversal| SkipRev["Skip"]
   CueCheck -->|Disjunction| SkipDisj["Skip"]
