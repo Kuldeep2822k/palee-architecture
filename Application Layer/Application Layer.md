@@ -244,7 +244,7 @@ Processing order, with the owning layer named for each step. This matters becaus
 9. **Application → Engine**: resolve pillar-based mastery using `pillars-first` precedence.
 10. **Application → Engine**: carry forward only pillars already present in the note with `carriedPillarScores`.
 11. **Application**: build the frontmatter updates — SM-2 state, mastery, last reviewed and due dates as local date strings — and return them. Nothing has been written yet.
-12. **CLI**: apply the updates to the loaded content and persist with `atomicWrite`, passing the fingerprint of that content; the write conflicts inside `atomicWrite` if the destination changed under the lock.
+12. **CLI**: apply the updates to the loaded content and persist with `atomicWrite`, passing the fingerprint of that content; inside `atomicWrite` the destination is compared before the rename and a mismatch conflicts. That check detects changes up to the final comparison; a write from outside PALEE between the comparison and `renameSync` can still be overwritten.
 
 Downstream effects:
 - Spaced repetition intervals change according to SM-2.

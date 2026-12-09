@@ -378,6 +378,7 @@ Key behaviors:
 - Tier-0 hygiene excludes repo-meta and translation documents from chain classification, so a visible file such as `translations/README.md` never contributes TOC links even though it sits outside a phase directory.
 - Resolve each link relative to its TOC document, skipping and counting destinations that fold outside the vault, name no existing note, or match several notes case-insensitively without an exact-case match (an exact-case destination still resolves; a folded match across several real paths is an ambiguous skip).
 - Feed the resolved enumeration to the engine, which plans the chain and composes it with the numbered tree; numbered-tree targets never take TOC edges (`src/engine/toc-chain.ts`).
+- TOC edges are used only at `--chain-tier full`; a bare `--auto-chain` selects `strict`, which applies numbered-tree order without reading a README enumeration.
 
 ### Wikilink Processing
 Wikilink processing extracts links embedded in note bodies and normalizes target references. It works closely with note-title normalization to resolve canonical names.
