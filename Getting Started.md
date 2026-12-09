@@ -202,12 +202,12 @@ Even a batch scan does not adopt literally every markdown file: every batch scan
 | `--undo` | Reverse an adoption by stripping PALEE-owned frontmatter keys. |
 
 ### Auto-Chaining Prerequisites
-When using `--auto-chain`, PALEE looks for a recognized prerequisites heading and extracts references from list items. Supported trigger phrases include “Prerequisites”, “Prerequisite”, “Requires”, “Required knowledge”, and variants such as “Depends on” or “Dependency on”. Only explicit list items count; prose sentences are intentionally ignored.
+When using `--auto-chain`, PALEE looks for a recognized prerequisites heading and extracts references from every non-task line under it — list items and prose paragraphs alike. Supported trigger phrases include “Prerequisites”, “Prerequisite”, “Requires”, “Required knowledge”, and variants such as “Depends on” or “Dependency on”. Task-list checkboxes are skipped; hedged, negated, or reversed statements contribute no edge.
 
 Two requirements decide whether anything is chained:
 
 - The heading must be **exactly** a trigger phrase, with nothing else on the line.
-- Each list item under it must carry a `[[wikilink]]` or a markdown `[link](target)`; a plain-text list item creates no edge.
+- Each scanned line — list item or prose paragraph — must carry a `[[wikilink]]` or a markdown `[link](target)`; plain text creates no edge.
 
 ```markdown
 ## Prerequisites

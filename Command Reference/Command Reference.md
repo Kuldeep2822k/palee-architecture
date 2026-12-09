@@ -237,7 +237,7 @@ palee adopt [path]
 - These filters are batch-mode only; passing a single note path exits with usage error.
 
 **Auto-chain prerequisite format**
-Recognized headings include variations such as “Prerequisites”, “Prerequisite”, “Requires”, “Required knowledge”, and “Depends on” / “Dependency on”. Only list items containing wikilinks or markdown links count as references. Prose sentences are ignored. Hedged or negated items contribute no edge.
+Recognized headings include variations such as “Prerequisites”, “Prerequisite”, “Requires”, “Required knowledge”, and “Depends on” / “Dependency on”. Every non-task line under the heading counts if it contains a wikilink or markdown link — list items and prose paragraphs alike; task-list checkboxes are skipped. Hedged or negated items contribute no edge.
 
 **Examples**
 ```sh
