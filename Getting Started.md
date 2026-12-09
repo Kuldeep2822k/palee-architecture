@@ -202,7 +202,7 @@ Even a batch scan does not adopt literally every markdown file: every batch scan
 | `--undo` | Reverse an adoption by stripping PALEE-owned frontmatter keys. |
 
 ### Auto-Chaining Prerequisites
-When using `--auto-chain`, PALEE looks for a recognized prerequisites heading and extracts references from every non-task line under it — list items and prose paragraphs alike. Supported trigger phrases include “Prerequisites”, “Prerequisite”, “Requires”, “Required knowledge”, and variants such as “Depends on” or “Dependency on”. Task-list checkboxes are skipped; hedged, negated, or reversed statements contribute no edge.
+When using `--auto-chain`, PALEE looks for a recognized prerequisites heading and extracts references from every non-task line under it — list items and prose paragraphs alike. Supported trigger phrases include “Prerequisites”, “Prerequisite”, “Requires”, “Required knowledge”, and variants such as “Depends on” or “Dependency on”. Task-list checkboxes are skipped; an item with a recognized negation, reversal, or disjunction cue contributes no edge, while an unrecognised hedge still counts.
 
 Two requirements decide whether anything is chained:
 
