@@ -343,8 +343,8 @@ graph LR
   Prereq["prereq-text.ts"] --> TocChain["toc-chain.ts"]
   StorageToc["storage/toc.ts"] --> TocChain
   Wikilink["storage/wikilink.ts"] --> Frontmatter["frontmatter.ts"]
-  Dep["dependency.ts"] --> CycleRule["no-dependency-cycle.ts"]
-  Dep --> MissingRule["no-missing-dependency.ts"]
+  CycleRule["no-dependency-cycle.ts"] --> Dep["dependency.ts"]
+  MissingRule["no-missing-dependency.ts"] --> Dep
 ```
 
 ### Coupling and Cohesion
