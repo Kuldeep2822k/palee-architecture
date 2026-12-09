@@ -64,12 +64,12 @@ graph TB
   end
 
   Prereq --> TocChain
-  TocLinks --> TocChain
-  TocTargets --> TocChain
+  TocChain --> TocLinks
+  TocChain --> TocTargets
   StorageToc --> TocChain
   Wikilink --> Frontmatter
-  Dep --> CycleRule
-  Dep --> MissingRule
+  CycleRule --> Dep
+  MissingRule --> Dep
 ```
 
 ## Core Components

@@ -284,7 +284,7 @@ sequenceDiagram
     CLI->>HotIndex: "resetHotMemory()"
     HotIndex-->>CLI: "deriveHotState()"
   end
-  CLI->>CLI: "resolve active_topic (marker fallback only after derive)"
+  CLI->>CLI: "resolve topic: explicit --topic, active_topic, or marker fallback after derive"
   CLI->>HotIndex: "updateHotMemory(active_topic, started_at)"
   CLI->>Marker: "writeActiveSession(session_id, topic_id, started_at)"
   Marker-->>User: "working memory refreshed"

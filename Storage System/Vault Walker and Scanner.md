@@ -363,7 +363,7 @@ Recommendations for very large vaults:
 
 ### Scanning Performance
 - Each under-cap, readable note is read exactly once per scan (`readFileSync` at the stat-gated read); `includeContent` only controls whether those bytes are attached to the returned `ScannedNote` as `content`.
-- Oversized notes are declined stat-first, so they are never read or line-scanned; unreadable files become `readError` notes rather than retried.
+- Oversized notes are declined stat-first: a note whose stat size exceeds the cap is never read or line-scanned. The check is a pre-read stat, so a file that grows past the cap between the stat and the read can still be read; unreadable files become `readError` notes rather than retried.
 - Sorting is performed over `ScannedNote` objects by relative path, which is predictable and platform-stable.
 
 Optimization techniques:
