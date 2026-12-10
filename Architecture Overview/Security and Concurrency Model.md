@@ -345,7 +345,7 @@ These costs are tradeoffs for correctness, durability, and resistance to malicio
 **Symptoms:**
 - Error code `ECONTAINMENT`.
 - Message beginning with the containment refusal prefix.
-- Exit code indicating a security failure rather than a retryable conflict.
+- Exit code 3 (`Validation`), not a dedicated security code; only the conflict class exits 4 and is retryable.
 
 **Likely causes:**
 - Symlinked or junctioned vault root pointing elsewhere.

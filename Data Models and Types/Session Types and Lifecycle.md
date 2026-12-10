@@ -32,7 +32,7 @@ This document describes PALEE's session data model and lifecycle: the in-memory 
 Session-related data spans three layers:
 
 - **Domain types**: The canonical runtime models for sessions, records, hot memory, active sessions, and recovery actions live in `src/types.ts`.
-- **Storage implementation**: `.palee/hot.md` and `.palee/index.md` are derived and rebuilt by `src/storage/hot-index.ts`; `.palee/active-session.md` and the hot-memory reads/writes live there too. Canonical session notes (`.palee/sessions/S-*.md`) are read and written by `src/storage/sessions.ts`; draft checkpoints (`DRAFT-S-*.md`) are created, recovered and retired by `src/storage/drafts.ts`, which uses `sessions.ts` for the canonical write and `palee-dirs.ts` for `.palee/` path resolution. `src/storage/memory.ts` is a 69-line compatibility facade that re-exports `hot-index.ts`, `sessions.ts` and `drafts.ts`; it owns no logic. `palee-dirs.ts` is a shared internal dependency and is not re-exported by the facade.
+- **Storage implementation**: `.palee/hot.md` and `.palee/index.md` are derived and rebuilt by `src/storage/hot-index.ts`; `.palee/active-session.md` and the hot-memory reads/writes live there too. Canonical session notes (`.palee/sessions/S-*.md`) are read and written by `src/storage/sessions.ts`; draft checkpoints (`DRAFT-S-*.md`) are created, recovered and retired by `src/storage/drafts.ts`, which uses `sessions.ts` for the canonical write and `palee-dirs.ts` for `.palee/` path resolution. `src/storage/memory.ts` is a 70-line compatibility facade that re-exports `hot-index.ts`, `sessions.ts` and `drafts.ts`; it owns no logic. `palee-dirs.ts` is a shared internal dependency and is not re-exported by the facade.
 - **CLI orchestration**: `src/cli/session.ts` resolves topics, creates sessions, checkpoints drafts, completes sessions, and drives recovery workflows.
 
 ```mermaid
@@ -103,9 +103,9 @@ classDiagram
   class HotMemoryData {
     +number palee_schema
     +string memory_id
-    +string last_session
-    +string active_topic
-    +string started_at
+    +string|null last_session
+    +string|null active_topic
+    +string?|null started_at
     +string updated_at
   }
 

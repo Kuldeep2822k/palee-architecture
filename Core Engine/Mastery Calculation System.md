@@ -274,9 +274,9 @@ This classification is pure and reusable across plan, dashboard, and progress vi
 
 ```mermaid
 flowchart TD
-    Value["topic_mastery"] --> Threshold{"≥ 0.7?"}
+    Value["topic_mastery"] --> Threshold{"topic_mastery >= 0.7?"}
     Threshold -->|Yes| Mastered["Mastered"]
-    Threshold -->|No| Positive{"> 0?"}
+    Threshold -->|No| Positive{"topic_mastery > 0?"}
     Positive -->|Yes| Learning["Learning"]
     Positive -->|No| New["New"]
 ```

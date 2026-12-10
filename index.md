@@ -45,7 +45,7 @@ features:
 This site hosts the deep technical reference manual and architectural specifications for **PALEE** (`@kuldeep2822k/palee`). 
 
 - For user-facing guides, CLI commands, and quickstart tutorials, visit the [PALEE CLI Documentation](https://kuldeep2822k.github.io/PALEE/).
-- For source code, issues, and releases, visit the [Kuldeep2822k/cli GitHub Repository](https://github.com/Kuldeep2822k/cli).
+- For source code, issues, and releases, visit the [PALEE GitHub Repository](https://github.com/Kuldeep2822k/PALEE).
 
 ### Key Architectural Subsystems
 
