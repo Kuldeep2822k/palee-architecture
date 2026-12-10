@@ -94,16 +94,16 @@ sequenceDiagram
   participant A as "Application Use Case"
   participant E as "Exit Code Classifier"
 
-  U->>C: palee <command> [options]
-  C->>B: parseAsync(argv)
-  B->>B: preAction()
-  B->>H: action(parsedOptions)
+  U->>B: palee <command> [options]
+  B->>C: program.parseAsync(process.argv)
+  C->>B: preAction()
+  C->>H: dispatch action(parsedOptions)
   H->>A: run(useCaseInputs)
   A-->>H: result | error
   H->>E: exitCodeFor(error)
   E-->>H: documented code
   H-->>B: formatted output + exit code
-  B->>B: postAction()
+  C->>B: postAction()
   B-->>U: stdout/stderr + process.exitCode
 ```
 

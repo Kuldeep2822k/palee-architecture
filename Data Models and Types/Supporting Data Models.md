@@ -159,7 +159,7 @@ Error handling pattern:
 - `frontmatter`: parsed dictionary, or null if absent or malformed.
 - `body`: Markdown body text after frontmatter removal.
 - `raw`: raw YAML string between delimiters, or null.
-- `doc`: optional parsed YAML concrete syntax tree document.
+- `doc`: optional parsed YAML concrete syntax tree document. Deprecated: `parseFrontmatter` still produces it, but no caller reads it, it is not part of the parser's contract (the parsed `frontmatter` mapping is), and it is scheduled for removal in the next major — do not build on it.
 - `error`: optional human-readable parse error.
 
 ```mermaid

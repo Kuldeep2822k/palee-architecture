@@ -109,7 +109,8 @@ sequenceDiagram
     App->>Engine: computeTopicMastery(pillars)
     Engine-->>App: topic_mastery
     App-->>CLI: scores, previousMastery, new mastery, updates
-    CLI->>CLI: assessmentAvailabilityDiff(previous → new)
+    CLI->>App: assessmentAvailabilityDiff(previous → new)
+    App-->>CLI: unlocked, newlyBlocked
     CLI-->>User: Print effect and unlock/block summary
     CLI->>FS: Re-read note and compare fingerprint (TOCTOU guard, immediately before the write)
     FS-->>CLI: Fresh content or OCC conflict

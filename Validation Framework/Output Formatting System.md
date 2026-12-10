@@ -195,7 +195,7 @@ A vault with one error and one warning produces a report using the same literal 
 ```text
 ✗ Found 1 validation error(s):
 
-  • Duplicate topic ID T-example used by 2 notes
+  • Duplicate topic ID: T-example found in 2 notes
     Files: notes/example-a.md, notes/example-b.md
     Rule: no-duplicate-topic-id
 
@@ -290,8 +290,8 @@ sequenceDiagram
   alt --fix enabled
     Handler->>Fix: Apply planned repairs
     Fix-->>Handler: Repairs and conflicts
-    opt When --fix produces at least one repair
-      Handler->>Vault: Re-collect after repairs
+    opt When --fix changed the vault
+      Handler->>Vault: recollectAfterRepairs(...)
       Handler->>Rules: Re-run rules
     end
   end
@@ -311,7 +311,7 @@ Exit code behavior:
 - Errors always cause a validation exit code.
 - Warnings alone do not fail the run unless `--strict` is enabled.
 - In JSON mode, the handler still sets the same exit code policy, even though the payload itself keeps `valid` errors-only.
-- When `--fix` produces at least one repair, the handler re-collects and re-runs the rules after repairs so the final report reflects remaining issues.
+- When `--fix` changed the vault — any write landed, a note was skipped on conflict, or a derived-view rebuild was attempted — the handler re-runs the rules over a targeted recollection (`recollectAfterRepairs`) that re-reads the written and conflicting notes, retries notes whose first read failed, and re-reads the session/memory snapshot after a derived-view rebuild attempt or a memory/session read failure. The resulting report is exact for those re-read notes; unchanged notes keep their first-pass snapshot, so a change made outside the repair pass after the first collection is not reflected.
 
 Repair reporting:
 

@@ -76,6 +76,7 @@ graph TB
   CLI --> Format["Output formatters<br/>src/validation/format.ts"]
   Collect --> Loader["Topic loader<br/>storage/loader"]
   Collect --> Scanner["Note scanner<br/>storage/scanner"]
+  Collect --> Cache["File cache<br/>storage/cache"]
   Collect --> Sessions["Session reader<br/>storage/sessions"]
   Collect --> Memory["Hot memory reader<br/>storage/memory"]
   Catalog --> Rules["Registered rules<br/>src/validation/rules/*"]
@@ -144,7 +145,7 @@ The validation pipeline has three phases:
 
 1. **Collection phase**: The CLI resolves the vault path, loads configuration, calls `collectVault`, and captures the full snapshot.
 2. **Validation phase**: `runRules` executes every rule in `VALIDATION_RULES` against the snapshot. Findings are accumulated in deterministic order.
-3. **Repair and reporting phase**: If `--fix` is enabled, the CLI plans repairs based on rule metadata and applies them; when `--fix` produces at least one repair, the handler re-collects and re-runs the rules from fresh disk state, then formats output and sets the exit code according to error count and strict mode.
+3. **Repair and reporting phase**: If `--fix` is enabled, the CLI plans repairs based on rule metadata and applies them. When the pass changed the vault — a write landed, a note was skipped on conflict, or a derived-view rebuild was attempted — the handler rebuilds the report from a targeted recollection (`recollectAfterRepairs`): it re-reads the written and conflicting notes, retries every note whose first read failed, and re-reads the session/memory snapshot after a derived-view rebuild attempt or any memory/session read failure. It never re-reads the whole vault. The rules then run again and the handler formats output and sets the exit code according to error count and strict mode.
 
 ```mermaid
 sequenceDiagram
@@ -164,8 +165,8 @@ sequenceDiagram
   alt --fix enabled
     CLI->>Planner: planRepairs + applyFixes
     Planner-->>CLI: repairs[], conflicts[]
-    opt When --fix produces at least one repair
-      CLI->>Collector: collectVault(vaultPath) again
+    opt When --fix changed the vault
+      CLI->>Collector: recollectAfterRepairs(context, { rereadFiles, derivedViewsAttempted })
       CLI->>Runner: runRules(context', VALIDATION_RULES) again
     end
   end
@@ -277,7 +278,7 @@ The planner:
 | `reset_review_fields` | `valid-review-fields` | Resets invalid SM-2 fields to adopt defaults without rewriting unchanged fields. Uses frontmatter update plus atomic write with OCC fingerprinting. |
 
 #### Repair Execution Order
-Derived-view rebuild → mastery recomputation → review-field reset. Conflicts within one step do not abort other steps. After successful repairs, the CLI re-collects and re-validates so the final report reflects actual remaining issues.
+Derived-view rebuild → mastery recomputation → review-field reset. Conflicts within one step do not abort other steps. When the pass changed the vault, the CLI re-reads the written and conflicting notes, retries notes whose first read failed, and re-reads the session/memory snapshot when a derived-view rebuild was attempted or a memory/session read failed (`recollectAfterRepairs`), then re-validates. The final report is exact for those re-read notes; every other note keeps its first-pass snapshot, so a change made outside the repair pass after the first collection is not reflected.
 
 ```mermaid
 flowchart TD
@@ -362,10 +363,14 @@ graph LR
   Collect --> Sessions["storage/sessions"]
   Collect --> Memory["storage/memory"]
   ValidDepList["rules/valid-dependency-list.ts"] --> DiagnosticValue["src/diagnostic-value.ts<br/>(layer-free)"]
+  ValidSchema["rules/valid-palee-schema.ts"] --> DiagnosticValue
+  ValidTopicId["rules/valid-topic-id-format.ts"] --> DiagnosticValue
+  ValidTopicStatus["rules/valid-topic-status.ts"] --> DiagnosticValue
   NoMissingDep["rules/no-missing-dependency.ts"] --> EngineDep["engine/dependency.ts"]
   NoCycle["rules/no-dependency-cycle.ts"] --> EngineDep
   ValidAssessment["rules/valid-assessment-fields.ts"] --> AssessedAt["rules/assessed-at.ts"]
   ValidMastery["rules/valid-topic-mastery.ts"] --> MasteryEngine["engine/mastery.ts"]
+  ValidMastery --> DiagnosticValue
   ValidReviewFields["rules/valid-review-fields.ts"] --> DiagnosticValue
   ValidReviewDates["rules/valid-review-dates.ts"] --> ReviewDates["rules/review-dates.ts"]
   ValidReviewDates --> DiagnosticValue
@@ -392,7 +397,7 @@ The current implementation prioritizes correctness, determinism, and isolation o
 - **Bounded graph analysis**: Cycle detection uses a bounded enumeration capped at 1000 cycles to prevent dense graphs from stalling validation.
 - **Incremental validation is not automatic**: The CLI collects the entire vault for every validation invocation. However, callers can reuse a `FileCache<LoadedTopic>` through `CollectVaultOptions.cache` to avoid repeated topic loading when injecting snapshot data.
 - **Derived views are warnings**: Because derived-view findings never gate validation, large vaults can still pass locally even when `.palee/hot.md` or `.palee/index.md` are stale.
-- **Avoid unnecessary re-collection**: When `--fix` repairs occur, the CLI re-collects once to produce a post-repair report; additional repeated scans should be avoided by application code.
+- **Avoid unnecessary re-collection**: When `--fix` repairs occur, the CLI rebuilds the report from a targeted recollection (`recollectAfterRepairs`) that re-reads the written and conflicting notes, retries notes whose first read failed, and re-reads the session/memory snapshot after a derived-view rebuild attempt or a memory/session read failure; additional repeated scans should be avoided by application code.
 
 Optimization opportunities observed in the codebase:
 - Parallel rule execution would require careful handling of rule exceptions, deterministic ordering guarantees, and potentially shared read-only context access.

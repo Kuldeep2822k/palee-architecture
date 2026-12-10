@@ -120,7 +120,7 @@ The CLI command loads configuration, validates the vault path, loads topics, cal
 
 Key behaviors:
 
-- When no topics are due, the status is `ready`, `blocked`, or `nothing_due`.
+- The status is `ready` when an actionable topic exists; otherwise it is `blocked` when candidates are withheld, or `nothing_due`.
 - In JSON mode, the output exposes `next`, `due_count`, `total_topics`, `status`, and `blocked`.
 - In `--all` mode, all actionable topics are listed instead of just the first recommendation.
 - Human-readable output names blocked topics when some candidates were withheld.
@@ -331,7 +331,7 @@ These choices make the system suitable for thousands of topics, provided the vau
 | Circular dependency | Topics on or downstream of a cycle are not silently withheld by the readiness gate; they appear in quarantine reporting |
 | Self-dependency | Detected as a one-node cycle in the dependency graph |
 | Extremely high mastery score | Treated as mastered for prerequisite gating |
-| Negative or fractional mastery input | Normalized and clamped to `[0.0, 1.0]` during mastery computation only; gating paths compare the raw stored `topic_mastery ?? 0` with no clamp |
+| Negative or fractional mastery input | Clamped to `[0.0, 1.0]` by the loader before gating or mastery computation; invalid/NaN falls back to `0` on load |
 | Overflowing interval or ease factor | Computed non-finite values throw rather than persisting invalid state |
 | Safe-integer boundary repetition or lapse | Explicitly checked to prevent silent no-op increments |
 

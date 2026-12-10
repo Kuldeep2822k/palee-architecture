@@ -77,7 +77,7 @@ Key data contracts:
 
 | Contract | Description |
 |---|---|
-| `Review` | Stores SM-2 fields such as `interval_days`, `repetition`, `ease_factor`, `lapses`, `last_quality`, `last_reviewed_at`, and `due_at` |
+| `Review` | Reserved Phase-2 shape (`src/types.ts`) for SM-2 fields such as `interval_days`, `repetition`, `ease_factor`, `lapses`, `last_quality`, `last_reviewed_at`, and `due_at`; used at runtime only as the `newState` display type |
 | `ReviewOutcome` | Returned by the application layer; includes updates, new SM-2 state, computed due date, early-review flag, and stored due day |
 | Frontmatter | Untrusted raw key/value map forwarded into the engine; validated defensively at each boundary |
 
@@ -248,7 +248,7 @@ Mastery integration ensures that review updates do not fabricate assessment data
 This prevents the common defect where a review writes zero pillar scores even though the learner never supplied them, which would make the note appear assessed but zeroed and could pin mastery incorrectly.
 
 ### Data Model Contracts
-The shared `Review` type defines the scheduled repetition state persisted alongside other topic metadata. Important fields include:
+Review state is persisted as flat frontmatter keys normalized by `loadTopics`; there is no persisted `Review` object. The shared `Review` type is a reserved Phase-2 shape (`src/types.ts`) used at runtime only as the `newState` display type on `ReviewOutcome`. The flat keys are:
 
 | Field | Meaning |
 |---|---|
@@ -260,7 +260,7 @@ The shared `Review` type defines the scheduled repetition state persisted alongs
 | `last_reviewed_at` | Local date stamp of last review |
 | `due_at` | Local date string indicating next due time |
 
-The `Assessment` type describes the four pedagogical pillars used by mastery calculations, although runtime frontmatter is flat and untyped until parsed.
+The `Assessment` type is a reserved Phase-2 schema for the four pedagogical pillars; mastery math consumes the flat `conceptual`, `practical`, `debug`, and `feynman` frontmatter score keys, never the interface.
 
 ## Dependency Analysis
 The review recording workflow has a clear layered dependency structure:
@@ -323,6 +323,6 @@ The review recording workflow cleanly separates concerns:
 - The CLI owns user input, topic resolution, concurrency protection, persistence, and error signaling.
 - The application layer owns SM-2 state transitions, due date computation, early-review detection, and mastery integration.
 - The engine layer owns numerical correctness, interval bounds, and calendar-safe date arithmetic.
-- Shared types define the persistent review contract.
+- Shared types supply display shapes (`Partial<Review>` for `newState`); persistence itself is flat frontmatter keys normalized by `loadTopics`.
 
 This separation makes it possible to verify SM-2 behavior independently of file system behavior, protect durable state from concurrent modification, recover gracefully from corrupted notes, and maintain consistent progress tracking across spaced repetition intervals and mastery calculations.

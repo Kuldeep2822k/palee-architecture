@@ -30,7 +30,7 @@ export default defineConfig({
   ],
 
   themeConfig: {
-    logo: '/palee-logo.png',
+    logo: { src: '/palee-logo.png', alt: 'PALEE Architecture' },
     siteTitle: 'PALEE Architecture',
 
     nav: [
@@ -42,7 +42,7 @@ export default defineConfig({
       { text: 'Storage', link: '/Storage System/Storage System' },
       { text: 'Validation', link: '/Validation Framework/Validation Framework' },
       { text: 'User Docs', link: 'https://kuldeep2822k.github.io/PALEE/' },
-      { text: 'GitHub (cli)', link: 'https://github.com/Kuldeep2822k/cli' }
+      { text: 'GitHub', link: 'https://github.com/Kuldeep2822k/PALEE' }
     ],
 
     sidebar: [

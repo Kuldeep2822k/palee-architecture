@@ -113,7 +113,7 @@ This loop ensures the change passes strict TypeScript, ESLint, the full test sui
 |---|---|---|
 | `typecheck` | Runs `tsc --noEmit` | Strict compile-time gate |
 | `lint` | Runs ESLint | Use `lint:fix` for automatic fixes |
-| `check` | Runs typecheck then lint | Preferred combined quality gate |
+| `check` | Runs typecheck, lint, and the agent-guide gate (`check:agents-md`) | Preferred combined quality gate |
 | `build` | Compiles TypeScript and prepares `dist/` | Copies manifest and sets binary mode |
 | `prepublishOnly` | Builds before publishing | Ensures distribution matches source |
 | `test` | Runs all tests with concurrency 4 | Uses Node’s built-in test runner with `tsx` |

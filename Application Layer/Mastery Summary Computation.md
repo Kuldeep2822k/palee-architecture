@@ -45,11 +45,12 @@ Mastery summary computation spans three layers:
 
 ```mermaid
 graph TB
-    Vault["Vault Notes<br/>Frontmatter"] --> Loader["Storage Loader"]
-    Loader --> Engine["Engine Mastery<br/>computeTopicMastery"]
-    Engine --> App["Application Mastery Summary<br/>summarizeMastery"]
+    Vault["Vault Notes<br/>Frontmatter"] --> Loader["Storage Loader<br/>reads stored topic_mastery"]
+    Loader --> App["Application Mastery Summary<br/>summarizeMastery(masteries)"]
     App --> Reporters["Plan / Dashboard / Progress"]
 ```
+
+The engine's `computeTopicMastery` is a write-path concern (assess/review); the summary read path buckets the mastery values the loader already has and never recomputes them.
 
 ## Core Components
 The mastery summary system has two main responsibilities:
@@ -88,21 +89,17 @@ The application layer exposes `summarizeMastery`, which takes an array of topic 
 The default threshold is `0.70`, matching the engine’s mastery gate.
 
 ## Architecture Overview
-The mastery computation pipeline moves from raw frontmatter through normalization, weighted aggregation, and finally into summary buckets.
+The summary path reads the per-topic mastery that storage already loaded from frontmatter, so no pillar math runs when a read model asks for buckets. Weighted aggregation happens upstream — on adopt, assess, and review — before the mastery value is persisted.
 
 ```mermaid
 sequenceDiagram
     participant Storage as "Storage Layer"
-    participant Engine as "Engine Layer"
     participant App as "Application Layer"
     participant Reader as "Read Model"
 
-    Storage->>Storage: "Load topic frontmatter"
-    Storage->>Engine: "Provide pillar scores and existing mastery"
-    Engine->>Engine: "normalizeScore(pillars)"
-    Engine->>Engine: "computeTopicMastery()"
-    Engine-->>App: "Computed topic mastery"
-    App->>App: "Bucket by threshold"
+    Storage->>Storage: "Load topic frontmatter (topic_mastery)"
+    Storage-->>App: "Stored mastery values"
+    App->>App: "summarizeMastery(masteries) buckets against MASTERY_THRESHOLD"
     App-->>Reader: "{ mastered, learning, new }"
 ```
 
@@ -169,7 +166,7 @@ For each mastery value:
 2. If the value is greater than zero and strictly below the threshold, increment `learning`.
 3. If the value is exactly zero, increment `new`.
 
-Each value falls into exactly one bucket, so a single value cannot satisfy more than one condition. In practice, the implementation counts:
+For normalized values in `[0, 1]`, each value falls into exactly one bucket, so a single value cannot satisfy more than one condition. The predicates are independent, so an out-of-range input (negative or `NaN`) matches none of them and increments no bucket. In practice, the implementation counts:
 
 - `mastered` when `m >= threshold`.
 - `learning` when `0 < m < threshold`.
@@ -184,7 +181,7 @@ The default threshold is imported from the engine as `MASTERY_THRESHOLD`, which 
 | Exactly `0` | `new` | No mastery detected |
 | Between `0` and `0.70` | `learning` | Some mastery, not yet mastered |
 | At or above `0.70` | `mastered` | Meets the mastery gate |
-| Outside `[0, 1]` | Depends on predicate | Normalized earlier; unexpected values are handled upstream |
+| Below `0` or `NaN` | None | Matches no predicate; the loader clamps stored `topic_mastery` to `[0, 1]` (invalid/NaN falls back to `0`) before the summary sees it |
 
 ```mermaid
 flowchart TD

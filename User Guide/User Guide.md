@@ -182,18 +182,23 @@ A topic moves through several states as you adopt it, study it, assess it, and r
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Adopted
-    Adopted --> NotStarted
-    NotStarted --> Learning : "Record first review"
-    Learning --> Assessing : "Record pillar scores"
-    Assessing --> Learning : "Lowered below threshold"
-    Assessing --> Mastered : "Mastery ≥ 0.70"
-    Learning --> Mastered : "Assessment raises mastery"
-    Mastered --> Learning : "Lowered assessment"
-    NotStarted --> Archived : "Mark archived"
-    Learning --> Archived : "Mark archived"
-    Mastered --> Archived : "Mark archived"
+    [*] --> NotStarted
+    NotStarted --> Learning : "status: learning"
+    Learning --> Paused : "status: paused"
+    Paused --> Learning : "status: learning"
+    NotStarted --> Archived : "status: archived"
+    Learning --> Archived : "status: archived"
+    Paused --> Archived : "status: archived"
+    Archived --> Learning : "status: learning"
     Archived --> [*]
+```
+
+Only the four frontmatter `status` values above are persisted (`not_started`, `learning`, `paused`, `archived`). Adoption writes no status and a missing value loads as `not_started`; no command derives the status from review or assessment activity. The stage names in the table are descriptive, not status values: `palee review` and `palee assess` never write `status`, so a topic can be “Learning” by review history while its persisted status remains `not_started` (or whatever the author set); only a hand edit changes it. Mastery is a separate axis, not a status: `palee assess` (or a review that carries pillar scores forward) recomputes `topic_mastery`, and a topic counts as mastered when that score is at least 0.70.
+
+```mermaid
+flowchart LR
+    Below["topic_mastery < 0.70"] -->|"Assessment raises mastery"| AtOrAbove["topic_mastery ≥ 0.70"]
+    AtOrAbove -->|"Later assessment lowers mastery"| Below
 ```
 
 ## Daily Study Workflow
