@@ -181,7 +181,7 @@ The default threshold is imported from the engine as `MASTERY_THRESHOLD`, which 
 | Exactly `0` | `new` | No mastery detected |
 | Between `0` and `0.70` | `learning` | Some mastery, not yet mastered |
 | At or above `0.70` | `mastered` | Meets the mastery gate |
-| Below `0` or `NaN` | None | Matches no predicate; inputs are normalized upstream before bucketing |
+| Below `0` or `NaN` | None | Matches no predicate; the loader clamps stored `topic_mastery` to `[0, 1]` (invalid/NaN falls back to `0`) before the summary sees it |
 
 ```mermaid
 flowchart TD

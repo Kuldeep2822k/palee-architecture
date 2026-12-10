@@ -193,7 +193,7 @@ stateDiagram-v2
     Archived --> [*]
 ```
 
-Only the four frontmatter `status` values above are persisted (`not_started`, `learning`, `paused`, `archived`). Adoption writes no status and a missing value loads as `not_started`; no command derives the status from review or assessment activity. Mastery is a separate axis, not a status: `palee assess` (or a review that carries pillar scores forward) recomputes `topic_mastery`, and a topic counts as mastered when that score is at least 0.70.
+Only the four frontmatter `status` values above are persisted (`not_started`, `learning`, `paused`, `archived`). Adoption writes no status and a missing value loads as `not_started`; no command derives the status from review or assessment activity. The stage names in the table are descriptive, not status values: `palee review` and `palee assess` never write `status`, so a topic can be “Learning” by review history while its persisted status remains `not_started` (or whatever the author set); only a hand edit changes it. Mastery is a separate axis, not a status: `palee assess` (or a review that carries pillar scores forward) recomputes `topic_mastery`, and a topic counts as mastered when that score is at least 0.70.
 
 ```mermaid
 flowchart LR

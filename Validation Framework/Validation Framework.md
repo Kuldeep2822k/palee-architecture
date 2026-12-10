@@ -278,7 +278,7 @@ The planner:
 | `reset_review_fields` | `valid-review-fields` | Resets invalid SM-2 fields to adopt defaults without rewriting unchanged fields. Uses frontmatter update plus atomic write with OCC fingerprinting. |
 
 #### Repair Execution Order
-Derived-view rebuild → mastery recomputation → review-field reset. Conflicts within one step do not abort other steps. When the pass changed the vault, the CLI re-reads the written and conflicting notes, retries notes whose first read failed, and re-reads the session/memory snapshot when a derived-view rebuild was attempted or a memory/session read failed (`recollectAfterRepairs`), then re-validates so the final report reflects actual remaining issues.
+Derived-view rebuild → mastery recomputation → review-field reset. Conflicts within one step do not abort other steps. When the pass changed the vault, the CLI re-reads the written and conflicting notes, retries notes whose first read failed, and re-reads the session/memory snapshot when a derived-view rebuild was attempted or a memory/session read failed (`recollectAfterRepairs`), then re-validates. The final report is exact for those re-read notes; every other note keeps its first-pass snapshot, so a change made outside the repair pass after the first collection is not reflected.
 
 ```mermaid
 flowchart TD
