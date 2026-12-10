@@ -89,7 +89,8 @@ sequenceDiagram
   SM2-->>App: "Updated review state"
   App->>Chain: "Plan auto-chain or TOC chain"
   Chain-->>App: "Ordered predecessors"
-  App->>Storage: "Persist assessment, session, and frontmatter updates"
+  App-->>CLI: "Updates to persist"
+  CLI->>Storage: "atomicWrite(...)"
   Storage-->>CLI: "Result or error"
 ```
 
@@ -179,7 +180,7 @@ classDiagram
     +quarantineCyclicTopics(topics)
     +findCyclicSccNodes(topics)
     +getReadyTopics(topics)
-    +areDependenciesSatisfied(topic, topics, threshold)
+    +areDependenciesSatisfied(topic: TopicNode, topics, threshold)
     +getTopicDependencies(topic)
   }
 ```
@@ -254,7 +255,7 @@ This component reads a note’s own `## Prerequisites` section and extracts expl
 
 Behavior:
 - Only ATX headings matching a strict prerequisites trigger start a section.
-- Any heading closes the section.
+- Any heading closes the section, with one exception: a heading whose text is empty after masking — an inline-code span such as ``## `Basics` ``, an HTML comment, or no text at all — does not close it, so links beneath it are still scanned.
 - Task-list items are ignored.
 - Items containing negation, reversal, or disjunction cues are dropped.
 - Wikilinks and markdown link destinations are extracted.

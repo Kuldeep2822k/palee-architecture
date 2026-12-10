@@ -295,14 +295,14 @@ classDiagram
         +number practical
         +number debug
         +number feynman
-        +string assessed_at
+        +string? assessed_at
         +number interval_days
         +number repetition
         +number ease_factor
         +number lapses
-        +number last_quality
-        +string last_reviewed_at
-        +string due_at
+        +number? last_quality
+        +string? last_reviewed_at
+        +string? due_at
     }
 
     TopicNode <|-- LoadedTopic
