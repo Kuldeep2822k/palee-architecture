@@ -93,7 +93,7 @@ The test runner uses Node’s built-in test runner with TypeScript support via t
 flowchart TD
   Dev["Developer"]
   NPM["NPM Scripts"]
-  Runner["Node Test Runner<br/>--test (--test-concurrency=4 on full/coverage runs only)"]
+  Runner["Node Test Runner<br/>--test --test-concurrency=4"]
   TSX["tsx Loader"]
   BuiltCLI["Built CLI<br/>dist/bin/palee.js"]
   TSSource["TypeScript CLI Source<br/>bin/palee.ts"]
@@ -115,8 +115,8 @@ Execution paths (scripts as defined in `package.json`; counts from the full run 
 |---|---|---|---|
 | `npm test` | Yes | Every `test/**/*.test.ts` with four concurrent workers | 2,538 |
 | `npm run test:unit` | No | `test/storage-*`, `test/engine-*`, `test/types-*`, `test/ai-*`, `test/application-*`, `test/validation-*`, and `test/smoke.test.ts` | 1,276 |
-| `npm run test:fast` | Yes | CLI, AI, application, engine, storage, session, types, and validation suites, plus smoke, fault injection, property fuzz, stress concurrency, and the timezone matrix | not re-measured at `f8ce331` |
-| `npm run test:e2e` | Yes | Only files under `test/e2e` (no concurrency cap) | 169 static declarations across 8 files |
+| `npm run test:fast` | Yes | AI, application, engine, storage, types, and validation suites, plus `smoke` | not re-measured at `f8ce331` |
+| `npm run test:e2e` | Yes | Only files under `test/e2e`, with four concurrent workers (`--test-concurrency=4`) | 169 static declarations across 8 files |
 | `npm run test:fuzz` | Yes | `property-fuzz`, `stress-concurrency`, and the `challenger1-*` suites | not re-measured at `f8ce331` |
 | `npm run test:coverage` | Yes | The full suite wrapped in c8; the run fails below the global c8 floors (lines 96%, statements 96%, functions 93%, branches 88%) **or** below any per-directory floor in `coverage-floors.json`, which `scripts/check-coverage-floors.mjs` enforces after c8 | 2,538 (same glob as npm test) |
 
@@ -323,7 +323,7 @@ Coupling observations:
 - Shared test utilities reduce duplication across CLI and E2E suites.
 
 ## Performance Considerations
-- Test concurrency is capped at four workers only on the full (`npm test`) and coverage (`npm run test:coverage`) runs, balancing speed and resource usage; scoped scripts (e.g. `test:unit`) run uncapped.
+- Every test script passes `--test-concurrency=4`, so all runs execute at most four test files at once, balancing speed and resource usage.
 - Coverage runs increase memory limits because instrumentation adds overhead: `test:coverage` raises the Node heap cap to 8 GB (`--max-old-space-size=8192`).
 - CLI spawning has a cold-start cost under tsx; coverage mode accepts this cost to produce accurate coverage maps.
 - Fuzz and stress suites should be grouped separately because they can be expensive.

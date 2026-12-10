@@ -64,7 +64,7 @@ graph TB
 | Application module | Responsibility | Pure contract | Main consumers |
 |---|---|---|---|
 | `due-topics.ts` | Normalize due dates, compare null-first ordering, partition topics into elapsed reviews vs never-reviewed | No Commander, no process, no I/O | `next`, `plan`, `dashboard` read models |
-| `get-next-topics.ts` | Build actionable topic list, apply prerequisite gate, report blocked candidates | No I/O; consumes loaded topics and time | `palee next` CLI |
+| `get-next-topics.ts` | Build actionable topic list, apply prerequisite gate, report blocked candidates | No I/O; consumes loaded topics and time | `next` and `dashboard` (`getNextTopics`); `plan` (`findPrerequisiteBlocked`) |
 | `mastery-summary.ts` | Bucket mastery values into new, learning, mastered | No I/O | `plan`, `dashboard`, `progress` |
 | `record-assessment.ts` | Merge pillar scores, validate stored values, compute mastery delta, compute availability diff | No OCC, fs, Commander, process | `palee assess` CLI |
 | `record-review.ts` | Transition SM-2 state, compute due date, resolve pillar-based mastery, detect early review | No I/O, OCC, or process | `palee review` CLI |
@@ -294,7 +294,7 @@ The application layer has clear inward dependencies and outward callers.
 
 ```mermaid
 graph LR
-    App_Due["due-topics.ts"] --> Types["types.ts"]
+    App_Due["due-topics.ts"]
     App_Next["get-next-topics.ts"] --> Engine_Dependency["engine/dependency.ts"]
     App_Next --> Engine_Mastery["engine/mastery.ts"]
     App_Next --> App_Due
@@ -326,7 +326,7 @@ Potential risks:
 ## Performance Considerations
 - Due partitioning and mastery bucketing are linear scans and scale directly with input size.
 - Next-topic recommendation adds graph traversal proportional to dependency edges; expensive operations like cycle quarantine are bounded by the engine’s decomposition and enumeration logic.
-- Review and assessment computations are constant-time relative to topic count; they operate on a single note’s frontmatter.
+- Review and assessment update construction is constant-time relative to topic count; it operates on a single note’s frontmatter. The exception is `assessmentAvailabilityDiff`, which rebuilds the ready set before and after the change, so it is O(V+E) over the loaded topic graph.
 - Keeping heavy work in the engine and application layers avoids repeated filesystem access from presentation logic.
 - The CLI layer — the layer above the application layer — owns the surrounding I/O concerns: loading topics, session state, and concurrency protection (the fingerprint check and the atomic write). Application and engine functions receive already-loaded data and stay free of caching, locking, and process concerns.
 

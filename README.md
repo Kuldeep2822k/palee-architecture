@@ -6,7 +6,7 @@ Built and published with [VitePress](https://vitepress.dev/) to GitHub Pages at:
 **[https://kuldeep2822k.github.io/palee-architecture/](https://kuldeep2822k.github.io/palee-architecture/)**
 
 ## Related Sites & Repositories
-- **User Documentation Site**: [https://kuldeep2822k.github.io/cli/](https://kuldeep2822k.github.io/cli/)
+- **User Documentation Site**: [https://kuldeep2822k.github.io/PALEE/](https://kuldeep2822k.github.io/PALEE/)
 - **Main CLI Codebase**: [https://github.com/Kuldeep2822k/cli](https://github.com/Kuldeep2822k/cli)
 - **NPM Package**: [`@kuldeep2822k/palee`](https://www.npmjs.com/package/@kuldeep2822k/palee)
 

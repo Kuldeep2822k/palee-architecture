@@ -208,7 +208,7 @@ palee adopt [path]
 ```
 
 **Arguments**
-- `path`: Optional path to a markdown file or directory relative to the vault root. Omitting it scans according to the selected flags.
+- `path`: Path to a markdown file or directory relative to the vault root. It may be omitted only together with `--all`; a bare `palee adopt` is a usage error (exit 2), not a vault-wide scan.
 
 **Options**
 | Option | Description |
@@ -504,8 +504,9 @@ palee validate --fix --json
 - `0`: Valid or successfully repaired.
 - `2`: Missing or invalid vault path.
 - `3`: Validation failure.
-- `4`: OCC conflict during repair.
 - `5`: Unexpected runtime exception.
+
+`validate` never exits 4: a repair skipped because of an OCC conflict is reported in `repair_conflicts`, and the run still exits 3 if an error remains (0 if the repair cleared it).
 
 ### `roadmap`
 Import deterministic learning roadmaps from YAML or Markdown.

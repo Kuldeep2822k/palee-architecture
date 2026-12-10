@@ -36,7 +36,7 @@ This document explains how to use PALEE’s `palee assess` command and the four-
 - How pillar scores combine into a single `topic_mastery` value.
 - How mastery gates downstream topics at the 0.70 threshold.
 - How assessments interact with SM-2 spaced repetition through `assessed_at`.
-- All CLI options for recording assessments, including pillar scores, confidence-like modifiers, timestamps, preview behavior, and concurrency safety.
+- All CLI options for recording assessments — the four pillar scores, `--force`, and the `--dry-run` preview — plus the automatic `assessed_at` timestamp and concurrency safety.
 - Best practices for consistent scoring and interpreting mastery results.
 - Workflows for daily review sessions, post-learning assessments, and periodic re-evaluation.
 - Integration with the session management system and the storage model used by PALEE.
@@ -247,12 +247,7 @@ erDiagram
     string due_at
   }
 
-  DEPENDENCY {
-    string source_id FK
-    string target_id FK
-  }
-
-  TOPIC ||--o{ DEPENDENCY : "has_prerequisites"
+  TOPIC ||--o{ TOPIC : "depends_on"
 ```
 
 ### Concurrency and Safety

@@ -388,7 +388,7 @@ All canonical data models are declared in a single module, `src/types.ts`. `Topi
 
 > **Caveat:** `Topic` (with its nested `Assessment` and `Review`) and the in-memory `Session` union are Phase-2-reserved schemas, not the runtime shapes — see the caveat in the Introduction. The runtime contracts are flat frontmatter normalized into `TopicNode` / `LoadedTopic`, and `SessionRecord` for sessions.
 
-No other module owns a *domain* model definition; loader/read shapes (`LoadedSession`, `LoadedTopic`) live with their loaders — for example, `src/storage/sessions.ts` defines `MemoryReadError`, `LoadedSession`, and `SessionIndexRead`, and `src/storage/memory.ts` defines `HotMemoryRead`. The storage loader converts flat on-disk frontmatter into these shapes (see Detailed Component Analysis), the engines compute over them, and the validation rules inspect raw frontmatter against the same contracts. The class diagram below shows the field-level layout; the companion pages in this section (Topic Entity, Assessment Model, Review Model, Session Types and Lifecycle, Configuration and CLI Option Types) document each model individually.
+No other module owns a *domain* model definition; loader/read shapes (`LoadedSession`, `LoadedTopic`) live with their loaders — for example, `src/storage/sessions.ts` defines `MemoryReadError`, `LoadedSession`, and `SessionIndexRead`, and `src/storage/hot-index.ts` defines `HotMemoryRead`, which `src/storage/memory.ts` re-exports. The storage loader converts flat on-disk frontmatter into these shapes (see Detailed Component Analysis), the engines compute over them, and the validation rules inspect raw frontmatter against the same contracts. The class diagram below shows the field-level layout; the companion pages in this section (Topic Entity, Assessment Model, Review Model, Session Types and Lifecycle, Configuration and CLI Option Types) document each model individually.
 
 ```mermaid
 classDiagram
@@ -450,7 +450,7 @@ classDiagram
     class CompletedSessionRecord {
         +string status
         +string ended_at
-        +number duration_minutes
+        +number? duration_minutes
     }
 
     class DraftSessionRecord {
@@ -557,7 +557,7 @@ flowchart TD
 ```
 
 ## Dependency Analysis
-The dependency direction is one-way: every layer points at the type module, and `src/types.ts` imports nothing from the engine, storage, application, or validation layers. The mastery engine is self-contained arithmetic over the four pillar numbers — it has no imports at all. The SM-2 engine imports only the `Review` type (plus a shared diagnostic formatter from the validation rules). The storage loader builds on the type module — which also hosts the normalizer helpers (`normalizeDifficulty`, `normalizeAssessedAt`, `normalizeDependsOnSource`) — and on storage-internal helpers for frontmatter parsing, vault walking, and caching. The application builders sit on top: `record-review` calls the SM-2 and mastery engines, and `record-assessment` calls the mastery and dependency engines. The validation rules depend on the shared validation contracts (`src/validation/types.ts`) and inspect raw frontmatter and loader-produced shapes; they never write. Because no layer imports upward, a model can be changed in exactly one place.
+The dependency direction is one-way: every layer points at the type module, and `src/types.ts` imports nothing from the engine, storage, application, or validation layers. The mastery engine is self-contained arithmetic over the four pillar numbers — it has no imports at all. The SM-2 engine imports only the `Review` type (plus `formatDiagnosticValue` from the layer-free `src/diagnostic-value.ts`). The storage loader builds on the type module — which also hosts the normalizer helpers (`normalizeDifficulty`, `normalizeAssessedAt`, `normalizeDependsOnSource`) — and on storage-internal helpers for frontmatter parsing, vault walking, and caching. The application builders sit on top: `record-review` calls the SM-2 and mastery engines, and `record-assessment` calls the mastery and dependency engines. The validation rules depend on the shared validation contracts (`src/validation/types.ts`) and inspect raw frontmatter and loader-produced shapes; they never write. Because no layer imports upward, a model can be changed in exactly one place.
 
 ```mermaid
 graph LR

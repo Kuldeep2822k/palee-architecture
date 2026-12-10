@@ -78,7 +78,7 @@ graph TB
   Collect --> Scanner["Note scanner<br/>storage/scanner"]
   Collect --> Sessions["Session reader<br/>storage/sessions"]
   Collect --> Memory["Hot memory reader<br/>storage/memory"]
-  Runner --> Rules["Registered rules<br/>src/validation/rules/*"]
+  Catalog --> Rules["Registered rules<br/>src/validation/rules/*"]
   CLI --> Catalog["Canonical rule catalog<br/>src/validation/index.ts"]
   Rules --> Shared["Shared predicates<br/>src/validation/managed-note.ts"]
 ```
@@ -116,11 +116,11 @@ classDiagram
     +string ruleId
     +ValidationSeverity severity
     +string message
-    +string file
-    +string topicId
-    +string sessionId
-    +string field
-    +Record~string, unknown~ details
+    +string? file
+    +string? topicId
+    +string? sessionId
+    +string? field
+    +Record~string, unknown~? details
   }
 
   class ValidationContext {

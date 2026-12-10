@@ -51,7 +51,7 @@ graph TB
   end
 
   subgraph "Storage"
-    SD["src/storage/dependencies.ts"]
+    SD["src/storage/dependencies.ts<br/>leaf normalizer, no imports"]
   end
 
   subgraph "Application"
@@ -63,10 +63,9 @@ graph TB
     VNC["src/validation/rules/no-dependency-cycle.ts"]
   end
 
-  T --> D
-  M --> D
-  SD --> T
-  D --> GNT
+  D --> T
+  D --> M
+  GNT --> D
   GNT --> DT
   VNC --> D
 ```

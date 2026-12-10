@@ -378,7 +378,7 @@ Edge-case performance risks:
 
 | Situation | Behavior | Resolution |
 |---|---|---|
-| Incomplete assessment | Only provided pillars are used; unsupplied pillars are read from the note. Missing pillars stay missing and do not become zero. | Supply missing pillars explicitly if you intend to assess them. |
+| Incomplete assessment | Only provided pillars are used; unsupplied pillars are read from the note. A pillar absent from both is not written back, but it enters `computeTopicMastery` as 0 and the divisor stays 5. | Supply missing pillars explicitly if you intend to assess them. |
 | Mixed quality scores | Each pillar is independently normalized and weighted. | Verify each pillar’s intended value; remember Feynman contributes double. |
 | Transition states between mastery levels | Mastery is a precise floating-point value rounded to four decimals. Small changes can cross `0.7`. | Treat `0.7` as the exact prerequisite gate; display exact values in diagnostics. |
 | All pillars omitted | Mastery remains zero unless an existing value is preserved by precedence logic. | Do not mint absent pillars as zero. |

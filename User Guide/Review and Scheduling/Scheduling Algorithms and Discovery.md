@@ -135,7 +135,7 @@ Command-line parameters affecting scheduling behavior:
 | `--json` or `PALEE_JSON` | Emit machine-readable JSON including `status` and `blocked` |
 | Vault configuration | Determines which vault is scanned |
 
-The command does not itself compute intervals; it reads already-scheduled review state and lets the engine update it during assessments.
+The command does not itself compute intervals; it reads already-scheduled review state, and `palee review` is what updates that state through the SM-2 engine. `palee assess` writes `topic_mastery` and `assessed_at`, never the schedule.
 
 ## Architecture Overview
 The end-to-end flow for discovering the next topic is:
