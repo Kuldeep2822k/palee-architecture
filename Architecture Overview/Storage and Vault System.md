@@ -83,7 +83,7 @@ sequenceDiagram
     participant Caller as "Caller"
     participant API as "Storage API<br/>index.ts"
     participant Walker as "Vault Walker"
-    participant Scanner as "Scanner"
+    participant Frontmatter as "Frontmatter Parser<br/>frontmatter.ts"
     participant Loader as "Loader"
     participant Cache as "File Cache"
     participant FS as "Filesystem"
@@ -98,8 +98,8 @@ sequenceDiagram
       Loader-->>Caller: topics[]
     else cache miss
       Loader->>FS: stat + read file
-      Loader->>Scanner: parseFrontmatter(content)
-      Scanner-->>Loader: frontmatter + diagnostics
+      Loader->>Frontmatter: parseFrontmatter(content)
+      Frontmatter-->>Loader: frontmatter + body
       Loader->>Loader: normalize fields
       Loader->>Cache: set(filePath, topic, fingerprint)
       Loader-->>Caller: topics[]

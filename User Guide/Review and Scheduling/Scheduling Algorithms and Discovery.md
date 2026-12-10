@@ -120,7 +120,7 @@ The CLI command loads configuration, validates the vault path, loads topics, cal
 
 Key behaviors:
 
-- When no topics are due, the status is `ready`, `blocked`, or `nothing_due`.
+- The status is `ready` when an actionable topic exists; otherwise it is `blocked` when candidates are withheld, or `nothing_due`.
 - In JSON mode, the output exposes `next`, `due_count`, `total_topics`, `status`, and `blocked`.
 - In `--all` mode, all actionable topics are listed instead of just the first recommendation.
 - Human-readable output names blocked topics when some candidates were withheld.

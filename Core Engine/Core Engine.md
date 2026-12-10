@@ -179,7 +179,7 @@ classDiagram
     +quarantineCyclicTopics(topics)
     +findCyclicSccNodes(topics)
     +getReadyTopics(topics)
-    +areDependenciesSatisfied(topicId, topics)
+    +areDependenciesSatisfied(topic, topics, threshold)
     +getTopicDependencies(topic)
   }
 ```
