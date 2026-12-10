@@ -160,7 +160,7 @@ In JSON mode, `next` can return:
 - `due_topics`: Full list of actionable topics with `--all`.
 - `total_topics`: Count of loaded topics.
 - `status`: One of `ready`, `blocked`, or `nothing_due`.
-- `blocked`: Topics that are actionable but withheld because prerequisites are unmet.
+- `blocked`: Due topics withheld because a prerequisite is unmet; each entry names its blockers in `waiting_on`.
 
 Each topic includes identifiers, title, path, due date, mastery, repetition, and sometimes difficulty or status depending on context.
 

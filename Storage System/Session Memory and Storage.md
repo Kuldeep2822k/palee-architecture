@@ -38,7 +38,7 @@ The implementation combines in-memory operations with filesystem persistence usi
 The session memory subsystem spans two main layers:
 - **CLI layer** (`src/cli/session.ts`): user-facing commands `start`, `end`, `draft`, and `list`.
 - **Storage layer** (`src/storage/hot-index.ts`, `sessions.ts`, `drafts.ts`, `palee-dirs.ts`): hot-memory derivation and rebuilds, session-note I/O, draft checkpoints and recovery, and resolution of the `.palee/` directory layout.
-  `src/storage/memory.ts` is a 69-line compatibility facade that re-exports `hot-index.ts`, `sessions.ts` and `drafts.ts`; it owns no logic of its own. `palee-dirs.ts` is a shared internal dependency of those modules and is not re-exported by the facade.
+  `src/storage/memory.ts` is a 70-line compatibility facade that re-exports `hot-index.ts`, `sessions.ts` and `drafts.ts`; it owns no logic of its own. `palee-dirs.ts` is a shared internal dependency of those modules and is not re-exported by the facade.
 
 ```mermaid
 graph TB
@@ -112,14 +112,16 @@ sequenceDiagram
     User->>CLI: palee session start
     CLI->>CLI: resolve topic
     CLI->>FS: check hot.md existence
-    alt missing
-        CLI->>Storage: rebuildHotAndIndex()
-        Storage->>FS: scan sessions/
-        Storage->>FS: write hot.md
-        Storage->>FS: write index.md
-    end
     CLI->>Storage: readHotMemory()
-    CLI->>Storage: updateHotMemory()
+    alt missing
+        CLI->>Storage: deriveHotState()
+        Storage->>FS: scan sessions/
+    else corrupt or schema-invalid
+        CLI->>Storage: resetHotMemory()
+        CLI->>Storage: deriveHotState()
+        Storage->>FS: scan sessions/
+    end
+    CLI->>Storage: updateHotMemory() (single write)
     CLI->>Storage: writeActiveSession()
     CLI-->>User: session started
 ```
@@ -156,7 +158,7 @@ flowchart TD
     Start(["session start"]) --> CheckDrafts["Check for Unconfirmed Drafts"]
     CheckDrafts --> ResolveTopic["Resolve Active Topic"]
     ResolveTopic --> MissingHot{"hot.md Missing?"}
-    MissingHot -->|Yes| Rebuild["Rebuild Hot Memory and Index"]
+    MissingHot -->|Yes| Rebuild["Derive Hot State from Sessions"]
     MissingHot -->|No| ValidateHot["Read and Classify Hot Memory"]
     ValidateHot --> Corrupt{"Corrupt or Invalid Schema?"}
     Corrupt -->|Yes| ResetHot["Reset and Rebuild Hot Memory"]

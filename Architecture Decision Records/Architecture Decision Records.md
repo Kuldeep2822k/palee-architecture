@@ -220,7 +220,8 @@ sequenceDiagram
     participant Output as "stdout/stderr"
 
     CLI->>Collect: "Scan vault once"
-    Collect-->>Runner: "Collected notes"
+    Collect-->>CLI: "ValidationContext"
+    CLI->>Runner: "runRules(context, VALIDATION_RULES)"
     Runner->>Runner: "Apply rules deterministically"
     Runner-->>Format: "Diagnostics"
     Format-->>Output: "Human or JSON diagnostics"
@@ -286,7 +287,7 @@ classDiagram
 
     class DependencyEngine {
         +detectCycle() string[]|null
-        +getReadyTopics(topics, threshold) Topic[]
+        +getReadyTopics(topics, threshold) TopicNode[]
         +validateDependencyGraph(topics) ValidationResult
     }
 

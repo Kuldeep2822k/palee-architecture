@@ -329,7 +329,7 @@ palee dashboard --json
 
 Validation rules:
 
-- A missing topic query exits with a usage error.
+- A `--topic` query that matches nothing exits with a usage error; omitting `--topic` reports the aggregate.
 - An ambiguous topic query lists matching IDs and exits with a usage error.
 
 Example invocations:

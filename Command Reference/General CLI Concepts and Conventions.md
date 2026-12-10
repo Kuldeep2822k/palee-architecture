@@ -123,9 +123,9 @@ sequenceDiagram
     participant Hook as "preAction/postAction hooks"
     participant Handler as "Command handler"
 
-    User->>Commander: palee <command> [options]
-    Commander->>Entry: parseAsync(argv)
-    Entry->>Hook: preAction(command)
+    User->>Entry: palee <command> [options]
+    Entry->>Commander: parseAsync(argv)
+    Commander->>Hook: preAction(command)
     Hook->>Hook: Capture parsed --json flag
     Hook->>Handler: Execute action
     Handler-->>Hook: Return normally or throw

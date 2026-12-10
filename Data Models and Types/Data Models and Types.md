@@ -414,11 +414,11 @@ classDiagram
         +number palee_schema
         +string palee_id
         +string topic
-        +string track
+        +string? track
         +string status
         +Difficulty difficulty
-        +string[] dependencies
-        +string[] depends_on
+        +string[]? dependencies
+        +string[]? depends_on
         +Assessment assessment
         +Review review
     }

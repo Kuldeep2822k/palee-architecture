@@ -59,6 +59,8 @@ graph TB
     CLI --> App["Application Layer<br/>Pure use cases"]
     App --> Engine["Engine Layer<br/>SM-2, mastery, dependency graph"]
     App --> Storage["Storage Layer<br/>Vault, frontmatter, locks, sessions"]
+    CLI --> Engine
+    CLI --> Storage
     CLI --> Validation["Validation Layer<br/>Rules and reports"]
     Storage --> Types
     Engine --> Types
@@ -210,8 +212,10 @@ The layering rule is stated in full in the Dependency Analysis section of Archit
 ```mermaid
 graph LR
     CLI["CLI Layer"] --> APP["Application Layer"]
-    APP --> ENG["Engine Layer"]
-    APP --> STG["Storage Layer"]
+    CLI --> ENG["Engine Layer"]
+    CLI --> STG["Storage Layer"]
+    APP --> ENG
+    APP --> STG
     CLI --> VAL["Validation Layer"]
     VAL --> STG
     STG --> ENG
@@ -336,6 +340,8 @@ graph TD
     CLIFiles --> AppUseCases["Application use cases"]
     AppUseCases --> EngineBarrel["src/engine/index.ts"]
     AppUseCases -->|type-only TopicMetadata| StorageBarrel["src/storage/index.ts"]
+    CLIFiles --> EngineBarrel
+    CLIFiles --> StorageBarrel
     EngineBarrel --> Sm2["src/engine/sm2.ts"]
     EngineBarrel --> Mastery["src/engine/mastery.ts"]
     EngineBarrel --> Dependency["src/engine/dependency.ts"]

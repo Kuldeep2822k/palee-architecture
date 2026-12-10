@@ -155,16 +155,23 @@ The assessment score-to-multiplier relationship is therefore indirect: scores co
 
 ```mermaid
 stateDiagram-v2
-  [*] --> New
-  New --> Learning : "First successful review"
-  Learning --> EarlyExpert : "Second successful review"
-  EarlyExpert --> Expert : "Third+ successful review"
-  Learning --> Failed : "Quality < 3"
-  EarlyExpert --> Failed : "Quality < 3"
-  Expert --> Failed : "Quality < 3"
-  Failed --> New : "Reset repetition and interval"
-  Failed --> Learning : "Next successful review"
+  state "repetition = 0" as Rep0
+  state "repetition = 1" as Rep1
+  state "repetition = 2" as Rep2
+  state "repetition >= 3" as Rep3
+  state "lapse (repetition reset)" as Lapse
+  [*] --> Rep0
+  Rep0 --> Rep1 : "First successful review"
+  Rep1 --> Rep2 : "Second successful review"
+  Rep2 --> Rep3 : "Third+ successful review"
+  Rep1 --> Lapse : "Quality < 3"
+  Rep2 --> Lapse : "Quality < 3"
+  Rep3 --> Lapse : "Quality < 3"
+  Lapse --> Rep0 : "Reset repetition and interval"
+  Lapse --> Rep1 : "Next successful review"
 ```
+
+The diagram is conceptual: `src/engine/sm2.ts` persists `repetition`, `interval_days`, `ease_factor`, and `lapses`, and branches on the repetition count. There is no stored state field, so the nodes are repetition branches rather than a persisted enum.
 
 ### Edge Cases and Boundary Conditions
 
