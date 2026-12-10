@@ -202,11 +202,11 @@ classDiagram
     +string ruleId
     +ValidationSeverity severity
     +string message
-    +string file
-    +string topicId
-    +string sessionId
-    +string field
-    +Record~string, unknown~ details
+    +string? file
+    +string? topicId
+    +string? sessionId
+    +string? field
+    +Record~string, unknown~? details
   }
 
   ValidationRule --> ValidationContext : "inspects"

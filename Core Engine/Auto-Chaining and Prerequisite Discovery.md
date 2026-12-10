@@ -45,7 +45,9 @@ Auto-chaining lives across the engine, storage, validation, documentation, and t
 ```mermaid
 graph TB
   subgraph "Engine"
-    AC["auto-chain.ts<br/>Tier-0 hygiene planner"]
+    AC["auto-chain.ts<br/>Chain composer"]
+    TN["tier0-hygiene.ts<br/>Tier-0 classifier"]
+    TC["toc-chain.ts<br/>TOC tier planner"]
     LO["lesson-order.ts<br/>Base planner and ordering"]
     EWL["wikilinks.ts<br/>Wikilink parsing"]
     MM["markup-masking.ts<br/>Fence and comment masking"]
@@ -69,9 +71,11 @@ graph TB
   end
 
   AC --> LO
+  AC --> TN
   AC --> EWL
   AC --> MM
   PT --> AC
+  PT --> TC
   WL --> AC
   ADR11 --> AC
   ADR12 --> PT

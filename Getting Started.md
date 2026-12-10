@@ -67,7 +67,7 @@ Later upgrades use:
 palee update
 ```
 
-The update command delegates to your installed `npm`, uses your normal global registry configuration, and does not open a network connection itself. When running interactively, PALEE may print at most one update notice per day; set `PALEE_NO_UPDATE_CHECK=1` to silence it.
+The update command delegates to your installed `npm`, uses your normal global registry configuration, and does not open a network connection itself. When running interactively, PALEE checks for a newer release at most once per 24 hours and announces it at most once per published version; set `PALEE_NO_UPDATE_CHECK=1` to silence it.
 
 ## Vault-Based Learning Model
 PALEE treats your Obsidian vault as the source of truth for learning content. A topic is:

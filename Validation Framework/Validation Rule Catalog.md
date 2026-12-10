@@ -71,7 +71,7 @@ graph TB
 
   subgraph "Rule Catalog"
     Catalog["index.ts<br/>VALIDATION_RULES"]
-    Parse["parse-frontmatter.ts"]
+    Parse["parse-frontmatter.ts<br/>parse-frontmatter + read-failure"]
     Kind["valid-managed-note-kind.ts"]
     Schema["valid-palee-schema.ts"]
     TopicId["valid-topic-id-format.ts"]

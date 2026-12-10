@@ -41,7 +41,7 @@ export default defineConfig({
       { text: 'Core Engine', link: '/Core Engine/Core Engine' },
       { text: 'Storage', link: '/Storage System/Storage System' },
       { text: 'Validation', link: '/Validation Framework/Validation Framework' },
-      { text: 'User Docs (cli)', link: 'https://kuldeep2822k.github.io/cli/' },
+      { text: 'User Docs', link: 'https://kuldeep2822k.github.io/PALEE/' },
       { text: 'GitHub (cli)', link: 'https://github.com/Kuldeep2822k/cli' }
     ],
 

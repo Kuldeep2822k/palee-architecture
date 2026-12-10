@@ -90,9 +90,9 @@ classDiagram
         +number repetition
         +number ease_factor
         +number lapses
-        +number last_quality
-        +string last_reviewed_at
-        +string due_at
+        +number|null last_quality
+        +string|null last_reviewed_at
+        +string|null due_at
     }
 
     Topic --> Review : "has"

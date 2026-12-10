@@ -16,8 +16,8 @@ hero:
       text: Storage System
       link: /Storage System/Storage System
     - theme: alt
-      text: User Documentation (CLI)
-      link: https://kuldeep2822k.github.io/cli/
+      text: User Documentation
+      link: https://kuldeep2822k.github.io/PALEE/
 
 features:
   - icon: 🧠
@@ -44,7 +44,7 @@ features:
 
 This site hosts the deep technical reference manual and architectural specifications for **PALEE** (`@kuldeep2822k/palee`). 
 
-- For user-facing guides, CLI commands, and quickstart tutorials, visit the [PALEE CLI Documentation](https://kuldeep2822k.github.io/cli/).
+- For user-facing guides, CLI commands, and quickstart tutorials, visit the [PALEE CLI Documentation](https://kuldeep2822k.github.io/PALEE/).
 - For source code, issues, and releases, visit the [Kuldeep2822k/cli GitHub Repository](https://github.com/Kuldeep2822k/cli).
 
 ### Key Architectural Subsystems

@@ -66,7 +66,7 @@ This section summarizes the core types and primitives that power topic discovery
 | `depends_on` | Prerequisite topic IDs. | Prerequisite gating and dependency traversal. |
 | `depends_on_source` | Origin of dependency edges. | Advisory edges (`toc`, `tie`) do not gate readiness. |
 | `topic_mastery` | Computed mastery score from 0.0 to 1.0. | Readiness threshold, progress reports, and mastery-level filtering. |
-| `status` | Learning lifecycle state. | Exclude archived topics; group new, learning, paused, mastered states. |
+| `status` | Learning lifecycle state. | Values are `not_started`, `learning`, `paused`, and `archived`. Mastery buckets (`new`, `learning`, `mastered`) are derived from `topic_mastery`, not from this field. |
 | `due_at` | Next review timestamp. | Compute due vs. never-reviewed vs. upcoming reviews. |
 | `repetition` | SM-2 repetition count. | Prioritize newer learners or analyze review history. |
 | `difficulty` | Optional difficulty classification. | Secondary sort or session planning hints. |

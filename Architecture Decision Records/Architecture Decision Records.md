@@ -59,7 +59,7 @@ graph TB
 ```
 
 ## ADR Index
-The repository records 38 ADRs in `docs/adr/`, numbered ADR-0001 through ADR-0038. The titles and statuses below are taken from each record itself; statuses use the vocabulary defined in `docs/adr/README.md`. 36 records are Accepted. Two remain Proposed and unimplemented: ADR-0013 and ADR-0028.
+The repository records 39 ADRs in `docs/adr/`, numbered ADR-0001 through ADR-0039. The titles and statuses below are taken from each record itself; statuses use the vocabulary defined in `docs/adr/README.md`. 37 records are Accepted. Two remain Proposed and unimplemented: ADR-0013 and ADR-0028.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -98,9 +98,10 @@ The repository records 38 ADRs in `docs/adr/`, numbered ADR-0001 through ADR-003
 | ADR-0033 | The Update Command and Its npm Child Process | Accepted |
 | ADR-0034 | Reclaiming a Killed Writer's Temporary File, Bounded to the Target It Belongs To | Accepted (amends ADR-0005) |
 | ADR-0035 | `--fix` Mastery Repair and Partial Pillar Eligibility | Accepted (2026-10-22; amends ADR-0008) |
-| ADR-0036 | Bounded Lock Acquisition — A Non-Empty Lockdir Is Not a Retry Signal | Accepted |
+| ADR-0036 | Bounded Lock Acquisition — A Non-Empty Lockdir Is Not a Retry Signal | Accepted (amended by ADR-0039) |
 | ADR-0037 | Manifest Values Reach the Shell as Data, Never as Interpolation | Accepted |
 | ADR-0038 | Draft Checkpoint Retirement — Session-Scoped, Lock-Guarded, Fingerprint-Versioned | Accepted (2026-11-29) |
+| ADR-0039 | A Persistent Lock Handle Is a Conflict, Not an Unexpected Error | Accepted (amends ADR-0036) |
 
 ## Core Components
 PALEE’s architecture is defined more by its layers and boundaries than by large class hierarchies. The most important components for this documentation are:
@@ -284,14 +285,14 @@ classDiagram
     }
 
     class DependencyEngine {
-        +detectCycle() string|null
+        +detectCycle() string[]|null
         +getReadyTopics(topics, threshold) Topic[]
         +validateDependencyGraph(topics) ValidationResult
     }
 
     class Mastery {
         +threshold number
-        +computeTopicMastery() number|null
+        +computeTopicMastery() number
     }
 
     DependencyEngine --> Topic : "reads"

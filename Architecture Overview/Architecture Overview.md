@@ -53,7 +53,7 @@ The high-level design principles are:
 - Deterministic core: engine algorithms produce identical outputs for identical inputs and avoid I/O.
 
 ## Project Structure
-The repository root separates the executable entry point, runtime source, documentation, planning artifacts, architecture models, tests, examples, and release scripts. The runtime package is published as `@kuldeep2822k/palee`, ships compiled JavaScript under `dist`, and exposes a `palee` binary.
+The repository root separates the executable entry point, runtime source, documentation, planning artifacts, tests, examples, and release scripts. The runtime package is published as `@kuldeep2822k/palee`, ships compiled JavaScript under `dist`, and exposes a `palee` binary.
 
 ```text
 cli/
@@ -69,7 +69,6 @@ cli/
 │   ├── validation/       Vault audit framework: collector, ordered rule catalog, formatters
 │   └── ai/               Optional AI provider boundary; the only module that opens network sockets
 ├── docs/                 Numbered documentation set (01-09) plus adr/ with the decision records
-├── architecture/         Architecture model (Structurizr DSL), dependency graphs, audit evidence
 ├── planning/             Phase specifications and the invariant catalog (INV-01 and onward)
 ├── test/                 Node test runner suites: unit, integration, e2e, and fuzz coverage
 ├── examples/             Sample vault notes used by documentation and tests
@@ -274,14 +273,14 @@ flowchart TD
     Sessions["sessions.ts"]
 
     Vault --> Walker
-    Walker --> Scanner
-    Walker --> Loader
+    Scanner --> Walker
+    Loader --> Walker
     Loader --> Frontmatter
     Loader --> Cache
     AtomicWrite --> Frontmatter
     AtomicWrite --> Lock
     AtomicWrite --> Containment
-    Sessions --> Memory
+    Memory --> Sessions
 ```
 
 ### Validation Layer
@@ -322,7 +321,7 @@ flowchart TD
 ## Dependency Analysis
 The dependency direction is intentionally restrictive:
 
-- CLI depends on application, validation, shared types, and configuration helpers, plus the storage error guards and the AI ProviderError type. The exit-code mapper centralizes the policy, but three handlers (`validate.ts`, `adopt-undo.ts`, `roadmap-import.ts`) still call `isConflictError` directly.
+- CLI depends on application, validation, engine, and storage modules, shared types, and configuration helpers, plus the storage error guards and the AI ProviderError type. Handlers import engine modules directly (`review.ts` → SM-2, `adopt.ts` → mastery and topic-id) and storage modules directly (the `adopt*` family → pattern matcher, source-cap, dependencies), so the application layer is the usual path rather than the only one. The exit-code mapper centralizes the policy, but three handlers (`validate.ts`, `adopt-undo.ts`, `roadmap-import.ts`) still call `isConflictError` directly.
 - Application depends on engine and storage.
 - Validation depends on storage reads, shared types, and engine modules (`dependency`, `mastery`, `topic-id`, `topic-scaffold`).
 - Engine depends primarily on shared types and pure algorithm modules. It takes no dependency on the validation layer: `src/engine/sm2.ts` imports `formatDiagnosticValue` from the neutral `src/diagnostic-value.ts`, which was moved out of `src/validation/rules/` so the engine stays layer-free.
@@ -334,8 +333,10 @@ graph LR
     CLI["CLI"] --> Application["Application"]
     CLI --> Validation["Validation"]
     CLI --> Types["Types"]
-    Application --> Engine["Engine"]
-    Application --> Storage["Storage"]
+    CLI --> Engine
+    CLI --> Storage
+    Application --> Engine
+    Application --> Storage
     Validation --> Storage
     Validation --> Types
     Validation --> Engine

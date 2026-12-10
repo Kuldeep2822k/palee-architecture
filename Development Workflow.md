@@ -6,7 +6,7 @@
 - [tsconfig.json](https://github.com/Kuldeep2822k/cli/blob/main/tsconfig.json)
 - [eslint.config.mjs](https://github.com/Kuldeep2822k/cli/blob/main/eslint.config.mjs)
 - [.c8rc.json](https://github.com/Kuldeep2822k/cli/blob/main/.c8rc.json)
-- [agent.md](https://github.com/Kuldeep2822k/cli/blob/main/agent.md)
+- [AGENTS.md](https://github.com/Kuldeep2822k/cli/blob/main/AGENTS.md)
 - [README.md](https://github.com/Kuldeep2822k/cli/blob/main/README.md)
 - [bin/palee.ts](https://github.com/Kuldeep2822k/cli/blob/main/bin/palee.ts)
 - [scripts/pack-package.js](https://github.com/Kuldeep2822k/cli/blob/main/scripts/pack-package.js)
@@ -118,7 +118,7 @@ This loop ensures the change passes strict TypeScript, ESLint, the full test sui
 | `prepublishOnly` | Builds before publishing | Ensures distribution matches source |
 | `test` | Runs all tests with concurrency 4 | Uses Node’s built-in test runner with `tsx` |
 | `test:unit` | Runs core unit-style suites | Storage, engine, types, AI, application, validation, smoke |
-| `test:fast` | Faster subset of CLI, engine, fault injection, fuzz, session, storage, stress, timezone, and type tests | Useful during iteration |
+| `test:fast` | Faster subset: AI, application, engine, storage, types, and validation suites plus `smoke` | Useful during iteration |
 | `test:e2e` | Runs end-to-end tests under `test/e2e/` | Full feature scenarios |
 | `test:fuzz` | Runs property fuzzing and stress tests | Includes challenger and concurrency suites |
 | `test:coverage` | Runs full test suite under c8 | Applies coverage thresholds |
@@ -247,10 +247,11 @@ It includes:
 | `test-matrix` | Runs coverage tests across Node 22.x and 24.x on Ubuntu, Windows, and macOS, plus Node 26.x on Ubuntu only |
 | `engines-floor-smoke` (Built Artifact on the Declared Node Floor) | Runs the built bundle on the `engines.node` floor version read from `package.json` |
 | `smoke-install` | Packs the package, verifies tarball contents, installs globally, checks version, runs `--help`, and executes an isolated smoke test |
+| `lock-conflicts` | Builds the production bundle and runs the isolated lock-conflict suite (`npm run test:lock-conflicts`), which spawns real processes and is not retried |
 | `commit-history-typecheck` | Typechecks every commit since the merge base with `main`; pull requests only — skipped on pushes to `main` and tag runs. CI runs `node scripts/verify-history.js --base origin/main` (the bare `npm run verify:history` defaults to the local `main`, which may not exist in a fresh clone) |
 | Changed-code coverage check | On pull requests, requires at least 50% changed-file coverage using diff-cover |
 
-Concurrency groups prevent duplicate CI runs from overlapping, and non-main branches cancel in-progress duplicates. A `ci-success` job waits on all six jobs (`quality-check`, `commit-history-typecheck`, `docs-check`, `test-matrix`, `smoke-install`, `engines-floor-smoke`) and fails the run if any of them fails or is cancelled.
+Concurrency groups prevent duplicate CI runs from overlapping, and non-main branches cancel in-progress duplicates. A `ci-success` job waits on all seven jobs (`quality-check`, `commit-history-typecheck`, `docs-check`, `test-matrix`, `smoke-install`, `engines-floor-smoke`, `lock-conflicts`) and fails the run if any of them fails or is cancelled.
 
 ### Documentation Deployment
 `.github/workflows/deploy-docs.yml` builds and deploys VitePress documentation to GitHub Pages on pushes to `main` that touch `docs/**`, the workflow file, `package.json`, `package-lock.json`, or `docs/package.json` (and on manual `workflow_dispatch`). It:

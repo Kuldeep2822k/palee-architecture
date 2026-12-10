@@ -174,7 +174,8 @@ Observed patterns:
 
 - ADR-0001 and ADR-0004 use a simple accepted status.
 - ADR-0005 includes an amendment line after the accepted status.
-- ADR-0036 uses the accepted status without amendment or supersession.
+- ADR-0036 also carries an amendment line, `Amended by ADR-0039`.
+- ADR-0033 uses the accepted status without amendment or supersession.
 
 Best practice:
 
