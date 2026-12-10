@@ -165,7 +165,7 @@ palee config [action] [value]
 
 **Arguments**
 - `action`: One of `show`, `set-vault`, `set-provider`, `set-base-url`, `set-api-key`, `unset-api-key`, `test-connection`, `set-model`.
-- `value`: Required for `set-*` actions. Never include the API key value directly.
+- `value`: Required for `set-vault`, `set-provider`, `set-base-url`, and `set-model`. `set-api-key` takes no value: it reads the key from `--from-env <var>`, from stdin, or from an interactive prompt. Never include the API key value directly.
 
 **Options**
 | Option | Description |

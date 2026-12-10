@@ -96,7 +96,7 @@ sequenceDiagram
   Engine->>Engine: "planTocChain(documentOrderPaths)"
   Engine->>Numbered: "planAutoChainWithHygiene(numberedInputs)"
   Numbered-->>Engine: "HygieneChainPlan"
-  Engine->>Engine: "composeTieredChain(tier, numbered, tocPaths)"
+  Engine->>Engine: "composeTieredChain({ tier, numbered, tocPaths })"
   Engine-->>Graph: "predecessorOf + sourceOf"
   Graph-->>Graph: "Cycle detection over final depends_on graph"
 ```

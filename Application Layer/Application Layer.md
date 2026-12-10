@@ -55,6 +55,7 @@ graph TB
     App_Review --> Engine_SM2["Engine SM-2 algorithm<br/>src/engine/sm2.ts"]
     App_Review --> Engine_Mastery
 
+    App_GetNext -->|"TopicMetadata type"| Storage["Storage types<br/>src/storage/index.ts"]
     App_GetNext --> Types["Domain types<br/>src/types.ts"]
     App_Assessment --> Types
     App_Review --> Types
@@ -193,7 +194,7 @@ Processing order:
 2. For pillars not supplied, read stored values from frontmatter.
 3. Refuse stored values outside `[0, 1]` instead of silently clamping them.
 4. Merge supplied pillars over stored values.
-5. Compute previous and new mastery using the canonical weighted formula.
+5. Take previous mastery from the stored `topic_mastery` (normalized) and compute only the new mastery with the canonical weighted formula.
 6. Produce frontmatter updates: updated mastery, assessment timestamp, and only the pillars that were supplied.
 7. Compute an availability diff showing topics newly offered or newly blocked by `palee plan`.
 
