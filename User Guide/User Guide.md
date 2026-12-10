@@ -521,7 +521,7 @@ Hot memory is intentionally capped to keep session context compact. Full session
 | Code | Meaning | Typical Cause |
 |---|---|---|
 | 0 | Success | Command completed normally. |
-| 1 | Partial failure | The note landed but sub-items did not — a roadmap import skipped topics, or session-end cleanup failed. Batch `adopt` failures exit 2, 4, or 5. |
+| 1 | Partial failure | The note landed but sub-items did not — a roadmap import skipped topics, or session-end cleanup failed. Batch `adopt` failures exit 2, 3, 4, or 5. |
 | 2 | Usage or configuration refusal | Missing arguments, unconfigured vault, or refused unsafe operation. |
 | 3 | Validation error | Malformed roadmap, invalid dependency, or similar data contract violation. |
 | 4 | Optimistic concurrency conflict | Another process modified the same file. |

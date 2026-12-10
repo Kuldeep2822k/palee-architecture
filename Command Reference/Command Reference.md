@@ -506,7 +506,7 @@ palee validate --fix --json
 - `3`: Validation failure.
 - `5`: Unexpected runtime exception.
 
-`validate` never exits 4: a repair skipped because of an OCC conflict is reported in `repair_conflicts`, and the run still exits 3 if an error remains (0 if the repair cleared it).
+`validate` never exits 4: a repair skipped because of an OCC conflict is reported in `repair_conflicts`, and the run still exits 3 when an error remains, or — under `--strict` — when any warning remains. It exits 0 only when the repair cleared every error and no strict warning is left.
 
 ### `roadmap`
 Import deterministic learning roadmaps from YAML or Markdown.

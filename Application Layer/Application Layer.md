@@ -326,7 +326,7 @@ Potential risks:
 ## Performance Considerations
 - Due partitioning and mastery bucketing are linear scans and scale directly with input size.
 - Next-topic recommendation adds graph traversal proportional to dependency edges; expensive operations like cycle quarantine are bounded by the engine’s decomposition and enumeration logic.
-- Review and assessment update construction is constant-time relative to topic count; it operates on a single note’s frontmatter. The exception is `assessmentAvailabilityDiff`, which rebuilds the ready set before and after the change, so it is O(V+E) over the loaded topic graph.
+- Review and assessment update construction is constant-time relative to topic count; it operates on a single note’s frontmatter. The exception is `assessmentAvailabilityDiff`, which rebuilds the ready set before and after the change — each rebuild quarantines cycles and sorts ready IDs, so it is O(V log V + E) plus the cycle enumeration the quarantine performs.
 - Keeping heavy work in the engine and application layers avoids repeated filesystem access from presentation logic.
 - The CLI layer — the layer above the application layer — owns the surrounding I/O concerns: loading topics, session state, and concurrency protection (the fingerprint check and the atomic write). Application and engine functions receive already-loaded data and stay free of caching, locking, and process concerns.
 

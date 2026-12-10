@@ -247,7 +247,7 @@ erDiagram
     string due_at
   }
 
-  TOPIC ||--o{ TOPIC : "depends_on"
+  TOPIC }o--o{ TOPIC : "depends_on"
 ```
 
 ### Concurrency and Safety
