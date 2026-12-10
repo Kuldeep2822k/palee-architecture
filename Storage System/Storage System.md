@@ -159,7 +159,7 @@ These components work together to provide safe, efficient, and consistent access
 
 The public API (exported from `src/storage/index.ts`) is:
 
-- Vault traversal and loading: `walkVault`, `ensureVaultDirectory`, `relativeVaultPath`, `scanNotes`, `loadTopics`, `getTopicCache`.
+- Vault traversal and loading: `walkVault`, `ensureVaultDirectory`, `relativeVaultPath`, `scanNotes`, `loadTopics`, `loadTopicMetadata`, `getTopicCache`.
 - Frontmatter: `parseFrontmatter`, `updateFrontmatter`, `computeFingerprint`, `resolveNoteTitle`.
 - Locking: the `Lock` class.
 - Atomic writes: `atomicWrite`, plus the error classifiers `isConflictError` and `isContainmentError`.

@@ -128,7 +128,7 @@ Only unambiguous author statements become gating edges, and those edges are labe
 ```mermaid
 flowchart TD
   ReadNote["Read note text"] --> FindHeading["Find prerequisite heading"]
-  FindHeading --> ScanItems["Scan list items under the heading"]
+  FindHeading --> ScanItems["Scan every non-task line under the heading (list items and prose)"]
   ScanItems --> ExtractLinks["Extract wikilinks and markdown links"]
   ExtractLinks --> Classify["Classify item as declaration, negation, reversal, or disjunction"]
   Classify --> KeepDeclaration{"Unambiguous declaration?"}

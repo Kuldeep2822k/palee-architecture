@@ -76,6 +76,7 @@ graph TB
   CLI --> Format["Output formatters<br/>src/validation/format.ts"]
   Collect --> Loader["Topic loader<br/>storage/loader"]
   Collect --> Scanner["Note scanner<br/>storage/scanner"]
+  Collect --> Cache["File cache<br/>storage/cache"]
   Collect --> Sessions["Session reader<br/>storage/sessions"]
   Collect --> Memory["Hot memory reader<br/>storage/memory"]
   Catalog --> Rules["Registered rules<br/>src/validation/rules/*"]
@@ -362,10 +363,14 @@ graph LR
   Collect --> Sessions["storage/sessions"]
   Collect --> Memory["storage/memory"]
   ValidDepList["rules/valid-dependency-list.ts"] --> DiagnosticValue["src/diagnostic-value.ts<br/>(layer-free)"]
+  ValidSchema["rules/valid-palee-schema.ts"] --> DiagnosticValue
+  ValidTopicId["rules/valid-topic-id-format.ts"] --> DiagnosticValue
+  ValidTopicStatus["rules/valid-topic-status.ts"] --> DiagnosticValue
   NoMissingDep["rules/no-missing-dependency.ts"] --> EngineDep["engine/dependency.ts"]
   NoCycle["rules/no-dependency-cycle.ts"] --> EngineDep
   ValidAssessment["rules/valid-assessment-fields.ts"] --> AssessedAt["rules/assessed-at.ts"]
   ValidMastery["rules/valid-topic-mastery.ts"] --> MasteryEngine["engine/mastery.ts"]
+  ValidMastery --> DiagnosticValue
   ValidReviewFields["rules/valid-review-fields.ts"] --> DiagnosticValue
   ValidReviewDates["rules/valid-review-dates.ts"] --> ReviewDates["rules/review-dates.ts"]
   ValidReviewDates --> DiagnosticValue
