@@ -164,6 +164,7 @@ stateDiagram-v2
   Rep0 --> Rep1 : "First successful review"
   Rep1 --> Rep2 : "Second successful review"
   Rep2 --> Rep3 : "Third+ successful review"
+  Rep3 --> Rep3 : "Later successful reviews"
   Rep1 --> Lapse : "Quality < 3"
   Rep2 --> Lapse : "Quality < 3"
   Rep3 --> Lapse : "Quality < 3"

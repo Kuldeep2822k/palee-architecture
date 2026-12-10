@@ -145,7 +145,7 @@ The validation pipeline has three phases:
 
 1. **Collection phase**: The CLI resolves the vault path, loads configuration, calls `collectVault`, and captures the full snapshot.
 2. **Validation phase**: `runRules` executes every rule in `VALIDATION_RULES` against the snapshot. Findings are accumulated in deterministic order.
-3. **Repair and reporting phase**: If `--fix` is enabled, the CLI plans repairs based on rule metadata and applies them. When the pass changed the vault — a write landed, a note was skipped on conflict, or a derived-view rebuild was attempted — the handler rebuilds the report from a targeted recollection (`recollectAfterRepairs`, which re-reads only the written and conflicting notes, not the whole vault) and re-runs the rules, then formats output and sets the exit code according to error count and strict mode.
+3. **Repair and reporting phase**: If `--fix` is enabled, the CLI plans repairs based on rule metadata and applies them. When the pass changed the vault — a write landed, a note was skipped on conflict, or a derived-view rebuild was attempted — the handler rebuilds the report from a targeted recollection (`recollectAfterRepairs`): it re-reads the written and conflicting notes, retries every note whose first read failed, and re-reads the session/memory snapshot after a derived-view rebuild attempt or any memory/session read failure. It never re-reads the whole vault. The rules then run again and the handler formats output and sets the exit code according to error count and strict mode.
 
 ```mermaid
 sequenceDiagram
@@ -166,7 +166,7 @@ sequenceDiagram
     CLI->>Planner: planRepairs + applyFixes
     Planner-->>CLI: repairs[], conflicts[]
     opt When --fix changed the vault
-      CLI->>Collector: recollectAfterRepairs(context, repairResult)
+      CLI->>Collector: recollectAfterRepairs(context, { rereadFiles, derivedViewsAttempted })
       CLI->>Runner: runRules(context', VALIDATION_RULES) again
     end
   end
@@ -278,7 +278,7 @@ The planner:
 | `reset_review_fields` | `valid-review-fields` | Resets invalid SM-2 fields to adopt defaults without rewriting unchanged fields. Uses frontmatter update plus atomic write with OCC fingerprinting. |
 
 #### Repair Execution Order
-Derived-view rebuild → mastery recomputation → review-field reset. Conflicts within one step do not abort other steps. When the pass changed the vault, the CLI re-reads only the written and conflicting notes (`recollectAfterRepairs`) and re-validates so the final report reflects actual remaining issues.
+Derived-view rebuild → mastery recomputation → review-field reset. Conflicts within one step do not abort other steps. When the pass changed the vault, the CLI re-reads the written and conflicting notes, retries notes whose first read failed, and re-reads the session/memory snapshot when a derived-view rebuild was attempted or a memory/session read failed (`recollectAfterRepairs`), then re-validates so the final report reflects actual remaining issues.
 
 ```mermaid
 flowchart TD
@@ -397,7 +397,7 @@ The current implementation prioritizes correctness, determinism, and isolation o
 - **Bounded graph analysis**: Cycle detection uses a bounded enumeration capped at 1000 cycles to prevent dense graphs from stalling validation.
 - **Incremental validation is not automatic**: The CLI collects the entire vault for every validation invocation. However, callers can reuse a `FileCache<LoadedTopic>` through `CollectVaultOptions.cache` to avoid repeated topic loading when injecting snapshot data.
 - **Derived views are warnings**: Because derived-view findings never gate validation, large vaults can still pass locally even when `.palee/hot.md` or `.palee/index.md` are stale.
-- **Avoid unnecessary re-collection**: When `--fix` repairs occur, the CLI rebuilds the report from a targeted recollection (`recollectAfterRepairs`) that re-reads only the written and conflicting notes; additional repeated scans should be avoided by application code.
+- **Avoid unnecessary re-collection**: When `--fix` repairs occur, the CLI rebuilds the report from a targeted recollection (`recollectAfterRepairs`) that re-reads the written and conflicting notes, retries notes whose first read failed, and re-reads the session/memory snapshot after a derived-view rebuild attempt or a memory/session read failure; additional repeated scans should be avoided by application code.
 
 Optimization opportunities observed in the codebase:
 - Parallel rule execution would require careful handling of rule exceptions, deterministic ordering guarantees, and potentially shared read-only context access.

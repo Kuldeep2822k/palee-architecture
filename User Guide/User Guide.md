@@ -189,6 +189,7 @@ stateDiagram-v2
     NotStarted --> Archived : "status: archived"
     Learning --> Archived : "status: archived"
     Paused --> Archived : "status: archived"
+    Archived --> Learning : "status: learning"
     Archived --> [*]
 ```
 

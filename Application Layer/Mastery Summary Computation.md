@@ -45,11 +45,12 @@ Mastery summary computation spans three layers:
 
 ```mermaid
 graph TB
-    Vault["Vault Notes<br/>Frontmatter"] --> Loader["Storage Loader"]
-    Loader --> Engine["Engine Mastery<br/>computeTopicMastery"]
-    Engine --> App["Application Mastery Summary<br/>summarizeMastery"]
+    Vault["Vault Notes<br/>Frontmatter"] --> Loader["Storage Loader<br/>reads stored topic_mastery"]
+    Loader --> App["Application Mastery Summary<br/>summarizeMastery(masteries)"]
     App --> Reporters["Plan / Dashboard / Progress"]
 ```
+
+The engine's `computeTopicMastery` is a write-path concern (assess/review); the summary read path buckets the mastery values the loader already has and never recomputes them.
 
 ## Core Components
 The mastery summary system has two main responsibilities:

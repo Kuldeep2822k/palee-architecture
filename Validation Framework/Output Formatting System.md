@@ -311,7 +311,7 @@ Exit code behavior:
 - Errors always cause a validation exit code.
 - Warnings alone do not fail the run unless `--strict` is enabled.
 - In JSON mode, the handler still sets the same exit code policy, even though the payload itself keeps `valid` errors-only.
-- When `--fix` changed the vault — any write landed, a note was skipped on conflict, or a derived-view rebuild was attempted — the handler re-runs the rules over a targeted recollection (`recollectAfterRepairs`) that re-reads only the written and conflicting notes, not the whole vault, so the final report reflects remaining issues.
+- When `--fix` changed the vault — any write landed, a note was skipped on conflict, or a derived-view rebuild was attempted — the handler re-runs the rules over a targeted recollection (`recollectAfterRepairs`) that re-reads the written and conflicting notes, retries notes whose first read failed, and re-reads the session/memory snapshot after a derived-view rebuild attempt or a memory/session read failure — never the whole vault — so the final report reflects remaining issues.
 
 Repair reporting:
 
