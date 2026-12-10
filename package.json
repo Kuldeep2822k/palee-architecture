@@ -5,7 +5,7 @@
   "description": "PALEE Deep System Architecture & Specifications",
   "scripts": {
     "dev": "vitepress dev .",
-    "build": "vitepress build .",
+    "build": "vitepress build . && node scripts/verify-sitemap.mjs",
     "preview": "vitepress preview ."
   },
   "devDependencies": {
