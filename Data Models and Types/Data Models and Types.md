@@ -388,8 +388,9 @@ All canonical data models are declared in a single module, `src/types.ts`. `Topi
 
 > **Caveat:** `Topic` (with its nested `Assessment` and `Review`) and the in-memory `Session` union are Phase-2-reserved schemas, not the runtime shapes — see the caveat in the Introduction. The runtime contracts are flat frontmatter normalized into `TopicNode` / `LoadedTopic`, and `SessionRecord` for sessions.
 
-No other module owns a *domain* model definition; loader/read shapes (`LoadedSession`, `LoadedTopic`) live with their loaders — for example, `src/storage/sessions.ts` defines `MemoryReadError`, `LoadedSession`, and `SessionIndexRead`, and `src/storage/hot-index.ts` defines `HotMemoryRead`, which `src/storage/memory.ts` re-exports. The storage loader converts flat on-disk frontmatter into these shapes (see Detailed Component Analysis), the engines compute over them, and the validation rules inspect raw frontmatter against the same contracts. The class diagram below shows the field-level layout; the companion pages in this section (Topic Entity, Assessment Model, Review Model, Session Types and Lifecycle, Configuration and CLI Option Types) document each model individually.
+No other module owns a *domain* model definition; loader/read shapes (`LoadedSession`, `LoadedTopic`) live with their loaders — for example, `src/storage/sessions.ts` defines `MemoryReadError`, `LoadedSession`, and `SessionIndexRead`, and `src/storage/hot-index.ts` defines `HotMemoryRead`, which `src/storage/memory.ts` re-exports. The storage loader converts flat on-disk frontmatter into these shapes (see Detailed Component Analysis), the engines compute over them, and the validation rules inspect raw frontmatter against the same contracts. The class diagrams below show the field-level layout; the companion pages in this section (Topic Entity, Assessment Model, Review Model, Session Types and Lifecycle, Configuration and CLI Option Types) document each model individually.
 
+### Topic Aggregate
 ```mermaid
 classDiagram
     class Assessment {
@@ -423,41 +424,52 @@ classDiagram
         +Review review
     }
 
+    Topic --> Assessment : "has"
+    Topic --> Review : "has"
+```
+
+### Session Types and Persisted Records
+```mermaid
+classDiagram
     class BaseSession {
         +number palee_schema
         +string session_id
         +string topic_id
         +string started_at
     }
-
     class CompletedSession {
         +string status
         +string ended_at
     }
-
     class DraftSession {
         +string status
         +null ended_at
     }
-
     class BaseSessionRecord {
         +number palee_schema
         +string session_id
         +string topic_id
         +string started_at
     }
-
     class CompletedSessionRecord {
         +string status
         +string ended_at
         +number? duration_minutes
     }
-
     class DraftSessionRecord {
         +string status
         +null ended_at
     }
 
+    CompletedSession --|> BaseSession : "extends"
+    DraftSession --|> BaseSession : "extends"
+    CompletedSessionRecord --|> BaseSessionRecord : "extends"
+    DraftSessionRecord --|> BaseSessionRecord : "extends"
+```
+
+### Application Configuration
+```mermaid
+classDiagram
     class PaleeConfig {
         +string? vaultPath
         +string? aiProvider
@@ -465,13 +477,6 @@ classDiagram
         +string? baseUrl
         +string? apiKey
     }
-
-    Topic --> Assessment : "has"
-    Topic --> Review : "has"
-    CompletedSession --|> BaseSession : "extends"
-    DraftSession --|> BaseSession : "extends"
-    CompletedSessionRecord --|> BaseSessionRecord : "extends"
-    DraftSessionRecord --|> BaseSessionRecord : "extends"
 ```
 
 Two structural points are worth noting. First, composition is shallow: `Topic` nests exactly two value objects (`Assessment`, `Review`) and everything else is scalar, so a topic serializes to one flat frontmatter block. Second, the session families are parallel rather than shared — the persisted records repeat the in-memory fields instead of extending them, because the on-disk contract (including the filename-to-`session_id` coherence rule) is owned by the storage layer, not by the runtime types.
