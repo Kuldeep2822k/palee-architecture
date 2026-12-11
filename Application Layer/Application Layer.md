@@ -173,11 +173,11 @@ Complexity:
 ```mermaid
 flowchart TD
     Start(["Mastery values"]) --> Loop["For each mastery"]
-    Loop --> Mastered{">= threshold?"}
+    Loop --> Mastered{"mastery >= threshold?"}
     Mastered -->|Yes| IncMastered["Increment mastered"]
-    Mastered -->|No| LearningCheck{"> 0 and < threshold?"}
+    Mastered -->|No| LearningCheck{"mastery > 0 and < threshold?"}
     LearningCheck -->|Yes| IncLearning["Increment learning"]
-    LearningCheck -->|No| NewCheck{"== 0?"}
+    LearningCheck -->|No| NewCheck{"mastery == 0?"}
     NewCheck -->|Yes| IncNew["Increment new"]
     NewCheck -->|No| Next["Next value"]
     IncMastered --> Next

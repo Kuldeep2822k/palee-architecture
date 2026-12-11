@@ -288,23 +288,15 @@ graph TB
     end
 
     subgraph "Application Layer"
-        AppAssess["Record Assessment"]
-        AppReview["Record Review"]
-        AppNext["Get Next Topics"]
+        Workflows["Assessment, Review, and Next-Topic Workflows"]
     end
 
     subgraph "Engine Core"
-        SM2["SM-2 Algorithm"]
-        Graph["Dependency & Mastery"]
-        Tier0["Tier-0 Hygiene"]
+        Engine["SM-2, Dependency Graph, Mastery, Tier-0 Hygiene"]
     end
 
     subgraph "Storage"
-        FM["Frontmatter Preservation"]
-        AW["Atomic Writes"]
-        Lock["Locking"]
-        Sessions["Sessions"]
-        Roadmap["Roadmap Parser"]
+        Storage["Frontmatter, Atomic Writes, Locking, Sessions, Roadmap"]
     end
 
     subgraph "AI Module"
@@ -312,19 +304,9 @@ graph TB
     end
 
     Examples --> CLI
-    CLI --> AppAssess
-    CLI --> AppReview
-    CLI --> AppNext
-    AppAssess --> SM2
-    AppReview --> SM2
-    AppNext --> Graph
-    Graph --> Tier0
-    AppAssess --> FM
-    AppReview --> FM
-    FM --> AW
-    AW --> Lock
-    Sessions --> AW
-    Roadmap --> AW
+    CLI --> Workflows
+    Workflows --> Engine
+    Workflows --> Storage
     CLI --> Provider
 ```
 

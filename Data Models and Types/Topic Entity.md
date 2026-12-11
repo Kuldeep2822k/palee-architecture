@@ -270,7 +270,6 @@ classDiagram
         +Assessment assessment
         +Review review
     }
-
     class TopicNode {
         +string palee_id
         +string? id
@@ -282,7 +281,6 @@ classDiagram
         +number topic_mastery
         +string? status
     }
-
     class LoadedTopic {
         +string id
         +string title
@@ -291,22 +289,11 @@ classDiagram
         +string content
         +Record frontmatter
         +number topic_mastery
-        +number conceptual
-        +number practical
-        +number debug
-        +number feynman
-        +string|null assessed_at
-        +number interval_days
-        +number repetition
-        +number ease_factor
-        +number lapses
-        +number|null last_quality
-        +string|null last_reviewed_at
-        +string|null due_at
     }
-
     TopicNode <|-- LoadedTopic
 ```
+
+`LoadedTopic` also carries the flat pillar and SM-2 fields normalized from `Topic.assessment` and `Topic.review` (`conceptual`, `practical`, `debug`, `feynman`, `assessed_at`, `interval_days`, `repetition`, `ease_factor`, `lapses`, `last_quality`, `last_reviewed_at`, `due_at`); their shapes are documented in [Assessment Model](/Data%20Models%20and%20Types/Assessment%20Model) and [Review Model (SM-2 Scheduling)](/Data%20Models%20and%20Types/Review%20Model%20%28SM-2%20Scheduling%29).
 
 ## Dependency Analysis
 The Topic entity participates in several important dependency relationships:

@@ -67,45 +67,9 @@ graph TB
   Runner --> Types
   Catalog --> Types
   Formatter --> Types
-  subgraph "Rules"
-    Parse["parse-frontmatter / read-failure"]
-    Kind["valid-managed-note-kind"]
-    Schema["valid-palee-schema"]
-    TopicId["valid-topic-id-format"]
-    Status["valid-topic-status"]
-    Duplicate["no-duplicate-topic-id"]
-    DepList["valid-dependency-list"]
-    MissingDep["no-missing-dependency"]
-    Cycle["no-dependency-cycle"]
-    Assessment["valid-assessment-fields"]
-    Mastery["valid-topic-mastery"]
-    ReviewFields["valid-review-fields"]
-    ReviewDates["valid-review-dates"]
-    SessionSchema["valid-session-schema"]
-    UnknownTopic["no-session-unknown-topic"]
-    SessionIndex["valid-session-index"]
-    HotMemory["valid-hot-memory"]
-    Paths["safe-vault-paths"]
-  end
-  Catalog --> Parse
-  Catalog --> Kind
-  Catalog --> Schema
-  Catalog --> TopicId
-  Catalog --> Status
-  Catalog --> Duplicate
-  Catalog --> DepList
-  Catalog --> MissingDep
-  Catalog --> Cycle
-  Catalog --> Assessment
-  Catalog --> Mastery
-  Catalog --> ReviewFields
-  Catalog --> ReviewDates
-  Catalog --> SessionSchema
-  Catalog --> UnknownTopic
-  Catalog --> SessionIndex
-  Catalog --> HotMemory
-  Catalog --> Paths
 ```
+
+The catalog registers every rule enumerated in Rule Catalog and Execution Order below; the diagram shows only the collector/runner/formatter contract.
 
 ## Core Components
 The validation subsystem has five core layers:
