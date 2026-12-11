@@ -65,12 +65,7 @@ The session architecture has four cooperating pieces:
 
 ```mermaid
 classDiagram
-  class BaseSession {
-    +number palee_schema
-    +string session_id
-    +string topic_id
-    +string started_at
-  }
+  class BaseSession
 
   class CompletedSession {
     +string status
@@ -82,17 +77,12 @@ classDiagram
     +null ended_at
   }
 
-  class BaseSessionRecord {
-    +number palee_schema
-    +string session_id
-    +string topic_id
-    +string started_at
-  }
+  class BaseSessionRecord
 
   class CompletedSessionRecord {
     +string status
     +string ended_at
-    +number duration_minutes
+    +number? duration_minutes
   }
 
   class DraftSessionRecord {
@@ -101,20 +91,11 @@ classDiagram
   }
 
   class HotMemoryData {
-    +number palee_schema
-    +string memory_id
-    +string|null last_session
-    +string|null active_topic
-    +string?|null started_at
-    +string updated_at
+    <<derived view>>
   }
 
   class ActiveSessionData {
-    +number palee_schema
-    +string session_id
-    +string topic_id
-    +string started_at
-    +string updated_at
+    <<active-session marker>>
   }
 
   CompletedSession --|> BaseSession
@@ -122,6 +103,8 @@ classDiagram
   CompletedSessionRecord --|> BaseSessionRecord
   DraftSessionRecord --|> BaseSessionRecord
 ```
+
+The base fields shared by both families, and the fields of `HotMemoryData` and `ActiveSessionData`, are listed in the tables below; the diagram keeps only the members that distinguish the variants.
 
 ## Detailed Component Analysis
 
