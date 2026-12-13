@@ -49,49 +49,42 @@ This document explains the PALEE storage subsystem responsible for vault operati
 ## Project Structure
 The storage subsystem lives under `src/storage` in the cli repository. Its modules are organized by responsibility. The public API is the barrel file `src/storage/index.ts`. Four modules — `dependencies.ts`, `source-cap.ts`, `retry-policy.ts`, and `palee-dirs.ts` — are internal-only and are not re-exported by the barrel; `hot-index.ts` and `drafts.ts` are re-exported through the `memory.ts` facade, while the facade's `sessions` re-exports cover only the write/lifecycle names (`generateSessionId`, `writeSessionNote`, `hasCompletedSession`, `deleteSessionNote`) — read-side helpers such as `loadSessions` and `readSessionIndex` are imported directly from `sessions.ts`. Some callers also import modules directly (for example `cli/adopt.ts`, `loader.ts`, and `scanner.ts`), so the barrel is the public surface rather than the only access path.
 
+### Barrel Exports
 ```mermaid
 graph TB
-  subgraph "Storage Layer"
-    fm["frontmatter.ts"]
-    aw["atomic-write.ts"]
-    lk["lock.ts"]
-    rp["retry-policy.ts"]
-    vw["vault-walker.ts"]
-    sc["scanner.ts"]
-    sess["sessions.ts"]
-    hi["hot-index.ts"]
-    dr["drafts.ts"]
-    pd["palee-dirs.ts"]
-    mem["memory.ts<br/>(re-export facade)"]
-    dep["dependencies.ts"]
-    toc["toc.ts"]
-    wl["wikilink.ts"]
-    cache["cache.ts"]
-    cont["containment.ts"]
-    loader["loader.ts"]
-    title["note-title.ts"]
-    pat["pattern-matcher.ts"]
-    road["roadmap-parser.ts"]
-    cap["source-cap.ts"]
-    idx["index.ts"]
-  end
+  idx["index.ts (barrel)"] --> fm["frontmatter.ts"]
+  idx --> aw["atomic-write.ts"]
+  idx --> lk["lock.ts"]
+  idx --> vw["vault-walker.ts"]
+  idx --> sc["scanner.ts"]
+  idx --> sess["sessions.ts"]
+  idx --> mem["memory.ts<br/>(re-export facade)"]
+  idx --> toc["toc.ts"]
+  idx --> wl["wikilink.ts"]
+  idx --> cache["cache.ts"]
+  idx --> cont["containment.ts"]
+  idx --> loader["loader.ts"]
+  idx --> title["note-title.ts"]
+  idx --> pat["pattern-matcher.ts"]
+  idx --> road["roadmap-parser.ts"]
+```
 
-  idx --> fm
-  idx --> aw
-  idx --> lk
-  idx --> vw
-  idx --> sc
-  idx --> sess
-  idx --> mem
-  idx --> toc
-  idx --> wl
-  idx --> cache
-  idx --> cont
-  idx --> loader
-  idx --> title
-  idx --> pat
-  idx --> road
-  vw --> cont
+### Read Path
+```mermaid
+graph TB
+  vw["vault-walker.ts"]
+  sc["scanner.ts"]
+  cache["cache.ts"]
+  fm["frontmatter.ts"]
+  cap["source-cap.ts"]
+  dep["dependencies.ts"]
+  loader["loader.ts"]
+  wl["wikilink.ts"]
+  toc["toc.ts"]
+  road["roadmap-parser.ts"]
+  title["note-title.ts"]
+  pat["pattern-matcher.ts"]
+  cont["containment.ts"]
   sc --> vw
   sc --> fm
   sc --> cap
@@ -101,6 +94,31 @@ graph TB
   loader --> cache
   loader --> dep
   loader --> cap
+  wl --> fm
+  wl --> loader
+  wl --> title
+  wl --> road
+  wl --> cap
+  wl --> vw
+  road --> fm
+  road --> dep
+  toc --> wl
+  toc --> vw
+  title --> fm
+  pat --> vw
+  vw --> cont
+  cont --> wl
+```
+
+### Write Path
+```mermaid
+graph TB
+  aw["atomic-write.ts"]
+  lk["lock.ts"]
+  rp["retry-policy.ts"]
+  fm["frontmatter.ts"]
+  cont["containment.ts"]
+  vw["vault-walker.ts"]
   aw --> lk
   aw --> rp
   aw --> fm
@@ -108,6 +126,21 @@ graph TB
   lk --> rp
   lk --> cont
   lk --> vw
+```
+
+### Session State
+```mermaid
+graph TB
+  hi["hot-index.ts"]
+  sess["sessions.ts"]
+  dr["drafts.ts"]
+  pd["palee-dirs.ts"]
+  mem["memory.ts"]
+  aw["atomic-write.ts"]
+  lk["lock.ts"]
+  fm["frontmatter.ts"]
+  vw["vault-walker.ts"]
+  cont["containment.ts"]
   hi --> aw
   hi --> lk
   hi --> fm
@@ -128,22 +161,9 @@ graph TB
   mem --> hi
   mem --> sess
   mem --> dr
-  wl --> fm
-  wl --> loader
-  wl --> title
-  wl --> road
-  wl --> cap
-  wl --> vw
-  road --> fm
-  road --> dep
-  toc --> wl
-  toc --> vw
-  title --> fm
-  pat --> vw
-  cont --> wl
 ```
 
-Edges point from a module to the modules it imports, as written in the source.
+Edges point from a module to the modules it imports, as written in the source; the graphs are split into the barrel, read, write, and session-state paths so each one renders legibly.
 
 ## Core Components
 The storage subsystem provides:
@@ -400,57 +420,13 @@ Read from the modules' actual imports, the graph has a clear foundation, two hub
 - **One genuine cycle exists, in the safety core:** vault-walker imports containment (to assert walked paths stay in the vault), containment imports `isWithinVault` from wikilink, and wikilink imports vault-walker. The cycle is tolerable because every cross-import in the triangle is a function binding used at call time, not a value needed while the modules initialize — but it does mean the three modules cannot be reasoned about (or unit-tested) entirely in isolation.
 - **Storage is not engine-independent.** toc.ts, wikilink.ts, note-title.ts, roadmap-parser.ts, hot-index.ts, and loader.ts import from `src/engine/` (toc-chain, auto-chain, tier0-hygiene, topic-id), and nearly every module imports shared types from `src/types.ts`. The only third-party package used inside the storage modules themselves is `yaml`; everything else is Node builtins (`fs`, `path`, `crypto`, `os`).
 
+Only the safety-core cycle is drawn here; the Project Structure graphs above list every module edge.
+
 ```mermaid
 graph LR
-  Loader["loader.ts"] --> Walker["vault-walker.ts"]
-  Loader --> Cache["cache.ts"]
-  Loader --> Frontmatter["frontmatter.ts"]
-  Loader --> Dependencies["dependencies.ts"]
-  Loader --> SourceCap["source-cap.ts"]
-
-  Scanner["scanner.ts"] --> Walker
-  Scanner --> Frontmatter
-  Scanner --> SourceCap
-
-  Wikilink["wikilink.ts"] --> Walker
-  Wikilink --> Frontmatter
-  Wikilink --> Loader
-  Wikilink --> NoteTitle["note-title.ts"]
-  Wikilink --> Roadmap["roadmap-parser.ts"]
-  Wikilink --> SourceCap
-
-  TOC["toc.ts"] --> Walker
-  TOC --> Wikilink
-  Roadmap --> Frontmatter
-  Roadmap --> Dependencies
-  NoteTitle --> Frontmatter
-  Cache --> Frontmatter
-  Pattern["pattern-matcher.ts"] --> Walker
-
-  HotIndex["hot-index.ts"] --> Atomic["atomic-write.ts"]
-  HotIndex --> Lock["lock.ts"]
-  HotIndex --> Frontmatter
-  HotIndex --> PaleeDirs["palee-dirs.ts"]
-  Sessions["sessions.ts"] --> HotIndex
-  Sessions --> Atomic
-  Sessions --> Lock
-  Sessions --> Frontmatter
-  Sessions --> Walker
-  Drafts["drafts.ts"] --> Sessions
-  Drafts --> HotIndex
-  Drafts --> Atomic
-  Drafts --> Frontmatter
-  PaleeDirs --> Containment["containment.ts"]
-
-  Atomic --> Lock
-  Atomic --> Retry["retry-policy.ts"]
-  Atomic --> Frontmatter
-  Atomic --> Containment
-  Lock --> Retry
-  Lock --> Containment
-  Lock --> Walker
-  Walker --> Containment
-  Containment --> Wikilink
+  Walker["vault-walker.ts"] --> Cont["containment.ts"]
+  Cont --> Wiki["wikilink.ts"]
+  Wiki --> Walker
 ```
 
 ## Performance Considerations

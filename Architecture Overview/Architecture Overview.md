@@ -206,23 +206,7 @@ The engine is the deterministic core. It provides:
 ```mermaid
 classDiagram
     class EngineIndex {
-        +processReview()
-        +computeDueDate()
-        +MASTERY_THRESHOLD
-        +computeTopicMastery()
-        +normalizeScore()
-        +resolveTopicMastery()
-        +detectCycle()
-        +detectCycles()
-        +detectCyclesBounded()
-        +quarantineCyclicTopics()
-        +findCyclicSccNodes()
-        +getReadyTopics()
-        +areDependenciesSatisfied()
-        +getTopicDependencies()
-        +validateDependencyGraph()
-        +findMissingDependencies()
-        +generateTopicId()
+        <<facade>>
     }
 
     class SM2 {
@@ -231,10 +215,10 @@ classDiagram
     }
 
     class Mastery {
+        +MASTERY_THRESHOLD
         +computeTopicMastery()
         +normalizeScore()
         +resolveTopicMastery()
-        +MASTERY_THRESHOLD
     }
 
     class Dependency {
@@ -254,6 +238,8 @@ classDiagram
     EngineIndex --> Mastery : "delegates"
     EngineIndex --> Dependency : "delegates"
 ```
+
+`EngineIndex` is the barrel that re-exports the three sub-APIs; the full export list, including `generateTopicId`, is documented in [Core Engine](/Core%20Engine/Core%20Engine).
 
 ### Storage Layer
 The storage layer is the single boundary over the filesystem. Its public API bundles vault traversal, frontmatter manipulation, locking, atomic writes, caching, roadmap parsing, pattern matching, TOC discovery, session memory, and topic loading.

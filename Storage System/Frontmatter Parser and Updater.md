@@ -247,17 +247,9 @@ classDiagram
         +fixable
         +run(context)
     }
-
-    class TopicIdPolicy {
-        +SUPPORTED_SCHEMA_VERSION
-        +ALLOWED_TOPIC_STATUSES
-        +isValidTopicId(value)
-        +generateTopicId()
-    }
-
-    ValidPaleeSchemaRule --> TopicIdPolicy : "uses schema version"
-    ValidTopicStatusRule --> TopicIdPolicy : "uses allowed statuses"
 ```
+
+`TopicIdPolicy` is omitted here because the prose already names it: both rules read its constants (`SUPPORTED_SCHEMA_VERSION`, `ALLOWED_TOPIC_STATUSES`), documented in [Topic ID Management](/Core%20Engine/Topic%20ID%20Management).
 
 ### Example Operations
 

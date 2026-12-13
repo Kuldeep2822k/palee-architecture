@@ -119,6 +119,7 @@ The adapter defines a small, testable contract:
 - Errors are wrapped in `ProviderError` with a stable classification rather than raw HTTP or transport exceptions.
 - All network calls go through the `Transport` type, allowing tests to record URL, headers, body, and retry behavior.
 
+#### Request and Reply Types
 ```mermaid
 classDiagram
     class ChatTurn {
@@ -145,6 +146,13 @@ classDiagram
         +UsageCounts? usage
     }
 
+    ChatRequest --> ChatTurn : "contains"
+    ChatReply --> UsageCounts : "optional"
+```
+
+#### Provider Settings and Errors
+```mermaid
+classDiagram
     class ProviderError {
         +ProviderErrorKind kind
         +number? status
@@ -169,9 +177,6 @@ classDiagram
         +Record? env
         +AbortSignal? signal
     }
-
-    ChatRequest --> ChatTurn : "contains"
-    ChatReply --> UsageCounts : "optional"
 ```
 
 ### Endpoint Normalization and Network Security
