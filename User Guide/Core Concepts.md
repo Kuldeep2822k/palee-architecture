@@ -62,7 +62,6 @@ flowchart TD
     Vault["Obsidian Vault<br/>Markdown + YAML Frontmatter"] --> Types["Topic and Assessment Types<br/>src/types.ts"]
     Types --> Adoption["Adoption and Defaults<br/>src/cli/adopt.ts"]
     Types --> Review["Review and SM-2 Updates<br/>src/cli/review.ts"]
-    Mastery["Four-Pillar Mastery<br/>src/engine/mastery.ts"] --> Types
     SM2["SM-2 Scheduling<br/>src/engine/sm2.ts"] --> Types
     CLI["CLI Entry Points<br/>bin/palee.ts"] --> Adoption
     CLI --> Review

@@ -155,7 +155,7 @@ The validation rule inspects the raw on-disk assessment shape rather than trusti
 | `feynman` | Missing, `null`, or finite number in `[0, 1]` | Reported as an error |
 | `assessed_at` | `null`, absent, or a real calendar date | Valid when missing or `null`; reported as an error only when present but not a real calendar date |
 
-Missing pillar fields are documented as defaulting to zero during adoption, so their absence is not treated as corruption. However, when present, both the type and range must be valid.
+Missing pillar fields are omitted on adoption and import (#191/#277), not written as zero, so their absence is not treated as corruption. However, when present, both the type and range must be valid.
 
 ### Score Normalization and Business Rules
 The assessment recording workflow distinguishes between:

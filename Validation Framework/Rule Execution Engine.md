@@ -299,6 +299,7 @@ This prevents different rules from disagreeing about whether a note is managed o
 graph LR
   Types["types.ts"] --> Runner["run-rules.ts"]
   Types --> Format["format.ts"]
+  DisplaySafety["cli/display-safety"] --> Format
   Loader["storage/loader"] --> Collect["collect-vault.ts"]
   Scanner["storage/scanner"] --> Collect
   Cache["storage/cache"] --> Collect
@@ -316,7 +317,7 @@ graph LR
 - `types.ts` is the shared contract layer and has no runtime dependencies on collectors, runners, or formatters.
 - `run-rules.ts` depends only on types and is the most isolated execution component.
 - `collect-vault.ts` depends on storage abstractions and builds the context consumed by rules.
-- `format.ts` depends only on types and is independent of collection and execution.
+- `format.ts` depends on `types.ts` plus `cli/display-safety.ts`, and remains independent of `collect-vault.ts` and `run-rules.ts`.
 - `index.ts` couples the public API to both collection and execution and centralizes the rule catalog.
 
 ### Potential Risks

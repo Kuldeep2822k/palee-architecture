@@ -119,11 +119,10 @@ classDiagram
     class DependencyEngine {
         +getTopicDependencies(topic) string[]
         +areDependenciesSatisfied(topic, topics, threshold) bool
-        +quarantineCyclicTopics(topics) AcyclicResult
+        +quarantineCyclicTopics(topics) object
         +detectCyclesBounded(topics, maxCycles) DetectCyclesResult
         +detectCycle(topics) string[]?
         +findCyclicSccNodes(topics) Set~string~
-        +collectBlockedFromCycles(topics, cycles) Set~string~
     }
 
     class MasteryThreshold {
@@ -141,6 +140,8 @@ classDiagram
     DependencyEngine --> MasteryThreshold : "uses 0.70"
     DependencyEngine --> TopicNode : "analyzes"
 ```
+
+`quarantineCyclicTopics` returns an inline object — `{ acyclic: Map<string, TopicNode>; cycles: string[][]; truncated: boolean }` — not a named result type. `collectBlockedFromCycles(topics, cycles, cyclicNodes?)` is a module-local helper in `src/engine/dependency.ts` and is not part of the exported surface.
 
 ### CLI Integration: `next` Command
 The CLI command bridges user input, storage loading, application logic, and output formatting.
@@ -207,7 +208,7 @@ graph LR
 A topic is considered ready for study only when:
 
 1. Its status is not `archived`.
-2. Its mastery is below the readiness threshold.
+2. It is not yet mastered — a topic whose own `topic_mastery` is at or above the threshold is never gated, because reviewing a learned note is not acquisition.
 3. All prerequisites exist in the vault.
 4. All prerequisites meet the mastery threshold.
 5. The dependency edge is not advisory (`toc` or `tie`).

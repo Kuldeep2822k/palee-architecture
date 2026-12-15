@@ -253,7 +253,7 @@ flowchart TD
 ```
 
 ### Per-Edge Blocking Policy and OR-Groups — Proposed (ADR-0013, not implemented)
-The live model is the per-note model of ADR-0009: the current v0.6.x model stamps one `depends_on_source` label per note, and that label — gating, or advisory for `toc`/`tie` — decides the behaviour of the note's whole list. That works for a homogeneous list but breaks when sources mix: a hand-edited prerequisite on an advisory-labelled note becomes silently advisory, and enumerated and declared text can land on the same note with conflicting policies.
+The live model is the per-note model of ADR-0009: the current model stamps one `depends_on_source` label per note, and that label — gating, or advisory for `toc`/`tie` — decides the behaviour of the note's whole list. That works for a homogeneous list but breaks when sources mix: a hand-edited prerequisite on an advisory-labelled note becomes silently advisory, and enumerated and declared text can land on the same note with conflicting policies.
 
 ADR-0013, which is Proposed and not implemented, specifies a future per-edge policy:
 

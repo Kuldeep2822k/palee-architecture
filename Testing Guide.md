@@ -36,7 +36,7 @@ Key principles:
 - Explicit CLI launch policy that distinguishes between built artifacts and TypeScript sources under coverage.
 - Coverage thresholds enforced by c8 and changed-code diff gating on pull requests.
 
-The suite in numbers (full-run counts measured at `f8ce331`, 2026-12-04; thresholds and matrix read from `.c8rc.json` and `.github/workflows/ci.yml`):
+The suite in numbers (full-run counts measured at `f8ce331`, 2026-12-04; the tree at `95dc4ee` holds 178 test files — 170 under `test/` and 8 under `test/e2e/` — so read the counts below as a dated snapshot rather than the current size; thresholds and matrix read from `.c8rc.json` and `.github/workflows/ci.yml`):
 
 | Measure | Value |
 |---|---|

@@ -118,7 +118,7 @@ The `Assessment` interface declares:
 - `feynman`: Feynman articulation, 0.0–1.0, 40% weight through double weighting.
 - `assessed_at`: ISO 8601 timestamp or null.
 
-It is explicitly documented as reserved for Phase 2 and not the runtime shape. This matters because many consumers interact with `Topic.topic_mastery` and flat frontmatter fields, not with a nested `assessment` object during normal loading.
+It is explicitly documented as reserved for Phase 2 and not the runtime shape. This matters because many consumers interact with `TopicNode.topic_mastery` and the flat frontmatter keys, not with a nested `assessment` object during normal loading.
 
 ```mermaid
 classDiagram
@@ -218,7 +218,7 @@ flowchart TD
     Next --> End(["Done"])
 ```
 
-### Relationship to Topic.topic_mastery
+### Relationship to topic_mastery
 `topic_mastery` is the derived value used by prerequisite gating. The validation rule `valid-topic-mastery` compares the stored value against the canonical formula.
 
 Key eligibility rules:
@@ -374,7 +374,7 @@ This distinction is central to understanding the model:
 | Purpose | Phase-2 AI module schema contract | Persistent Markdown frontmatter |
 | Normalization | Not applied at the interface level | Applied by the loader and writer |
 | Presence semantics | TypeScript enforces required fields | Frontmatter may omit pillars intentionally |
-| Mastered gate | Indirect through `Topic.topic_mastery` | Directly derived from stored pillars |
+| Mastered gate | Indirect through `TopicNode.topic_mastery` | Directly derived from stored pillars |
 | Reader | Future Phase-2 AI consumers | Current CLI, validation, and storage layers |
 
 The type definition explicitly warns consumers not to use it as the runtime contract. The runtime contract is the flat frontmatter shape normalized by `loadTopics`.

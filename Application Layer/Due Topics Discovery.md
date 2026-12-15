@@ -168,11 +168,7 @@ flowchart TD
 ```
 
 ### Prerequisite Gate
-The prerequisite gate decides whether a topic may be studied now. It excludes topics that satisfy any of these conditions:
-
-- Status is `archived`.
-- Mastery meets or exceeds the mastery threshold.
-- All declared prerequisites are satisfied according to the engine.
+The prerequisite gate decides whether a topic may be studied now. It withholds a topic only when all three conditions hold — the topic is not `archived`, its own mastery is below the mastery threshold, and `areDependenciesSatisfied` returns false. Satisfying any one of them (an archived note, a topic already at or above the threshold, or one whose declared prerequisites are all met) means the topic is not blocked.
 
 When a topic is blocked, the gate reports each unmet prerequisite as a human-readable phrase. Missing dependencies are reported as absent from the vault, while insufficient mastery includes both the current mastery and required threshold.
 

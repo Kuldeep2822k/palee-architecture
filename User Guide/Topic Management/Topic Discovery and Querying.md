@@ -230,7 +230,7 @@ classDiagram
     +detectCycle(topics) string[]?
     +detectCycles(topics) string[][]
     +detectCyclesBounded(topics, maxCycles) DetectCyclesResult
-    +quarantineCyclicTopics(topics) DecomposedGraph
+    +quarantineCyclicTopics(topics) object
     +findMissingDependencies(topics) ValidationError[]
     +validateDependencyGraph(topics) ValidationResult
   }
@@ -256,6 +256,8 @@ classDiagram
   DependencyEngine --> TopicNode : "reads"
   DependencyEngine --> MasteryConstants : "uses"
 ```
+
+`quarantineCyclicTopics` returns an inline object — `{ acyclic: Map<string, TopicNode>; cycles: string[][]; truncated: boolean }` — not a named type; `DecomposedGraph` is a private adjacency/SCC shape used internally by cycle detection.
 
 ### Data Flow for Common Discovery Scenarios
 

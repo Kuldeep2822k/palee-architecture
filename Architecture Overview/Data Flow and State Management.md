@@ -231,14 +231,15 @@ Review records spaced repetition recall quality and updates SM-2 state: ease fac
 ```mermaid
 stateDiagram-v2
     [*] --> NeverReviewed : "First review"
-    NeverReviewed --> Learning : "Quality >= 3"
-    NeverReviewed --> Learning : "Quality < 3 resets interval to 1 day"
-    Learning --> Mastered : "topic_mastery >= 0.70"
-    Learning --> Learning : "Interval expands by ease factor"
-    Learning --> Resetting : "Quality < 3"
-    Resetting --> Learning : "Next successful review"
-    Mastered --> Mastered : "Future reviews continue intervals"
+    NeverReviewed --> Reviewed : "Quality >= 3"
+    NeverReviewed --> Reset : "Quality < 3 (interval resets to 1 day)"
+    Reviewed --> Reviewed : "Interval expands by ease factor"
+    Reviewed --> Reset : "Quality < 3 (lapse)"
+    Reset --> Reviewed : "Next successful review"
+    Note right of Reviewed: "Mastery band is derived, not a status"
 ```
+
+These are two orthogonal axes: the diagram tracks SM-2 review state, while `topic_mastery` is derived from the pillar scores and can cross the 0.70 band on the same review. No frontmatter `status` value changes on review — the status field is `not_started`, `learning`, `paused`, or `archived`, and a review writes SM-2 state, carried pillar scores, and `topic_mastery` only.
 
 #### Review Data Flow
 ```mermaid

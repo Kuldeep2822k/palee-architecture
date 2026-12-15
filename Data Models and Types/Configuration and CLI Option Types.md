@@ -243,7 +243,7 @@ palee adopt --all --undo --drop-title
 
 | Option | Type | Purpose | Valid values | Default | Behavioral effect |
 |---|---:|---|---|---|---|
-| `all` | `boolean` | List all ready topics instead of just the highest-priority due topic. | Boolean flag. | `false` | Returns multiple actionable topics when available. |
+| `all` | `boolean` | List all due topics instead of only the next one. | Boolean flag. | `false` | Returns multiple due topics when available. |
 | `json` | `boolean` | Output machine-readable JSON. | Boolean flag. | `false` | Emits a structured payload including `next`, `due_count`, `total_topics`, `status`, and optionally `blocked`. |
 
 Behavioral notes:

@@ -58,6 +58,8 @@ graph TB
 ### Review Type Definition
 The `Review` interface defines the canonical SM-2 scheduling state attached to a Topic.
 
+Like `Topic`, `Review` is a reserved Phase-2 schema, not the runtime shape: notes store the seven flat SM-2 keys and the loader normalizes them into `TopicNode`/`LoadedTopic` (`src/storage/loader.ts`).
+
 | Field | Type | Meaning | Invariant or Default Behavior |
 |---|---|---|---|
 | `interval_days` | `number` | Current scheduled interval in days until the next review. | Must be finite and at least 1. The engine caps computed intervals at 36,500 days (about 100 years). |
@@ -68,7 +70,7 @@ The `Review` interface defines the canonical SM-2 scheduling state attached to a
 | `last_reviewed_at` | `string \| null` | Timestamp of the last completed review. | ISO 8601 string or `null`. Written as a local date-only string by the application layer. |
 | `due_at` | `string \| null` | Next review due date. | ISO 8601 or date-only string, or `null`. Written as a local `YYYY-MM-DD` string. |
 
-The `Topic` type includes a `review: Review` field, so each note carries its own SM-2 state alongside assessment scores, status, difficulty, and dependencies.
+The reserved `Topic` type includes a `review: Review` field; at runtime each note carries its own SM-2 state in the flat frontmatter keys alongside assessment scores, status, difficulty, and dependencies.
 
 ```mermaid
 classDiagram

@@ -481,7 +481,8 @@ flowchart LR
   - Missing index is valid.
   - Corrupt index is a warning with the parse error.
   - Wikilinks referencing confirmed sessions that do not exist are warnings.
-  - Links to draft sessions are filtered out.
+  - Only confirmed (non-draft) sessions count as index targets, so a `DRAFT-S-…` link is reported as a missing session.
+  - A `readIncomplete` snapshot suppresses reference findings.
   - An empty index with confirmed sessions is not automatically reported.
 - **Severity:** Warning.
 - **Repair capability:** Safe. The index is fully rebuildable from canonical sessions.
