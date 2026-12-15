@@ -75,7 +75,7 @@ The canonical formula is:
 
 `topic_mastery = round((conceptual + practical + debug + 2 × feynman) / 5, 4)`
 
-Because Feynman is double-weighted, the ordinary pillars alone can reach at most `0.60`; reaching the `0.70` mastery gate requires non-zero Feynman input.
+Because Feynman is double-weighted, the ordinary pillars alone can reach at most `0.60`: reaching the `0.70` mastery gate needs a Feynman score of at least `0.25` even with conceptual, practical and debug all at `1.0`, and more when any of them is lower.
 
 ### Bucketing Contract
 The application layer exposes `summarizeMastery`, which takes an array of topic mastery values and produces:
@@ -323,7 +323,7 @@ The separation between engine computation and application bucketing makes it eas
 
 **Explanation:**
 - Ordinary pillars cap at `0.60`.
-- Reaching `0.70` requires a positive Feynman score.
+- Reaching `0.70` requires a Feynman score of at least `0.25` even with the other three pillars at `1.0` (higher when they are lower); a merely positive Feynman score is not enough.
 
 **Resolution:**
 - Encourage Feynman assessment.

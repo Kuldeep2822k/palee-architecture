@@ -45,7 +45,7 @@ The security and concurrency concerns live primarily under `src/storage`, with a
 | Area | Primary File | Responsibility |
 |---|---|---|
 | Vault containment | `src/storage/containment.ts` | Canonicalizes paths and refuses destinations outside the vault. |
-| Atomic writes and OCC | `src/storage/atomic-write.ts` | Locks, checks fingerprints, writes atomically, and retries conflicts. |
+| Atomic writes and OCC | `src/storage/atomic-write.ts` | Locks, checks fingerprints, writes atomically, and returns a retryable `ECONFLICT` for the caller to retry; only lock acquisition and Windows `EPERM`/`EBUSY` are retried internally. |
 | Cross-process locking | `src/storage/lock.ts` | Implements lock directories, heartbeats, stale recovery, and bounded acquisition. |
 | Source-size limits | `src/storage/source-cap.ts` | Caps note read/write sizes to prevent denial-of-service. |
 | AI provider boundary | `docs/adr/0027-ai-provider-boundary.md` | Restricts network targets, credentials, redirects, and response size. |

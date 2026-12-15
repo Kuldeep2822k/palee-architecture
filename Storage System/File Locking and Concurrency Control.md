@@ -68,7 +68,7 @@ Key responsibilities:
 - Expose ownership loss to long-running holders.
 
 ## Architecture Overview
-The lock system maps one logical resource (a vault-relative note path) to exactly one filesystem lock directory under `.palee/locks/`. Each successful acquisition writes one session JSON record containing the lock identifier, process ID, hostname, target path, and creation time. A background timer periodically touches that record so rival processes can detect liveness.
+The lock system maps one logical resource (a vault-relative note path) to exactly one filesystem lock directory under `.palee/locks/`. Each successful acquisition writes one lock record, `<lockId>.json`, containing the lock identifier, process ID, hostname, target path, and creation time. A background timer periodically touches that record so rival processes can detect liveness.
 
 ```mermaid
 sequenceDiagram
@@ -83,7 +83,7 @@ sequenceDiagram
   Lock->>CreateLock: createLock(lockPath, targetPath)
   CreateLock->>FS: mkdirSync(lockDir)
   alt Success
-    CreateLock->>FS: writeFileSync(session.json)
+    CreateLock->>FS: writeFileSync(lockId.json)
     CreateLock-->>Lock: LockData
     Lock->>HB: startHeartbeat()
     HB-->>Lock: updateHeartbeat every HEARTBEAT_INTERVAL

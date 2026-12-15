@@ -13,7 +13,7 @@
 - [0012-declared-prerequisites.md](https://github.com/Kuldeep2822k/cli/blob/main/docs/adr/0012-declared-prerequisites.md)
 - [engine-auto-chain.test.ts](https://github.com/Kuldeep2822k/cli/blob/main/test/engine-auto-chain.test.ts)
 - [engine-prereq-text.test.ts](https://github.com/Kuldeep2822k/cli/blob/main/test/engine-prereq-text.test.ts)
-- [cli-adopt-autochain.test.ts](https://github.com/Kuldeep2822k/cli/blob/main/test/cli-adopt-autochain.test.ts)
+- [cli-adopt-autochain-chain.test.ts](https://github.com/Kuldeep2822k/PALEE/blob/main/test/cli-adopt-autochain-chain.test.ts)
 
 :::
 
@@ -67,7 +67,7 @@ graph TB
   subgraph "Tests"
     EAC["engine-auto-chain.test.ts"]
     EPT["engine-prereq-text.test.ts"]
-    CAAC["cli-adopt-autochain.test.ts"]
+    CAAC["cli-adopt-autochain-*.test.ts"]
   end
 
   AC --> LO

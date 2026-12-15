@@ -349,16 +349,18 @@ External reporting integration:
 - Human reports are best suited for interactive terminals and log viewers; machine parsers should prefer JSON.
 
 ## Dependency Analysis
-The formatter module depends only on the shared validation type definitions. The CLI depends on both the formatter and the rule framework.
+The formatter module depends on the shared validation type definitions and on the CLI display-safety helper. The CLI depends on both the formatter and the rule framework.
 
 ```mermaid
 graph LR
   Types["types.ts"]
+  DisplaySafety["cli/display-safety.ts"]
   Format["format.ts"]
   Validate["validate.ts"]
   Tests["validation-format.test.ts"]
 
   Format --> Types
+  Format --> DisplaySafety
   Validate --> Format
   Tests --> Format
   Tests --> Types
@@ -366,14 +368,13 @@ graph LR
 
 Coupling analysis:
 
-- `format.ts` has low coupling: it imports only `ValidationIssue` from `types.ts`.
+- `format.ts` has low coupling: it imports `ValidationIssue` from `types.ts` and `sanitizeForDisplay` from `cli/display-safety.ts` — the only cross-layer edge, and it introduces no cycle because `display-safety.ts` imports nothing from the validation layer.
 - `validate.ts` has higher coupling because it coordinates collection, rules, repairs, formatting, and exit codes.
 - Tests depend on the public formatter exports and the `ValidationIssue` type, keeping behavioral verification close to the contract.
 
 Potential circular dependencies:
 
-- None are introduced by the formatter layer because it does not import CLI logic.
-- CLI imports the formatter, which is a one-directional dependency.
+- None are introduced by the formatter layer because `display-safety.ts` does not import validation.
 
 ## Performance Considerations
 For large validation result sets, the current formatter design is efficient and appropriate:
