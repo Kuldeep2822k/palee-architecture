@@ -215,14 +215,12 @@ sequenceDiagram
   CLI->>CLI: Validate quality string
   CLI->>Storage: Load topics and resolve topic
   CLI->>CLI: Resolve vault target and compute fingerprint
-  CLI->>Storage: Re-read file and compare fingerprint
-  CLI->>Storage: Parse frontmatter
   CLI->>App: buildReviewUpdate(frontmatter, quality, reviewedAt)
   App->>SM2: processReview(currentState, quality)
   SM2-->>App: New SM-2 state
   App->>App: Compute due date and carry pillar scores
   App-->>CLI: Updates, due date, early flag
-  CLI->>Storage: Atomic write updated frontmatter
+  CLI->>Storage: Atomic write (re-reads and compares the fingerprint under the lock)
   CLI-->>CLI: Print confirmation and warnings
 ```
 

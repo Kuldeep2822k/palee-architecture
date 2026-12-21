@@ -47,7 +47,13 @@ graph TB
     CLI_Next["CLI next handler<br/>src/cli/next.ts"] --> App_GetNext["Application get-next-topics<br/>src/application/get-next-topics.ts"]
     CLI_Assess["CLI assess handler<br/>src/cli/assess.ts"] --> App_Assessment["Application record-assessment<br/>src/application/record-assessment.ts"]
     CLI_Review["CLI review handler<br/>src/cli/review.ts"] --> App_Review["Application record-review<br/>src/application/record-review.ts"]
+    CLI_Plan["CLI plan handler<br/>src/cli/plan.ts"] --> App_Due["Application due-topics<br/>src/application/due-topics.ts"]
+    CLI_Plan --> App_Mastery["Application mastery-summary<br/>src/application/mastery-summary.ts"]
+    CLI_Dashboard["CLI dashboard handler<br/>src/cli/dashboard.ts"] --> App_Mastery
+    CLI_Dashboard --> App_Due
+    CLI_Progress["CLI progress handler<br/>src/cli/progress.ts"] --> App_Mastery
 
+    App_GetNext --> App_Due
     App_GetNext --> Engine_Dependency["Engine dependency graph<br/>src/engine/dependency.ts"]
     App_GetNext --> Engine_Mastery["Engine mastery constants<br/>src/engine/mastery.ts"]
     App_Assessment --> Engine_Mastery
@@ -214,7 +220,6 @@ sequenceDiagram
     participant CLI as "Assess CLI"
     participant App as "buildAssessmentUpdate"
     participant Engine as "computeTopicMastery"
-    participant Diff as "assessmentAvailabilityDiff"
 
     User->>CLI: Submit pillar scores
     CLI->>CLI: Parse and range-check --conceptual/--practical/--debug/--feynman
@@ -224,8 +229,7 @@ sequenceDiagram
     App->>Engine: computeTopicMastery(scores)
     Engine-->>App: topicMastery
     App-->>CLI: AssessmentUpdate
-    CLI->>Diff: assessmentAvailabilityDiff(topics, id, oldMastery, newMastery)
-    Diff-->>CLI: AvailabilityDiff
+    CLI->>CLI: assessmentAvailabilityDiff(topics, id, previousMastery, topicMastery)
     CLI->>CLI: Print effect and persist via atomic write
 ```
 

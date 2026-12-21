@@ -221,16 +221,13 @@ sequenceDiagram
     participant Settings as "resolveProviderSettings"
     participant Provider as "OpenAICompatibleProvider"
     participant Transport as "Transport"
-    participant ProviderService as "External Provider"
 
     Caller->>Settings: "Load baseUrl, apiKey, model"
     Settings->>Settings: "normalizeProviderEndpoint (internal step): validate base URL"
     Settings-->>Caller: "ProviderSettings"
     Caller->>Provider: "complete(request)"
-    Provider->>Transport: "POST /chat/completions"
-    Transport->>ProviderService: "Send request"
-    ProviderService-->>Transport: "Streamed response"
-    Transport-->>Provider: "Bounded response"
+    Provider->>Transport: "POST requestUrl"
+    Transport-->>Provider: "Response body or error"
     Provider-->>Caller: "ChatReply or ProviderError"
 ```
 

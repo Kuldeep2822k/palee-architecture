@@ -243,9 +243,9 @@ Errors are classified into four kinds:
 | `config` | Missing endpoint, invalid URL, unsafe host, control characters in model or key, unsupported provider | Usage error |
 | `network` | Redirect refusal, DNS/connection failure, timeout, cancellation | Usually unexpected error |
 | `provider` | Non-2xx HTTP response, provider error payload, oversized response | Usually unexpected error |
-| `schema` | Invalid JSON envelope, missing content, fenced or repaired structured output | Usually unexpected error |
+| `schema` | Invalid JSON envelope, missing content, fenced or repaired structured output | Validation error (exit 3) |
 
-Each `ProviderError` carries enough information for the CLI to map it to a single exit code without leaking secrets.
+Each `ProviderError` carries enough information for the CLI to map it to a single exit code without leaking secrets. `src/cli/exit-codes.ts` does the mapping centrally: `config` is a usage error (2), `schema` is validation (3), a `provider` error with status 401/403 is a usage error (2), and only `network` errors and the remaining `provider` errors fall into the unexpected class (5).
 
 ## Dependency Analysis
 The dependency relationships keep AI functionality separate from core algorithms:
@@ -260,8 +260,8 @@ graph LR
     Storage["Storage<br/>src/storage/*"]
     Validation["Validation<br/>src/validation/*"]
 
-    Types --> Provider
-    Types --> CLI
+    Provider --> Types
+    CLI --> Types
     AIIndex --> Provider
     CLI --> AIIndex
     CLI --> Engine

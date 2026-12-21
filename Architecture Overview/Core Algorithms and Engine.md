@@ -54,12 +54,18 @@ graph TB
   Dependency["DAG Dependency Engine<br/>src/engine/dependency.ts"]
   AutoChain["Auto-Chain Planner<br/>src/engine/auto-chain.ts"]
   Tier0["Tier-0 Hygiene Classifier<br/>src/engine/tier0-hygiene.ts"]
+  TocChain["TOC Chain Planner<br/>src/engine/toc-chain.ts"]
+  PrereqText["Declared Prerequisite Parser<br/>src/engine/prereq-text.ts"]
+  TopicId["Topic ID Policy<br/>src/engine/topic-id.ts"]
 
   Index --> SM2
   Index --> Mastery
   Index --> Dependency
   Index --> AutoChain
   Index --> Tier0
+  Index --> TocChain
+  Index --> PrereqText
+  Index --> TopicId
   AutoChain --> Tier0
   Dependency --> Mastery
 ```

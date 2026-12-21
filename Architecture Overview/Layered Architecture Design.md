@@ -130,7 +130,7 @@ classDiagram
     class Dependency {
         +getTopicDependencies(topic) string[]
         +areDependenciesSatisfied(topic, graph, threshold) boolean
-        +quarantineCyclicTopics(graph) CyclicQuarantine
+        +quarantineCyclicTopics(topics) object
         +detectCycle() CyclePath
         +detectCycles() CyclePaths
     }
@@ -147,6 +147,8 @@ classDiagram
     EngineBarrel --> Mastery : "re-exports"
     EngineBarrel --> Dependency : "re-exports"
 ```
+
+`quarantineCyclicTopics` takes the topic map (`Map<string, TopicNode>`, not a graph object) and returns an inline object — `{ acyclic: Map<string, TopicNode>; cycles: string[][]; truncated: boolean }` — not a named type.
 
 ### Storage Layer
 The storage layer is the boundary between PALEE’s in-memory domain model and the vault filesystem. It handles vault traversal, frontmatter parsing, locking, atomic writes, session/memory persistence, pattern matching, roadmap parsing, and caching.

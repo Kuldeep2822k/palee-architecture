@@ -170,10 +170,6 @@ The dependency engine models topics as nodes and prerequisite relationships as d
 ```mermaid
 classDiagram
   class DependencyGraph {
-    +buildEdgeMap(topics)
-    +decomposeGraph(topics)
-    +computeSccs(edges)
-    +enumerateSccCycles(scc, edges, seen, cycles, maxCycles)
     +detectCycle(topics)
     +detectCycles(topics)
     +detectCyclesBounded(topics, maxCycles)
@@ -184,6 +180,8 @@ classDiagram
     +getTopicDependencies(topic)
   }
 ```
+
+The class shows only the module's exported surface. `buildEdgeMap`, `decomposeGraph`, `computeSccs` and `enumerateSccCycles` are module-local helpers in `src/engine/dependency.ts`, not exports.
 
 Important design points:
 - Self-edges are retained because a topic depending on itself is a one-node cycle.

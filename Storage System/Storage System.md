@@ -271,8 +271,8 @@ Consistency guarantees:
 sequenceDiagram
   participant Writer as "AtomicWriter"
   participant FS as "Filesystem"
-  participant Cleaner as "TempFileCleaner"
 
+  Writer->>FS: "Reap stale temps for this target"
   Writer->>FS: "Create temp file beside target"
   FS-->>Writer: "Temp path"
   Writer->>FS: "Write full content"
@@ -280,8 +280,6 @@ sequenceDiagram
   Writer->>FS: "Rename temp to destination"
   FS-->>Writer: "Commit success"
   Note over Writer: "On failure, delete temp file"
-  Cleaner->>FS: "Scan for abandoned temp files"
-  Cleaner-->>FS: "Remove stale temps"
 ```
 
 ### File Locking Mechanism
@@ -301,7 +299,7 @@ Timing and retry values (constants in lock.ts):
 | `STALE_TIMEOUT` | 60,000 ms on Windows; 120,000 ms elsewhere | Age of the last heartbeat after which a lock is stale and reclaimable |
 | `MAX_ACQUISITION_ITERATIONS` | 20 rounds | Hard cap on the acquisition loop |
 | `ENOTEMPTY_RETRY_ATTEMPTS` | 5 retries after the first attempt | Budget for removing a stale lock directory that will not empty |
-| Windows transient retry | 5 retries after the first attempt, 50 ms initial delay doubling, ±25% jitter, 300 ms cap | Backoff for `EPERM`/`EBUSY` handle contention on the lock directory |
+| Windows transient retry | 5 attempts in total (4 retries after the first), 50 ms initial delay doubling, ±25% jitter, 300 ms cap | Backoff for `EPERM`/`EBUSY` handle contention on the lock directory |
 
 Stale recovery:
 
