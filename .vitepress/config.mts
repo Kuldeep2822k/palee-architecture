@@ -8,6 +8,9 @@ export default defineConfig({
   cleanUrls: true,
   appearance: 'force-dark',
   srcExclude: ['README.md'],
+  sitemap: {
+    hostname: 'https://kuldeep2822k.github.io/palee-architecture/'
+  },
 
   markdown: {
     math: true,
